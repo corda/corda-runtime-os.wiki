@@ -44,5 +44,30 @@ This component is to be used by any internal component requiring a member's view
 For example, this will be used by the P2P components to lookup member information.
 
 ### Lifecycle handling (for the single default implementation)
+**Start event:**
+* Initiate caches for group data and group readers if they haven't already been created.
+* Create registration handle for dependency components if one hasn't already been created.
 
+**Registration changed to status UP event:**
+* Register configuration change callback handler
+* Set lifecycle status to UP.
 
+**Registration changed to status DOWN event:**
+* Set lifecycle status to DOWN.
+* Close handle on registered configuration callback.
+
+**Configuration received event**
+* Set lifecycle status to DOWN.
+* Stop subscriptions.
+* Close caches.
+* Recreate caches.
+* Recreate subscriptions with updated configuration.
+* Set lifecycle status to UP.
+
+Currently only the MESSAGING config is handled. No other configurations used at the moment.
+
+**Stop event:**
+* Set lifecycle status to DOWN.
+* Stop subscriptions.
+* Close caches.
+* Close registered callback handler for configuration and dependency services status changes.

@@ -1,13 +1,13 @@
 # Components
 ## `GroupPolicyProvider`
 ### Description
-The group policy provider supplies a `GroupPolicy.json` file to holding identities. It comes as a `GroupPolicy` Java object in a `.cpi`.
+The group policy provider supplies a holding identity's `GroupPolicy` Java object. It comes as a `GroupPolicy.json` file in a `.cpi`.
 
 ### Implementation
-The `GroupPolicy` Java object implements a single class, which depends on the virtual node **read component**. 
-1. The read component retrieves virtual node information for the holding identity and the **`.cpi` information component**. 
+The `GroupPolicyProvider` component has only one implementation, which depends on the **virtual node read component**, and the **`.cpi` information read component**. 
+1. The virtual node read component retrieves virtual node information for the holding identity.
 2. The `.cpi` information component retrieves the node's `.cpi` metadata, which includes the group policy files as a string. 
-3. The `.cpi` information component parses the string into a `GroupPolicy` object.
+3. This `GroupPolicyProvider` component implementation parses the string into a `GroupPolicy` object.
 
 `GroupPolicy` objects are cached, so multiple reads return the same object. The cache clears when the component stops or if it goes down due to down dependencies.
 
@@ -15,7 +15,7 @@ The `GroupPolicy` Java object implements a single class, which depends on the vi
 The [`MembershipGroupReaderProvider`](#MembershipGroupReaderProvider) uses `GroupPolicyProvider` to expose the `GroupPolicy` object internally to any interested parties, through the group reader objects. For static networks, `GroupPolicy.json` defines the static member list. It is used in the static registration implementation of the `MemberRegistrationService`.
 
 ### Lifecycle handling
-The single default implementation of the `GroupPolicy` Java object responds to incoming events with these behaviors. 
+The single default implementation of the `GroupPolicyProvider` component responds to incoming events with these behaviors. 
 
 **Start event:**
 1. Creates cache map (if it hasn't already been created or it has been closed).
@@ -46,11 +46,11 @@ This component provides a group reader for a holding identity. A network member 
 There is only one implementation of this component, which creates group reader instances on request and caches them for faster lookups later. It also creates subscriptions to receive group data, which it caches and uses later to create the group readers as needed. These caches are cleared when this component stops or goes down and they are recreated when the component starts or comes back up.
 
 ### Usage
-Any internal component can use the `MembershipGroupReaderProvider` if it requires member lookups or a member's view of a group for group parameter. It can also be used to access the member's group policy file or `.cpi` whitelist.
+Any internal component can use the `MembershipGroupReaderProvider` if it requires member lookups or a member's view of group data, such as group parameters. It can also be used to access the member's group policy file or `.cpi` whitelist.
 For example, P2P components can use it to look up member information.
 
 ### Lifecycle handling 
-The single default implementation of the `MembershipGroupReaderProvider` Java object responds to incoming events with these behaviors. 
+The single default implementation of the `MembershipGroupReaderProvider` component responds to incoming events with these behaviors. 
 
 **Start event:**
 1. Initiates caches for group data and group readers (if they haven't already been created).

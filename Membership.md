@@ -18,11 +18,11 @@ The [`MembershipGroupReaderProvider`](#MembershipGroupReaderProvider) uses `Grou
 The single default implementation of the `GroupPolicy` Java object responds to incoming events with these behaviors. 
 
 **Start event:**
-* Creates cache map (if it hasn't already been created or it has been closed)
-* Create registration handle for dependencies (if it hasn't already been created)
+* Creates cache map (if it hasn't already been created or it has been closed).
+* Create registration handle for dependencies (if it hasn't already been created).
 
 **Registration changed to status UP event:**
-* Creates cache map (if it hasn't already been created or it has been closed)
+* Creates cache map (if it hasn't already been created or it has been closed).
 * Creates callback with virtual node service so that the cache is updated when virtual node info changes.
 * Sets lifecycle status to UP.
 
@@ -45,7 +45,7 @@ This component provides a group reader for a holding identity. A network member 
 ### Implementations
 There is only one implementation of this component, which creates group reader instances on request and caches them for faster lookups later. It also creates subscriptions to receive group data, which it caches and uses later to create the group readers as needed. These caches are cleared when this component stops or goes down and they are recreated when the component starts or comes back up.
 
-### Usages
+### Usage
 Any internal component can use the `MembershipGroupReaderProvider` if it requires member lookups or a member's view of a group for group parameter. It can also be used to access the member's group policy file or `.cpi` whitelist.
 For example, P2P components can use it to look up member information.
 
@@ -72,7 +72,7 @@ The single default implementation of the `MembershipGroupReaderProvider` Java ob
 5. Recreates subscriptions with updated configuration.
 6. Sets lifecycle status to UP.
 
-Only the MESSAGING configuration is handled. No other configurations used at the moment.
+Currently, only the MESSAGING configuration is handled.
 
 **Stop event:**
 * Set lifecycle status to DOWN.

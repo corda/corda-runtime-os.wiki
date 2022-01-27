@@ -18,24 +18,24 @@ The [`MembershipGroupReaderProvider`](#MembershipGroupReaderProvider) uses `Grou
 The single default implementation of the `GroupPolicy` Java object responds to incoming events with these behaviors. 
 
 **Start event:**
-* Creates cache map (if it hasn't already been created or it has been closed).
-* Create registration handle for dependencies (if it hasn't already been created).
+1. Creates cache map (if it hasn't already been created or it has been closed).
+2. Create registration handle for dependencies (if it hasn't already been created).
 
 **Registration changed to status UP event:**
-* Creates cache map (if it hasn't already been created or it has been closed).
-* Creates callback with virtual node service so that the cache is updated when virtual node info changes.
-* Sets lifecycle status to UP.
+1. Creates cache map (if it hasn't already been created or it has been closed).
+2. Creates callback with virtual node service so that the cache is updated when virtual node info changes.
+3. Sets lifecycle status to UP.
 
 **Registration changed to status DOWN event:**
-* Sets lifecycle status to DOWN.
-* Closes the handle on virtual node component callback.
-* Closes (nullifies) the cache map.
+1. Sets lifecycle status to DOWN.
+2. Closes the handle on virtual node component callback.
+3. Closes (nullifies) the cache map.
 
 **Stop event:**
-* Sets lifecycle status to DOWN.
-* Closes the handle on virtual node component callback.
-* Closes the handle on registration for dependency components.
-* Closes (nullifies) the cache map.
+1. Sets lifecycle status to DOWN.
+2. Closes the handle on virtual node component callback.
+3. Closes the handle on registration for dependency components.
+4. Closes (nullifies) the cache map.
 
 
 ## `MembershipGroupReaderProvider`
@@ -53,16 +53,16 @@ For example, P2P components can use it to look up member information.
 The single default implementation of the `MembershipGroupReaderProvider` Java object responds to incoming events with these behaviors. 
 
 **Start event:**
-* Initiates caches for group data and group readers, if they haven't already been created.
-* Creates registration handle for dependency components, if one hasn't already been created.
+1. Initiates caches for group data and group readers (if they haven't already been created).
+2. Creates registration handle for dependency components (if one hasn't already been created).
 
 **Registration changed to status UP event:**
-* Registers configuration change callback handler.
-* Sets lifecycle status to UP.
+1. Registers configuration change callback handler.
+2. Sets lifecycle status to UP.
 
 **Registration changed to status DOWN event:**
-* Sets lifecycle status to DOWN.
-* Closes the handle on registered configuration callback.
+1. Sets lifecycle status to DOWN.
+2. Closes the handle on registered configuration callback.
 
 **Configuration received event**
 1. Sets lifecycle status to DOWN.
@@ -75,7 +75,7 @@ The single default implementation of the `MembershipGroupReaderProvider` Java ob
 Currently, only the MESSAGING configuration is handled.
 
 **Stop event:**
-* Set lifecycle status to DOWN.
-* Stop subscriptions.
-* Close caches.
-* Close registered callback handler for configuration and dependency services status changes.
+1. Sets lifecycle status to DOWN.
+2. Stops subscriptions.
+3. Closes caches.
+4. Closes registered callback handler for configuration and dependency services status changes.

@@ -22,13 +22,13 @@ ls -l /proc/<pid>/fd
 If we're debugging an [integration test](integration-test.md) we can find the pid via:
 
 ```
-ps -cdef | grep 5005
+ps -cdef | grep 'address=5005'
 ```
 
 And then generalise that to `watch` task:
 
 ```
-watch -n 1 ls -l /proc/$(ps -cdef | grep 5005 | head -1 | awk '{print$2}')/fd \| grep junit
+watch -n 1 ls -l /proc/$(ps -cdef | grep 'address=5005' | head -1 | awk '{print$2}')/fd \| grep junit
 ```
 
 and lastly `grep` it for files in `junit` folders.

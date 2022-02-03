@@ -19,13 +19,13 @@ When Linux opens a file, and continues to hold a file descriptor to it, you can 
 ls -l /proc/<pid>/fd
 ```
 
-If we're debugging an [integration test](integration-test.md) we can find the pid via:
+If we're debugging an integration test we can find the `pid` whilst grepping for the port:
 
 ```
 ps -cdef | grep 'address=5005'
 ```
 
-And then generalise that to `watch` task:
+And then generalise that to a `watch` task:
 
 ```
 watch -n 1 ls -l /proc/$(ps -cdef | grep 'address=5005' | head -1 | awk '{print$2}')/fd \| grep junit

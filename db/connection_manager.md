@@ -9,7 +9,7 @@
 Corda 5 uses a number of databases as per diagram below.
 This document describes how to interact with these databases from within Corda.
 
-![DBs](images/corda_db.png)
+![DBs](./images/corda_db.png)
 
 Databases in the diagram could be different physical DBs and/or DB hosts, or the could be logically parts in the "main" DB, separated by schemas, for example. Corda however always treats them as separate DBs that have their own DB configuration.
 

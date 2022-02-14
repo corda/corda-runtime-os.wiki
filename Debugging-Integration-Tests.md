@@ -19,3 +19,12 @@ Run the `integrationTest` task, once it starts, it will pause and wait.
 
 Finally, run the `Remote JVM Debug` task to connect, and you can debug into the
 integration test.
+
+
+```mermaid
+  graph TD;
+      A-->B;
+      A-->C;
+      B-->D;
+      C-->D;
+```

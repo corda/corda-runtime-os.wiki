@@ -80,9 +80,16 @@ Currently, only the MESSAGING configuration is handled.
 3. Closes caches.
 4. Closes registered callback handler for configuration and dependency services status changes.
 
+## `RegistrationProvider`
+// TO DO
+
+## `StaticMemberRegistrationService`
+// TO DO.
+
+# Services
 ## `MembershipGroupReader`
 ### Description
-The `MembershipGroupReader` isn't a component, but it is included here as it is closely connected to the `MembershipGroupReaderProvider`. This class should only be initialised by the `MembershipGroupReaderProvider` and should always be accessed via that component i.e. references to instances of `MembershipGroupReader` should not be held long term. Instead use the provider component to get the group reader each time you are trying to read group data.
+The `MembershipGroupReader` is closely connected to the `MembershipGroupReaderProvider` component. This class should only be initialised by the `MembershipGroupReaderProvider` and should always be accessed via that component i.e. references to instances of `MembershipGroupReader` should not be held long term. Instead use the provider component to get the group reader each time you are trying to read group data.
 
 `MembershipGroupReader` is created in the context of a holding ID. It is used to retrieve a specific members view on the group. It will primarily be used for member lookups, but can also provide access to the group parameters and CPI whitelist. 
 

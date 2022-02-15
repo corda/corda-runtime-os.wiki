@@ -81,9 +81,30 @@ Currently, only the MESSAGING configuration is handled.
 4. Closes registered callback handler for configuration and dependency services status changes.
 
 ## `RegistrationProvider`
+### Description
 // TO DO
 
-## `StaticMemberRegistrationService`
+### Implementations
+// TO DO.
+
+### Usage
+// TO DO.
+
+### Lifecycle handling 
+// TO DO.
+
+## `MemberRegistrationService`
+### Description
+// TO DO.
+
+### Implementations
+#### `StaticMemberRegistrationService`
+// TO DO.
+
+### Usage
+// TO DO.
+
+### Lifecycle handling 
 // TO DO.
 
 # Services

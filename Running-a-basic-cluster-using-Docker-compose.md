@@ -1,0 +1,86 @@
+(disclaimer - tested on Linux, though should work for MacOS and WSL)
+
+## Prequisites
+
+* `docker compose` (or `docker-compose`)
+* `curl`
+* optionally, `jq`
+
+## Start up
+
+Build and publish the OSGi images:
+
+```shell
+./gradlew publishOSGi -PbaseImage=docker-remotes.software.r3.com/azul/zulu-openjdk
+```
+
+then
+
+```shell
+cd applications/workers/release/deploy
+docker-compose up --remove-orphans 
+```
+
+## Upload a cpb
+
+### Build a cpb
+
+Build the `helloworld` cpb:
+
+```shell
+./gradlew testing:cpbs:helloworld:cpb
+```
+
+which gets built here:
+
+```shell
+./testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb
+```
+
+or just
+
+```shell
+CPB=$(find . -type f -name "*helloworld*.cpb")
+```
+
+### Uploading a CPI
+
+```shell
+# curl --insecure -u admin:admin  -s -F upload=@testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]'
+
+curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]'
+# 6eb3bec9-791e-4695-80e1-cdb5337e0db9
+```
+
+Or capture it in a local variable:
+
+```shell
+REQUEST_ID=$(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]')
+```
+
+### Checking the status of the CPI
+
+Use the `cpi/status/:requestId` end point:
+
+```shell
+# curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/6eb3bec9-791e-4695-80e1-cdb5337e0db9
+
+curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
+# {"status":"OK"}
+```
+
+## Create Virtual Node
+
+TODO
+
+## Execute flow
+
+TODO
+
+## Tear down
+
+Stop the cluster using `CTRL+C` and
+
+```shell
+docker-compose down
+```

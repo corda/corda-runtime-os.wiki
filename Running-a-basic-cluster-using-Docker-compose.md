@@ -14,7 +14,9 @@ Build and publish the OSGi images:
 ./gradlew publishOSGi -PbaseImage=docker-remotes.software.r3.com/azul/zulu-openjdk
 ```
 
-then
+You may need to log into R3's artifcatory docker instance using your API token.  
+
+Then
 
 ```shell
 cd applications/workers/release/deploy

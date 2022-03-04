@@ -23,7 +23,7 @@ cd applications/workers/release/deploy
 docker-compose up --remove-orphans 
 ```
 
-## Upload a cpb
+## Upload a CPI
 
 ### Build a cpb
 
@@ -39,13 +39,27 @@ which gets built here:
 ./testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb
 ```
 
-or just
+This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally recommend using a `cpb` (or `cpi`) that contains _two or more_ `cpk` files.  The `testing/cpbs/crypto-custom-digest-two-consumer` (again, at the time of writing) contains _two_ cpks, and is perhaps a better candidate to use.
+
+### Manually create a CPI
+
+Create a group policy file (filename _is important and case sensitive_), `GroupPolicy.json`:
+
+```json
+{  groupId: placeholder }
+```
+
+Open your `cpb` in your archive tool of choice, and copy `GroupPolicy.json` into it.
+
+If on the Mac or Linux, you can just now just set a variable pointing at the cpb:
 
 ```shell
 CPB=$(find . -type f -name "*helloworld*.cpb")
 ```
 
 ### Uploading a CPI
+
+Again, at the time of writing, the file suffix doesn't matter, just that the file contains a group policy file.
 
 ```shell
 # curl --insecure -u admin:admin  -s -F upload=@testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]'

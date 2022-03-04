@@ -1,7 +1,21 @@
 # Components
+## Overview
+Currently the membership code is grouped into six module pairs. By module pairs we mean a module for interface and a module for implementation. 
+These modules are:
+* Group policy - Provides look ups of group policy files for holding identities after they have been parsed from the CPI.
+* Membership client - Client component for calling membership functionality across workers (such as starting registration from the RPC worker)
+* Membership service - The server side component for the member processor responding to calls from the membership client.
+* Membership group reader - Client component for maintaining a local cache of group data (e.g. member lists) and performing lookups.
+* HTTP RPC - Membership related HTTP API endpoints (e.g. for starting registration in a group)
+* Registration - Components for performing group registration. Could contain multiple components for different registration types.
+
+External to the membership processor, the registration and membership service components will never be used. Otherwise, all components are available for use outside of the membership processor (e.g. the http rpc component and membership client component will be deployed as part of the rpc processor and the membership group reader and group policy components will be deployed as part of the p2p processor).
+
+Specific components in these modules are described further below.
+
 ## `GroupPolicyProvider`
 ### Description
-The group policy provider supplies a holding identity's `GroupPolicy` Java object. It comes as a `GroupPolicy.json` file in a `.cpi`.
+The group policy provider supplies a holding identity's `GroupPolicy` object. It comes as a `GroupPolicy.json` file in a `.cpi`. CPI installation should include parsing this json as a string and publishing it to the message bus for this component to pick up.
 
 ### Implementation
 The `GroupPolicyProvider` component has only one implementation, which depends on the **virtual node read component**, and the **`.cpi` information read component**. 
@@ -11,15 +25,11 @@ The `GroupPolicyProvider` component has only one implementation, which depends o
 
 `GroupPolicy` objects are cached, so multiple reads return the same object. The cache clears when the component stops or if it goes down due to down dependencies.
 
-### Usage
-The [`MembershipGroupReaderProvider`](#MembershipGroupReaderProvider) uses `GroupPolicyProvider` to expose the `GroupPolicy` object internally to any interested parties, through the group reader objects. For static networks, `GroupPolicy.json` defines the static member list. It is used in the static registration implementation of the `MemberRegistrationService`.
-
-### Lifecycle handling
+#### Lifecycle handling
 The single default implementation of the `GroupPolicyProvider` component responds to incoming events with these behaviors. 
 
 **Start event:**
-1. Creates cache map (if it hasn't already been created or it has been closed).
-2. Create registration handle for dependencies (if it hasn't already been created).
+1. Create registration handle for dependencies (if it hasn't already been created).
 
 **Registration changed to status UP event:**
 1. Creates cache map (if it hasn't already been created or it has been closed).
@@ -37,6 +47,10 @@ The single default implementation of the `GroupPolicyProvider` component respond
 3. Closes the handle on registration for dependency components.
 4. Closes (nullifies) the cache map.
 
+### Usage
+The `GroupPolicyProvider` is used to expose the `GroupPolicy` objects internally to any interested services. This component can be included with any worker requiring group policy lookups (e.g. the member or p2p worker). 
+For static networks, `GroupPolicy.json` defines the static member list. This component is used in the static registration implementation of the `MemberRegistrationService` to parse static group configurations. Also during registration, the group policy lookup is used to decide which registration implementation to use for a member.
+
 
 ## `MembershipGroupReaderProvider`
 ### Description
@@ -45,11 +59,7 @@ This component provides a group reader for a holding identity. A network member 
 ### Implementations
 There is only one implementation of this component, which creates group reader instances on request and caches them for faster lookups later. It also creates subscriptions to receive group data, which it caches and uses later to create the group readers as needed. These caches are cleared when this component stops or goes down and they are recreated when the component starts or comes back up.
 
-### Usage
-Any internal component can use the `MembershipGroupReaderProvider` if it requires member lookups or a member's view of group data, such as group parameters. It can also be used to access the member's group policy file or `.cpi` whitelist.
-For example, P2P components can use it to look up member information.
-
-### Lifecycle handling 
+#### Lifecycle handling 
 The single default implementation of the `MembershipGroupReaderProvider` component responds to incoming events with these behaviors. 
 
 **Start event:**
@@ -58,7 +68,6 @@ The single default implementation of the `MembershipGroupReaderProvider` compone
 
 **Registration changed to status UP event:**
 1. Registers configuration change callback handler.
-2. Sets lifecycle status to UP.
 
 **Registration changed to status DOWN event:**
 1. Sets lifecycle status to DOWN.
@@ -80,12 +89,64 @@ Currently, only the MESSAGING configuration is handled.
 3. Closes caches.
 4. Closes registered callback handler for configuration and dependency services status changes.
 
+### Usage
+Any internal component can use the `MembershipGroupReaderProvider` if it requires member lookups or a member's view of group data, such as group parameters or the `.cpi` whitelist.
+For example, P2P components can use it to look up member information.
+
+
 ## `RegistrationProvider`
+### Description
+The `RegistrationProvider` is called to start registration or check on the status of a registration request. This service retrieves the group policy file from the `GroupPolicyProvider`, check the name of the registration protocol to use, loads that service and calls the appropriate registration function call on that service.
+
+_Note: We plan to remove this service in favour of a proxy service in the future._
+
+### Implementations
+There is only one implementation of this component interface; `RegistrationProviderImpl`. This service depends on the group policy provider and retrieves a list of all member registration services.
+1. The group policy provider is used to find the configured registration protocol.
+2. The configured registration protocol is used to select the correct registration service from the list of injected services.
+A new registration protocol can be made available by just adding a new component implementing `MemberRegistrationService`. Then the class name of that component can be set in the group policy and is available for use once deployed.
+
+#### Lifecycle handling 
+**Start event:**
+1. Starts all member registration components that were injected into this service.
+2. Creates registration handle for dependency components (if one hasn't already been created).
+
+**Registration changed to status UP event:**
+1. Sets lifecycle status to UP.
+
+**Registration changed to status DOWN event:**
+1. Sets lifecycle status to DOWN.
+
+**Stop event:**
+1. Sets lifecycle status to DOWN.
+2. Closes registered callback handler for dependency services status changes.
+
+### Usage
+This component is intended only for use by internal membership processor services. Specifically, clients wishing to start registration can use the membership client service to send and RPC request picked up by the membership service on the member processor which will call the registration provider. 
+
+## `MemberRegistrationService`
+### Description
+Implementations of member registration service are responsible for registering a specific member in a group and checking on the registration status for that member.
+
+### Implementations
+#### `StaticMemberRegistrationService`
+The static registration service implementation of the registration service performs registration for a member in the context of a static group. This means that no registration request is sent to an MGM. Instead, all member data is loaded from the group policy file. Members can be set in this file which will be parsed and published to kafka for the registering member (including it's own member info). 
+
+##### Lifecycle handling 
+// TO DO.
+
+#### `MGMRegistrationService`
+This is not yet implemented but in the future we will have a service responsible for registering with a real MGM. Further documentation will follow when that exists.
+
+### Usage
+Implementations of `MemberRegistrationService` should never be used directly. The `MemberRegistrationProvider` is responsible for selecting the correct registration service and calling it. The starting point for registration should always be the membership client component.
+
+## `MemberRegistrationRpcOps`
 ### Description
 // TO DO
 
 ### Implementations
-// TO DO.
+// TO DO
 
 ### Usage
 // TO DO.
@@ -93,13 +154,12 @@ Currently, only the MESSAGING configuration is handled.
 ### Lifecycle handling 
 // TO DO.
 
-## `MemberRegistrationService`
+## `MemberOpsClient`
 ### Description
-// TO DO.
+// TO DO
 
 ### Implementations
-#### `StaticMemberRegistrationService`
-// TO DO.
+// TO DO
 
 ### Usage
 // TO DO.
@@ -107,6 +167,20 @@ Currently, only the MESSAGING configuration is handled.
 ### Lifecycle handling 
 // TO DO.
 
+## `MemberOpsService`
+### Description
+// TO DO
+
+### Implementations
+// TO DO
+
+### Usage
+// TO DO.
+
+### Lifecycle handling 
+// TO DO.
+
+---
 # Services
 ## `MembershipGroupReader`
 ### Description
@@ -116,6 +190,7 @@ The `MembershipGroupReader` is closely connected to the `MembershipGroupReaderPr
 
 Instances of `MembershipGroupReader` do not implement `Lifecycle`. Instead, the `MembershipGroupReaderProvider` described previously has lifecycle and the reader services provide member views on the member group cache. The `MembershipGroupReaderProvider` may modify/clear cached data in response to lifecycle events and updated data which is why references to the `MembershipGroupReader` instances should not be held.
 
+---
 # Group Policy
 The group policy file is a definition of group protocols and protocol configurations. The group policy file is always packaged within the CPI file (the CPI is a combination of a CPB and a GroupPolicy.json file).
 

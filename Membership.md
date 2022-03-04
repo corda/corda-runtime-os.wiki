@@ -56,7 +56,7 @@ For static networks, `GroupPolicy.json` defines the static member list. This com
 ### Description
 This component provides a group reader for a holding identity. A network member can call it to access the group data it has permission to see, such as group parameters, and to access functionality such as member lookups.
 
-### Implementations
+### Implementation
 There is only one implementation of this component, which creates group reader instances on request and caches them for faster lookups later. It also creates subscriptions to receive group data, which it caches and uses later to create the group readers as needed. These caches are cleared when this component stops or goes down and they are recreated when the component starts or comes back up.
 
 #### Lifecycle handling 
@@ -100,7 +100,7 @@ The `RegistrationProvider` is called to start registration or check on the statu
 
 _Note: We plan to remove this service in favour of a proxy service in the future._
 
-### Implementations
+### Implementation
 There is only one implementation of this component interface; `RegistrationProviderImpl`. This service depends on the group policy provider and retrieves a list of all member registration services.
 1. The group policy provider is used to find the configured registration protocol.
 2. The configured registration protocol is used to select the correct registration service from the list of injected services.
@@ -133,7 +133,26 @@ Implementations of member registration service are responsible for registering a
 The static registration service implementation of the registration service performs registration for a member in the context of a static group. This means that no registration request is sent to an MGM. Instead, all member data is loaded from the group policy file. Members can be set in this file which will be parsed and published to kafka for the registering member (including it's own member info). 
 
 ##### Lifecycle handling 
-// TO DO.
+**Start event:**
+1. Creates registration handle for dependency components (if one hasn't already been created).
+
+**Registration changed to status UP event:**
+1. Registers configuration change callback handler.
+
+**Registration changed to status DOWN event:**
+1. Sets lifecycle status to DOWN.
+2. Closes the handle on registered configuration callback.
+
+**Configuration received event**
+1. Start (or restart) kafka publisher.
+2. Set lifecycle status to UP.
+
+Currently, only the MESSAGING configuration is handled.
+
+**Stop event:**
+1. Sets lifecycle status to DOWN.
+2. Stops the publisher.
+3. Closes registered callback handler for configuration and dependency services status changes.
 
 #### `MGMRegistrationService`
 This is not yet implemented but in the future we will have a service responsible for registering with a real MGM. Further documentation will follow when that exists.

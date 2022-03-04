@@ -213,16 +213,35 @@ As an example, the the registration services are currently deployed as part of a
 
 ## `MemberOpsService`
 ### Description
-// TO DO
+The `MemberOpsService` is the other side component to the `MemberOpsClient`. Every RPC request published to the message bus by the `MemberOpsClient` needs a handler on the `MemberOpsService` side. The `MemberOpsService` subscribes to incoming requests, calls the appropriate member service, and returns the result to the client over the message bus.
 
 ### Implementation
-// TO DO
+A single implementation of this service exists.
 
 #### Lifecycle handling 
-// TO DO.
+**Start event:**
+1. Creates registration handle for dependency components (if one hasn't already been created).
+
+**Registration changed to status UP event:**
+1. Registers configuration change callback handler.
+
+**Registration changed to status DOWN event:**
+1. Sets lifecycle status to DOWN.
+2. Closes the handle on registered configuration callback.
+3. Closes RPC subscription.
+
+**Configuration received event**
+1. Start (or restart) RPC subscription.
+2. Set lifecycle status to UP.
+
+Currently, only the MESSAGING configuration is handled.
+
+**Stop event:**
+1. Stops the RPC subscription.
+2. Closes registered callback handler for configuration and dependency services status changes.
 
 ### Usage
-// TO DO.
+This is purely an internal membership component for listening for RPC requests and calling the appropriate service. This should never be required by another component. It may only be injected in to a processor to be started.
 
 ---
 # Services

@@ -42,10 +42,9 @@ The single default implementation of the `GroupPolicyProvider` component respond
 3. Closes (nullifies) the cache map.
 
 **Stop event:**
-1. Sets lifecycle status to DOWN.
-2. Closes the handle on virtual node component callback.
-3. Closes the handle on registration for dependency components.
-4. Closes (nullifies) the cache map.
+1. Closes the handle on virtual node component callback.
+2. Closes the handle on registration for dependency components.
+3. Closes (nullifies) the cache map.
 
 ### Usage
 The `GroupPolicyProvider` is used to expose the `GroupPolicy` objects internally to any interested services. This component can be included with any worker requiring group policy lookups (e.g. the member or p2p worker). 
@@ -84,10 +83,9 @@ The single default implementation of the `MembershipGroupReaderProvider` compone
 Currently, only the MESSAGING configuration is handled.
 
 **Stop event:**
-1. Sets lifecycle status to DOWN.
-2. Stops subscriptions.
-3. Closes caches.
-4. Closes registered callback handler for configuration and dependency services status changes.
+1. Stops subscriptions.
+2. Closes caches.
+3. Closes registered callback handler for configuration and dependency services status changes.
 
 ### Usage
 Any internal component can use the `MembershipGroupReaderProvider` if it requires member lookups or a member's view of group data, such as group parameters or the `.cpi` whitelist.
@@ -118,8 +116,7 @@ A new registration protocol can be made available by just adding a new component
 1. Sets lifecycle status to DOWN.
 
 **Stop event:**
-1. Sets lifecycle status to DOWN.
-2. Closes registered callback handler for dependency services status changes.
+1. Closes registered callback handler for dependency services status changes.
 
 ### Usage
 This component is intended only for use by internal membership processor services. Specifically, clients wishing to start registration can use the membership client service to send and RPC request picked up by the membership service on the member processor which will call the registration provider. 
@@ -150,9 +147,8 @@ The static registration service implementation of the registration service perfo
 Currently, only the MESSAGING configuration is handled.
 
 **Stop event:**
-1. Sets lifecycle status to DOWN.
-2. Stops the publisher.
-3. Closes registered callback handler for configuration and dependency services status changes.
+1. Stops the publisher.
+2. Closes registered callback handler for configuration and dependency services status changes.
 
 #### `MGMRegistrationService`
 This is not yet implemented but in the future we will have a service responsible for registering with a real MGM. Further documentation will follow when that exists.
@@ -162,41 +158,70 @@ Implementations of `MemberRegistrationService` should never be used directly. Th
 
 ## `MemberRegistrationRpcOps`
 ### Description
-// TO DO
+This component defines the HTTP API endpoints for member registration. Currently our component specifically calls out virtual node ID as a parameter in the API. This is temporary until there is common functionality across all of our API to retrieve the virtual node ID from the API URL. Once this is available we will adjust our endpoints to remove these parameters.
 
-### Implementations
-// TO DO
+### Implementation
+There is a single implementation of this class which receives API calls, maps the versioned API requests to client component DTOs and calls functionality from the membership ops client component.
+The package containing this implementation and request/response objects is versioned so it is possible that in the future more implementations will exist for different versions.
+
+#### Lifecycle handling 
+**Start event:**
+1. Creates registration handle for dependency components (if one hasn't already been created).
+
+**Registration changed to status UP event:**
+1. Sets lifecycle status to UP.
+
+**Registration changed to status DOWN event:**
+1. Sets lifecycle status to DOWN.
+
+**Stop event:**
+1. Closes registered callback handler for dependency services status changes.
 
 ### Usage
-// TO DO.
-
-### Lifecycle handling 
-// TO DO.
+This component is to be included as a runtime dependency of the RPC processor. It is intended that the RPC endpoint handling code will automatically pick up this component when it is a runtime dependency and manage it's lifecycle so this component will never directly be referenced by any other component.
 
 ## `MemberOpsClient`
 ### Description
-// TO DO
+This client component is to allow member services to be grouped in one component and potentially be called remotely from another processor. The member components could also run in the same process and the client component would still be to call member services. This give us flexibility in splitting where services are run.
+This client uses DTOs in it's API so as to break any dependency between the HTTP API and the client so that can evolve independently. As a result, the RPC processor handles starting this component in the case of the HTTP endpoints rather than the HTTP API endpoint component.
 
-### Implementations
-// TO DO
+### Implementation
+There is a single implementation of this client.
+#### Lifecycle handling 
+**Start event:**
+1. Creates registration handle for dependency components (if one hasn't already been created).
+
+**Registration changed to status UP event:**
+1. Registers configuration change callback handler.
+
+**Registration changed to status DOWN event:**
+1. Sets lifecycle status to DOWN.
+2. Closes the handle on registered configuration callback.
+
+**Configuration received event**
+1. Start (or restart) RPC sender.
+2. Set lifecycle status to UP.
+
+Currently, only the MESSAGING configuration is handled.
+
+**Stop event:**
+1. Stops the RPC sender.
+2. Closes registered callback handler for configuration and dependency services status changes.
 
 ### Usage
-// TO DO.
-
-### Lifecycle handling 
-// TO DO.
+As an example, the the registration services are currently deployed as part of a member processor, while the membership endpoints are deployed as part of the RPC worker. In this example, this client component is also deployed on the RPC processor and calls are forwarded over the message bus to the member worker for processing.
 
 ## `MemberOpsService`
 ### Description
 // TO DO
 
-### Implementations
+### Implementation
 // TO DO
 
-### Usage
+#### Lifecycle handling 
 // TO DO.
 
-### Lifecycle handling 
+### Usage
 // TO DO.
 
 ---

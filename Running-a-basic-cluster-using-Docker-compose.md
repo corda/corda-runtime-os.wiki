@@ -46,7 +46,7 @@ This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally rec
 Create a group policy file (filename _is important and case sensitive_), `GroupPolicy.json`:
 
 ```json
-{  groupId: placeholder }
+{  "groupId": "placeholder" }
 ```
 
 Open your `cpb` in your archive tool of choice, and copy `GroupPolicy.json` into it.

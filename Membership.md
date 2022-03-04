@@ -219,4 +219,161 @@ In the first scenario, bootstrapping a group, corda-cli is used to create a Grou
 
 In the second scenario, export group policy for joining members, a running MGM is required. A HTTP API endpoint is exposed on the MGM virtual node which returns a group policy when called which can then be packaged into the CPI distributed to members. The corda-cli will expose functionality which calls that endpoint so that the group policy for an active group can be retrieved via the corda-cli also.
 
-Internally we will expose this file to components as a parsed object from the component `GroupPolicyProvider`. 
+Internally we will expose this file to components as a parsed object from the component `GroupPolicyProvider`. We may decide to provide a schema for this in the future when the structure is less fluid during development.
+
+## Sample
+Here is a sample of what the group policy file will look like. The majority of this file is just placeholder at the moment and is not actioned. The entire file is still evolving as we develop so this is not yet set in stone.
+
+``` json
+{
+  "fileFormatVersion": 1,
+  "groupId": "ABC123",
+  "registrationProtocol": "net.corda.membership.impl.registration.staticnetwork.StaticMemberRegistrationService",
+  "synchronisationProtocolFactory": "net.corda.v5.mgm.MGMSynchronisationProtocolFactory",
+  "protocolParameters": {
+    "identityTrustStore": [
+      "-----BEGIN CERTIFICATE-----\nMIICCDCJDBZFSiI=\n-----END CERTIFICATE-----\n",
+      "-----BEGIN CERTIFICATE-----\nMIIFPDCzIlifT20M\n-----END CERTIFICATE-----"
+    ],
+    "tlsTrustStore": [
+      "-----BEGIN CERTIFICATE-----\nMIIDxTCCE6N36B9K\n-----END CERTIFICATE-----\n",
+      "-----BEGIN CERTIFICATE-----\nMIIDdTCCKSZp4A==\n-----END CERTIFICATE-----",
+      "-----BEGIN CERTIFICATE-----\nMIIFPDCCIlifT20M\n-----END CERTIFICATE-----"
+    ],
+    "mgmInfo": {
+      "name": "C=GB, L=London, O=Corda Network, OU=MGM, CN=Corda Network MGM",
+      "sessionKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHK+B3YGgcIALw==\n-----END PUBLIC KEY-----\n",
+      "certificate": [
+        "-----BEGIN CERTIFICATE-----\nMIICxjCCRG11cu1\n-----END CERTIFICATE-----\n",
+        "-----BEGIN CERTIFICATE-----\nMIIB/TCCDJOIjhJ\n-----END CERTIFICATE-----\n",
+        "-----BEGIN CERTIFICATE-----\nMIICCDCCDZFSiI=\n-----END CERTIFICATE-----\n",
+        "-----BEGIN CERTIFICATE-----\nMIIFPDCClifT20M\n-----END CERTIFICATE-----"
+      ],
+      "ecdhKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDH8Tc=\n-----END PUBLIC KEY-----\n",
+      "keys": [
+        "-----BEGIN PUBLIC KEY-----\nMFkwEwYHgcIALw==\n-----END PUBLIC KEY-----\n"
+      ],
+      "endpoints": [
+        {
+          "url": "https://mgm.corda5.r3.com:10000",
+          "protocolVersion": 1
+        },
+        {
+          "url": "https://mgm-dr.corda5.r3.com:10000",
+          "protocolVersion": 1
+        }
+      ],
+      "platformVersion": 1,
+      "softwareVersion": "5.0.0",
+      "serial": 1
+    },
+    "identityPKI": "Standard",
+    "identityKeyPolicy": "Combined",
+    "tlsPKI": "C5",
+    "p2pProtocolMode": "AUTHENTICATED_ENCRYPTION",
+    "cipherSuite": {
+      "corda.provider": "default",
+      "corda.signature.provider": "default",
+      "corda.signature.default": "ECDSA_SECP256K1_SHA256",
+      "corda.signature.FRESH_KEYS": "ECDSA_SECP256K1_SHA256",
+      "corda.digest.default": "SHA256",
+      "corda.cryptoservice.provider": "default"
+    },
+    "roles" : {
+      "default" : {
+        "validator" : "net.corda.v5.mgm.DefaultMemberInfoValidator",
+        "requiredMemberInfo" : [
+        ],
+        "optionalMemberInfo" : [
+        ]
+      },
+      "notary" : {
+        "validator" : "net.corda.v5.mgm.NotaryMemberInfoValidator",
+        "requiredMemberInfo" : [
+          "notaryServiceParty"
+        ],
+        "optionalMemberInfo" : [
+        ]
+      }
+    },
+    "staticNetwork": {
+      "mgm": {
+        "keyAlias": "mgm-alias"
+      },
+      "members": [
+        {
+          "name": "C=GB, L=London, O=Alice",
+          "keyAlias": "alice-alias",
+          "rotatedKeyAlias-1": "alice-historic-alias-1",
+          "memberStatus": "ACTIVE",
+          "endpointUrl-1": "https://alice.corda5.r3.com:10000",
+          "endpointProtocol-1": 1
+        },
+        {
+          "name": "C=GB, L=London, O=Bob",
+          "keyAlias": "bob-alias",
+          "rotatedKeyAlias-1": "bob-historic-alias-1",
+          "rotatedKeyAlias-2": "bob-historic-alias-2",
+          "memberStatus": "ACTIVE",
+          "endpointUrl-1": "https://bob.corda5.r3.com:10000",
+          "endpointProtocol-1": 1
+        },
+        {
+          "name": "C=GB, L=London, O=Charlie",
+          "keyAlias": "charlie-alias",
+          "memberStatus": "SUSPENDED",
+          "endpointUrl-1": "https://charlie.corda5.r3.com:10000",
+          "endpointProtocol-1": 1,
+          "endpointUrl-2": "https://charlie-dr.corda5.r3.com:10001",
+          "endpointProtocol-2": 1
+        }
+      ]
+    }
+  }
+}
+```
+
+## Current usage
+The following is a slimmed down version of the above to show what is actually being used at the current stage of development.
+
+``` json
+{
+  "groupId": "ABC123",
+  "registrationProtocol": "net.corda.membership.impl.registration.staticnetwork.StaticMemberRegistrationService",
+  "protocolParameters": {
+    "staticNetwork": {
+      "mgm": {
+        "keyAlias": "mgm-alias"
+      },
+      "members": [
+        {
+          "name": "C=GB, L=London, O=Alice",
+          "keyAlias": "alice-alias",
+          "rotatedKeyAlias-1": "alice-historic-alias-1",
+          "memberStatus": "ACTIVE",
+          "endpointUrl-1": "https://alice.corda5.r3.com:10000",
+          "endpointProtocol-1": 1
+        },
+        {
+          "name": "C=GB, L=London, O=Bob",
+          "keyAlias": "bob-alias",
+          "rotatedKeyAlias-1": "bob-historic-alias-1",
+          "rotatedKeyAlias-2": "bob-historic-alias-2",
+          "memberStatus": "ACTIVE",
+          "endpointUrl-1": "https://bob.corda5.r3.com:10000",
+          "endpointProtocol-1": 1
+        },
+        {
+          "name": "C=GB, L=London, O=Charlie",
+          "keyAlias": "charlie-alias",
+          "memberStatus": "SUSPENDED",
+          "endpointUrl-1": "https://charlie.corda5.r3.com:10000",
+          "endpointProtocol-1": 1,
+          "endpointUrl-2": "https://charlie-dr.corda5.r3.com:10001",
+          "endpointProtocol-2": 1
+        }
+      ]
+    }
+  }
+}
+```

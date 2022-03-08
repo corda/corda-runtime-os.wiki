@@ -16,6 +16,10 @@ Build and publish the OSGi images:
 
 You may need to log into R3's artifcatory docker instance using your API token.  
 
+```shell
+docker login docker-remotes.software.r3.com -p MY-API-TOKEN -u firstname.secondname@r3.com
+```
+
 Then
 
 ```shell

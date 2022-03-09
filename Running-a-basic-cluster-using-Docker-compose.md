@@ -112,16 +112,20 @@ vNext:
 ```shell
 X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
 
-curl --insecure -u admin:admin -d '{ "request": { "cpiIdHash": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create
+HOLDING_ID=$(curl --insecure -u admin:admin -d '{ "request": { "cpiIdHash": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
 
 # {"x500Name":"CN=Testing, OU=Application, O=R3, L=London, C=GB","cpiId":{"cpiName":"dummy_name","cpiVersion":"dummy_version","signerSummaryHash":"{\"algorithm\": \"SHA-256\", \"serverHash\": \"\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\"}"},"cpiIdHash":"dummy_cpi_id_short_hash","mgmGroupId":"dummy_mgm_group_id","holdingIdHash":"8F8A2A3EB0D6","vaultDdlConnectionId":"fcdbee83-fa51-4281-aaaa-1331b0f3a0ca","vaultDmlConnectionId":"150a17b4-1368-4eb2-9b24-42526c9176cd","cryptoDdlConnectionId":"b4b1f94e-704c-448a-9943-f6baae71c8ae","cryptoDmlConnectionId":"b72c9c42-937d-49fc-8d27-676496ca8071"}
 ```
 
-nb.  Quote-soup due to `bash` treating everything as text inside single quotes.
+NB.  quote-soup due to `bash` treating everything as text inside single quotes.
 
 ## Execute flow
 
-TODO
+```shell
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"any value\", \"startingSlotPlayed\":\"1\"}" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.demo.connectfour.StartConnectFourGameFlow
+
+# {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
+```
 
 ## Tear down
 
@@ -152,6 +156,11 @@ curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUES
 #  Create virtual node
 X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
 
-curl --insecure -u admin:admin -d '{ "request": { "cpiIdHash": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create
+HOLDING_ID=$(curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+
+# Start a flow
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"any value\", \"startingSlotPlayed\":\"1\"}" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.demo.connectfour.StartConnectFourGameFlow
+# {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
+
 
 ```

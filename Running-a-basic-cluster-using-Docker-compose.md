@@ -157,6 +157,7 @@ zip $CONNECT4 -f -j ~/GroupPolicy.json
 read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CONNECT4 https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
 
 #  Check status
+sleep 5
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 
 #  Create virtual node

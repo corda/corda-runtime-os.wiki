@@ -68,8 +68,8 @@ Again, at the time of writing, the file suffix doesn't matter, just that the fil
 ```shell
 # curl --insecure -u admin:admin  -s -F upload=@testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]'
 
-curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]'
-# 6eb3bec9-791e-4695-80e1-cdb5337e0db9
+curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
+# { "id" : "6eb3bec9-791e-4695-80e1-cdb5337e0db9" }
 ```
 
 Or capture it in a local variable:

@@ -127,6 +127,12 @@ curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"an
 # {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
 ```
 
+### Check flow status
+
+```shell
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
+```
+
 ## Tear down
 
 Stop the cluster using `CTRL+C` and
@@ -162,5 +168,7 @@ HOLDING_ID=$(curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum"
 curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"any value\", \"startingSlotPlayed\":\"1\"}" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.demo.connectfour.StartConnectFourGameFlow
 # {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
 
+# Check status
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
 
 ```

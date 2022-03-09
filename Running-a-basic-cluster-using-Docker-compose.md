@@ -78,6 +78,13 @@ Or capture it in a local variable:
 REQUEST_ID=$(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]')
 ```
 
+vNext:
+
+```shell
+read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CONNECT4 https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
+```
+
+
 ### Checking the status of the CPI
 
 Use the `cpi/status/:requestId` end point:
@@ -91,7 +98,15 @@ curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUES
 
 ## Create Virtual Node
 
-TODO
+vNext:
+
+```shell
+X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
+
+curl --insecure -u admin:admin '{ "request": { "cpiIdHash": "$CPI_HASH", "x500Name": "$X500"  } }' localhost:8888/api/v1/virtualnode/create
+
+# {"x500Name":"CN=Testing, OU=Application, O=R3, L=London, C=GB","cpiId":{"cpiName":"dummy_name","cpiVersion":"dummy_version","signerSummaryHash":"{\"algorithm\": \"SHA-256\", \"serverHash\": \"\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\"}"},"cpiIdHash":"dummy_cpi_id_short_hash","mgmGroupId":"dummy_mgm_group_id","holdingIdHash":"8F8A2A3EB0D6","vaultDdlConnectionId":"fcdbee83-fa51-4281-aaaa-1331b0f3a0ca","vaultDmlConnectionId":"150a17b4-1368-4eb2-9b24-42526c9176cd","cryptoDdlConnectionId":"b4b1f94e-704c-448a-9943-f6baae71c8ae","cryptoDmlConnectionId":"b72c9c42-937d-49fc-8d27-676496ca8071"}
+```
 
 ## Execute flow
 

@@ -141,6 +141,8 @@ read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 
 #  Create virtual node
+X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
+
 curl --insecure -u admin:admin -d '{ "request": { "cpiIdHash": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create
 
 ```

@@ -129,7 +129,10 @@ We assume each step just works:
 ```shell
 #  Find CPB - assumes you've built it
 CONNECT4=$(find $(pwd) -type f -name "*connect*cpb")
-# add GroupPolicy.json to ^^^
+
+# add GroupPolicy.json to ^^^ to make this a "CPI"
+echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
+zip $CONNECT4 -f -j ~/GroupPolicy.json 
 
 #  Upload CPI
 read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CONNECT4 https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))

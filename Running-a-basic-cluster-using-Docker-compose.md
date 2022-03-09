@@ -61,6 +61,13 @@ If on the Mac or Linux, you can just now just set a variable pointing at the cpb
 CPB=$(find . -type f -name "*helloworld*.cpb")
 ```
 
+For bash users:
+
+```shell
+echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
+zip $CPB -f -j ~/GroupPolicy.json 
+```
+
 ### Uploading a CPI
 
 Again, at the time of writing, the file suffix doesn't matter, just that the file contains a group policy file.

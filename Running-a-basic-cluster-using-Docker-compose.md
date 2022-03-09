@@ -67,7 +67,7 @@ For bash users:
 
 ```shell
 echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
-zip $CPB -f -j ~/GroupPolicy.json 
+zip $CPB  -j ~/GroupPolicy.json 
 ```
 
 ### Uploading a CPI
@@ -151,7 +151,7 @@ CONNECT4=$(find $(pwd) -type f -name "*connect*cpb")
 
 # add GroupPolicy.json to ^^^ to make this a "CPI"
 echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
-zip $CONNECT4 -f -j ~/GroupPolicy.json 
+zip $CONNECT4  -j ~/GroupPolicy.json 
 
 #  Upload CPI
 read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CONNECT4 https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))

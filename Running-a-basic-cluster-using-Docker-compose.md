@@ -47,6 +47,8 @@ This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally rec
 
 ### Manually create a CPI
 
+The suffix is irrelevant.  We just need a group policy file inside the archive for it to be a CPI.
+
 Create a group policy file (filename _is important and case sensitive_), `GroupPolicy.json`:
 
 ```json

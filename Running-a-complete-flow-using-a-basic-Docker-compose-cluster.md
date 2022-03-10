@@ -173,3 +173,29 @@ curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"an
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
 
 ```
+
+## Debugging
+
+The following describes how to debug into the flow worker locally.  Alternatively you can connect a "Remote JVM Debug" instance to the port specified in the `docker-compose.yaml`.
+
+Firstly, go to the "services" in Intellij, and stop the flow worker container.
+
+![debug-worker-stop-container](https://user-images.githubusercontent.com/1275154/157671388-a645a5c9-1992-4f1d-b5f4-c26bbe1ededb.png)
+
+Next, create a "JAR Application configuration":
+
+![debug-worker-process](https://user-images.githubusercontent.com/1275154/157671362-acc7eedf-b97a-4e5b-995a-de7705935ba9.png)
+
+1.  Set the location to the `jar`
+2.  (optional - set the debug port to match the value in the `docker-compose.yaml` file)
+3.  Set the command line arguments to:
+```
+--instanceId=1 --messagingParams kafka.common.bootstrap.servers=localhost:9093 
+```
+and we set the Kafka server location to the port _exposed by Docker_.
+
+4.  The `instanceId` matches what is in the `docker-compose.yaml`
+5.  Ensure that we always build the `flow-worker` via its `gradle` task before we run the `jar` to ensure it is up to date.
+
+You should now be able to debug into the flow-worker **and any CPI that you are testing**.
+

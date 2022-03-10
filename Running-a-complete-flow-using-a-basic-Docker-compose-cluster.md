@@ -178,7 +178,7 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDIN
 (work in progress)
 
 ```powershell
-$CPB=(gci -Path . -Recurse | where {$_.Name -like 'corda*helloworld*cpb'}).FullName
+$CPB=(gci -Path . -Recurse | where {$_.Name -like 'helloworld*cpb'}).FullName
 
 echo '{"groupId":"placeholder"}' > ~/GroupPolicy.json
 Compress-Archive -update ~GroupPolicy.json $CPB

@@ -82,7 +82,7 @@ curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1
 Or capture them in local variables:
 
 ```shell
-read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CONNECT4 https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
+read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
 ```
 
 You need `REQUEST_ID` to determine the status (next), and the `CPI_HASH` to create a _Virtual Node_.
@@ -143,31 +143,35 @@ We assume each step just works:
 
 ```shell
 #  Find CPB - assumes you've built it
-CONNECT4=$(find $(pwd) -type f -name "*connect*cpb")
+CPB=$(find $(pwd) -type f -name "*helloworld*cpb")
 
 # add GroupPolicy.json to ^^^ to make this a "CPI"
 echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
-zip $CONNECT4  -j ~/GroupPolicy.json 
+zip $CPB -j ~/GroupPolicy.json
 
 #  Upload CPI
-read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CONNECT4 https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
+read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
+echo $REQUEST_ID $CPI_HASH
 
 #  Check status
-sleep 5
+sleep 1
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 
 #  Create virtual node
-X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
+X500="CN=Bob, OU=Application, O=R3, L=London, C=GB"
 
-HOLDING_ID=$(curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+echo "Holding id = $HOLDING_ID"
 
 # Start a flow
-
-curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"any value\", \"startingSlotPlayed\":\"1\"}" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.demo.connectfour.StartConnectFourGameFlow
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
 # {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
 
 # Check status
+sleep 1
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
+# {"holdingShortId":"6D5296318533","clientRequestId":"r1","flowId":"cabbbd7f-1360-4f30-bdd5-1e14512ffdbd","flowStatus":"COMPLETED","flowResult":"{\"result\":30}","flowError":null,"timestamp":"2022-03-09T15:56:17.001396Z"}
+
 
 ```
 

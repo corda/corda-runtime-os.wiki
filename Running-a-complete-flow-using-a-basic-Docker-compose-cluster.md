@@ -43,7 +43,7 @@ which gets built here:
 ./testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb
 ```
 
-This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally recommend using a `cpb` (or `cpi`) that contains _two or more_ `cpk` files.  The `testing/cpbs/crypto-custom-digest-two-consumer` (again, at the time of writing) contains _two_ cpks, and is perhaps a better candidate to use.
+This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally recommend using a `cpb` (or `cpi`) that contains _two or more_ `cpk` files.  The `testing/cpbs/crypto-custom-digest-two-consumer` (again, at the time of writing) contains _two_ cpks, and is perhaps a better candidate to use for testing other aspects of Corda5.
 
 ### Manually create a CPI
 
@@ -75,24 +75,17 @@ zip $CPB  -j ~/GroupPolicy.json
 Again, at the time of writing, the file suffix doesn't matter, just that the file contains a group policy file.
 
 ```shell
-# curl --insecure -u admin:admin  -s -F upload=@testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]'
-
 curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
-# { "id" : "6eb3bec9-791e-4695-80e1-cdb5337e0db9" }
+# { "id" : "6eb3bec9-791e-4695-80e1-cdb5337e0db9", "cpiFileChecksum": "1234567890ab" }
 ```
 
-Or capture it in a local variable:
-
-```shell
-REQUEST_ID=$(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/   | jq -r '.["id"]')
-```
-
-vNext:
+Or capture them in local variables:
 
 ```shell
 read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CONNECT4 https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
 ```
 
+You need `REQUEST_ID` to determine the status (next), and the `CPI_HASH` to create a _Virtual Node_.
 
 ### Checking the status of the CPI
 
@@ -107,14 +100,19 @@ curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUES
 
 ## Create Virtual Node
 
-vNext:
+Given some `X500` name and a `CPI_HASH` (of a successful upload) we can create a _virtual node_:
+
+```shell
+curl --insecure -u admin:admin -d '{ "request": { "cpiIdHash": "0123456789ab", "x500Name": "CN=Testing, OU=Application, O=R3, L=London, C=GB"  } }' https://localhost:8888/api/v1/virtualnode/create
+```
+
+Or using variable capture from above:
 
 ```shell
 X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
 
-HOLDING_ID=$(curl --insecure -u admin:admin -d '{ "request": { "cpiIdHash": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
-
-# {"x500Name":"CN=Testing, OU=Application, O=R3, L=London, C=GB","cpiId":{"cpiName":"dummy_name","cpiVersion":"dummy_version","signerSummaryHash":"{\"algorithm\": \"SHA-256\", \"serverHash\": \"\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\"}"},"cpiIdHash":"dummy_cpi_id_short_hash","mgmGroupId":"dummy_mgm_group_id","holdingIdHash":"8F8A2A3EB0D6","vaultDdlConnectionId":"fcdbee83-fa51-4281-aaaa-1331b0f3a0ca","vaultDmlConnectionId":"150a17b4-1368-4eb2-9b24-42526c9176cd","cryptoDdlConnectionId":"b4b1f94e-704c-448a-9943-f6baae71c8ae","cryptoDmlConnectionId":"b72c9c42-937d-49fc-8d27-676496ca8071"}
+# Capture the HOLDING_ID
+HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
 ```
 
 NB.  quote-soup due to `bash` treating everything as text inside single quotes.
@@ -122,9 +120,7 @@ NB.  quote-soup due to `bash` treating everything as text inside single quotes.
 ## Execute flow
 
 ```shell
-curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"any value\", \"startingSlotPlayed\":\"1\"}" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.demo.connectfour.StartConnectFourGameFlow
-
-# {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
 ```
 
 ### Check flow status
@@ -166,6 +162,7 @@ X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
 HOLDING_ID=$(curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
 
 # Start a flow
+
 curl --insecure -u admin:admin -d '{ "requestBody": "{ \"opponentX500Name\":\"any value\", \"startingSlotPlayed\":\"1\"}" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.demo.connectfour.StartConnectFourGameFlow
 # {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
 

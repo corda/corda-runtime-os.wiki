@@ -173,7 +173,7 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDIN
 # {"holdingShortId":"6D5296318533","clientRequestId":"r1","flowId":"cabbbd7f-1360-4f30-bdd5-1e14512ffdbd","flowStatus":"COMPLETED","flowResult":"{\"result\":30}","flowError":null,"timestamp":"2022-03-09T15:56:17.001396Z"}
 ```
 
-## Powershell Script
+## Powershell 7.x Script
 
 (work in progress)
 
@@ -181,7 +181,7 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDIN
 $CPB=(gci -Path . -Recurse | where {$_.Name -like 'helloworld*cpb'}).FullName
 
 echo '{"groupId":"placeholder"}' > ~/GroupPolicy.json
-Compress-Archive -update ~GroupPolicy.json $CPB
+Compress-Archive -update ~/GroupPolicy.json $CPB
 
 # Upload the CPB
 $JSON = curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/

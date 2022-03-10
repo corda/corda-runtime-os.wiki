@@ -171,8 +171,22 @@ curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' 
 sleep 1
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
 # {"holdingShortId":"6D5296318533","clientRequestId":"r1","flowId":"cabbbd7f-1360-4f30-bdd5-1e14512ffdbd","flowStatus":"COMPLETED","flowResult":"{\"result\":30}","flowError":null,"timestamp":"2022-03-09T15:56:17.001396Z"}
+```
 
+## Powershell Script
 
+(work in progress)
+
+```powershell
+$CPB=(gci -Path . -Recurse | where {$_.Name -like 'corda*helloworld*cpb'}).FullName
+
+echo '{"groupId":"placeholder"}' > ~/GroupPolicy.json
+Compress-Archive -update ~GroupPolicy.json $CPB
+
+# Upload the CPB
+$JSON = curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
+$REQUEST_ID =(echo $JSON | ConvertFrom-Json).id
+$CPI_HASH =(echo $JSON | ConvertFrom-Json).cpiFileChecksum
 ```
 
 ## Debugging

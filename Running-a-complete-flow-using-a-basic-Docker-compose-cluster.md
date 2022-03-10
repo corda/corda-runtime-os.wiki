@@ -197,5 +197,9 @@ and we set the Kafka server location to the port _exposed by Docker_.
 4.  The `instanceId` matches what is in the `docker-compose.yaml`
 5.  Ensure that we always build the `flow-worker` via its `gradle` task before we run the `jar` to ensure it is up to date.
 
+Since the Docker compose container flow worker process is stopped you can now start this configuration (use the Debug button, obviously).
+
 You should now be able to debug into the flow-worker **and any CPI that you are testing**.
+
+Note that if both the container and this JAR Application configuration are running with the same `instanceId` you may encounter "problems".
 

@@ -188,9 +188,9 @@ Compress-Archive -update ~/GroupPolicy.json $CPB
 $JSON = curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
 $REQUEST_ID =(echo $JSON | ConvertFrom-Json).id
 $CPI_HASH =(echo $JSON | ConvertFrom-Json).cpiFileChecksum
+echo "\nRequest id = $REQUEST_ID   CPI Hash = $CPI_HASH \n\n"
 
 # Check upload status
-echo "Request id = $REQUEST_ID   CPI Hash = $CPI_HASH"
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 
 # Create Virtual Node
@@ -198,12 +198,14 @@ $X500="CN=Bob, OU=Application, O=R3, L=London, C=GB"
 $PAYLOAD=@{ request = @{ cpiFileChecksum = "$CPI_HASH"; x500Name = "$X500" } }
 $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/virtualnode/create
 $HOLDING_ID =(echo $JSON | ConvertFrom-Json).holdingIdHash
-echo "Holding id = $HOLDING_ID"
+echo "\nHolding id = $HOLDING_ID \n\n"
 
 # Start Flow
 $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }
 $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
 echo $JSON
+echo "\n\n"
+sleep 1
 
 # Check flow status
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1

@@ -150,26 +150,27 @@ zip $CPB -j ~/GroupPolicy.json
 
 #  Upload CPI
 read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
-echo "\nRequest id = $REQUEST_ID   CPI hash = $CPI_HASH \n\n"
+printf "\nRequest id = $REQUEST_ID   CPI hash = $CPI_HASH\n\n"
 
 #  Check status
 sleep 1
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 
+
 #  Create virtual node
 X500="CN=Bob, OU=Application, O=R3, L=London, C=GB"
 
 HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
-echo "\nHolding id = $HOLDING_ID \n\n"
+printf "\nHolding id = $HOLDING_ID\n\n"
+
 
 # Start a flow
 curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
-# {"isExistingFlow":false,"flowStatus":{"holdingShortId":"ED1A79C5EFE6","clientRequestId":"r1","flowId":null,"flowStatus":"START_REQUESTED","flowResult":null,"flowError":null,"timestamp":"2022-03-09T13:17:12.415003Z"}}
+
 
 # Check status
 sleep 2
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
-# {"holdingShortId":"6D5296318533","clientRequestId":"r1","flowId":"cabbbd7f-1360-4f30-bdd5-1e14512ffdbd","flowStatus":"COMPLETED","flowResult":"{\"result\":30}","flowError":null,"timestamp":"2022-03-09T15:56:17.001396Z"}
 ```
 
 ## Powershell 7.x Script

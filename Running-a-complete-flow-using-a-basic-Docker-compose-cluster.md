@@ -1,10 +1,9 @@
-(disclaimer - tested on Linux, though should work for MacOS and WSL)
-
 ## Prequisites
 
-* `docker compose` (or `docker-compose`)
-* `curl`
-* optionally, `jq`
+* Linux/MacOS/WSL:
+  * `docker compose` (or `docker-compose`), `curl`, `jq`
+* Window (and Linux/MacOS)
+   * Powershell 7.x
 
 ## Start up
 
@@ -175,7 +174,7 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDIN
 
 ## Powershell 7.x Script
 
-(work in progress)
+Works on Windows, and even Linux/MacOS
 
 ```powershell
 

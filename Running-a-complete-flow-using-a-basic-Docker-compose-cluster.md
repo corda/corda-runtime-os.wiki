@@ -2,7 +2,7 @@
 
 * Linux/MacOS/WSL:
   * `docker compose` (or `docker-compose`), `curl`, `jq`
-* Window (and Linux/MacOS)
+* Windows (and Linux/MacOS)
    * Powershell 7.x
 
 ## Known Issues
@@ -143,7 +143,9 @@ Stop the cluster using `CTRL+C` and
 docker-compose down
 ```
 
-## Complete bash script
+## Scripts for testing
+
+### Bash script
 
 We assume each step just works:
 
@@ -171,6 +173,10 @@ HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecks
 printf "\nHolding id = $HOLDING_ID\n\n"
 
 
+#  WARNING - wait here for a bit for the cpk to arrive in the flow worker
+sleep 5
+
+
 # Start a flow
 curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
 
@@ -180,7 +186,7 @@ sleep 2
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
 ```
 
-## Powershell 7.x Script
+### Powershell 7.x Script
 
 Works on Windows, and even Linux/MacOS
 
@@ -207,6 +213,10 @@ $PAYLOAD=@{ request = @{ cpiFileChecksum = "$CPI_HASH"; x500Name = "$X500" } }
 $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/virtualnode/create
 $HOLDING_ID =(echo $JSON | ConvertFrom-Json).holdingIdHash
 echo "Holding id = $HOLDING_ID"
+
+
+#  WARNING - wait here for a bit for the cpk to arrive in the flow-worker
+
 
 # Start Flow
 $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }

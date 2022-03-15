@@ -186,7 +186,7 @@ sleep 2
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
 ```
 
-### Powershell 7.x Script
+### Powershell 7.x
 
 Works on Windows, and even Linux/MacOS
 

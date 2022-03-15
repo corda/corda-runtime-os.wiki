@@ -5,6 +5,13 @@
 * Window (and Linux/MacOS)
    * Powershell 7.x
 
+## Known Issues
+
+(to be fixed)
+
+* Allow some time for the `cpk` to arrive and be unpacked in the `flow-worker` after an upload
+* Only the first `cpi` uploaded is accepted, of two or more `cpis` that only differ by `GroupPolicy.json`.  Subsequent uploads seem to 'succeed' but haven't.
+
 ## Start up
 
 Build and publish the OSGi images:

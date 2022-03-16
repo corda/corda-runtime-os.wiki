@@ -206,6 +206,7 @@ $CPI_HASH =(echo $JSON | ConvertFrom-Json).cpiFileChecksum
 echo "Request id = $REQUEST_ID   CPI Hash = $CPI_HASH"
 
 # Check upload status
+sleep 2
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 
 # Create Virtual Node
@@ -215,10 +216,8 @@ $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' ht
 $HOLDING_ID_BOB =(echo $JSON | ConvertFrom-Json).holdingIdHash
 echo "Holding id = $HOLDING_ID_BOB"
 
-
 #  WARNING - wait here for a bit for the cpk to arrive in the flow-worker
 sleep 5
-
 
 # Start Flow
 $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }

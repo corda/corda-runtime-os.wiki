@@ -217,6 +217,7 @@ echo "Holding id = $HOLDING_ID_BOB"
 
 
 #  WARNING - wait here for a bit for the cpk to arrive in the flow-worker
+sleep 5
 
 
 # Start Flow

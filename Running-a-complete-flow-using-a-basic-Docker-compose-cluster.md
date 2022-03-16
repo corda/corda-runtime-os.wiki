@@ -167,10 +167,10 @@ curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUES
 
 
 #  Create virtual node
-X500="CN=Bob, OU=Application, O=R3, L=London, C=GB"
+X500_BOB="CN=Bob, OU=Application, O=R3, L=London, C=GB"
 
-HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
-printf "\nHolding id = $HOLDING_ID\n\n"
+HOLDING_ID_BOB=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500_BOB"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+printf "\nHolding id = $HOLDING_ID_BOB\n\n"
 
 
 #  WARNING - wait here for a bit for the cpk to arrive in the flow worker
@@ -178,13 +178,14 @@ sleep 5
 
 
 # Start a flow
-curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.linearstatesample.flows.CalculatorFlow
 
 
 # Check status
 sleep 2
-curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID_BOB/r1
 ```
+
 
 ### Powershell 7.x
 
@@ -208,11 +209,11 @@ echo "Request id = $REQUEST_ID   CPI Hash = $CPI_HASH"
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 
 # Create Virtual Node
-$X500="CN=Bob, OU=Application, O=R3, L=London, C=GB"
-$PAYLOAD=@{ request = @{ cpiFileChecksum = "$CPI_HASH"; x500Name = "$X500" } }
+$X500_BOB="CN=Bob, OU=Application, O=R3, L=London, C=GB"
+$PAYLOAD=@{ request = @{ cpiFileChecksum = "$CPI_HASH"; x500Name = "$X500_BOB" } }
 $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/virtualnode/create
-$HOLDING_ID =(echo $JSON | ConvertFrom-Json).holdingIdHash
-echo "Holding id = $HOLDING_ID"
+$HOLDING_ID_BOB =(echo $JSON | ConvertFrom-Json).holdingIdHash
+echo "Holding id = $HOLDING_ID_BOB"
 
 
 #  WARNING - wait here for a bit for the cpk to arrive in the flow-worker
@@ -220,13 +221,13 @@ echo "Holding id = $HOLDING_ID"
 
 # Start Flow
 $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }
-$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
+$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.linearstatesample.flows.CalculatorFlow
 echo $JSON
 echo ""
 sleep 1
 
 # Check flow status
-curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID_BOB/r1
 
 ```
 

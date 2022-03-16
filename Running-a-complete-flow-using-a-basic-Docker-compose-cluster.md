@@ -229,6 +229,19 @@ sleep 1
 # Check flow status
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID_BOB/r1
 
+## BONUS:  SECOND VNODE
+X500_ALICE="CN=Alice, OU=Application, O=R3, L=London, C=GB"
+HOLDING_ID_ALICE=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500_ALICE"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+printf "\nHolding id = $HOLDING_ID_ALICE\n\n"
+
+# Start a flow
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":30, \"b\":40 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_ALICE/r1/net.corda.linearstatesample.flows.CalculatorFlow
+
+# Check status
+sleep 2
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID_ALICE/r1
+
+
 ```
 
 ## Debugging

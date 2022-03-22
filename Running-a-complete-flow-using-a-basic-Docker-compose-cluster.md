@@ -82,18 +82,17 @@ Again, at the time of writing, the file suffix doesn't matter, just that the fil
 
 ```shell
 curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
-# { "id" : "6eb3bec9-791e-4695-80e1-cdb5337e0db9", "cpiFileChecksum": "1234567890ab" }
 ```
 
 Or capture them in local variables:
 
 ```shell
-read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
+read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
 ```
 
-You need `REQUEST_ID` to determine the status (next), and the `CPI_HASH` to create a _Virtual Node_.
+You need `REQUEST_ID` to determine the status (next), which returns the `CPI_HASH` and allows you to create a _Virtual Node_.
 
-### Checking the status of the CPI
+### Checking the status of the CPI and get the CPI Hash
 
 Use the `cpi/status/:requestId` end point:
 
@@ -101,7 +100,6 @@ Use the `cpi/status/:requestId` end point:
 # curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/6eb3bec9-791e-4695-80e1-cdb5337e0db9
 
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
-# {"status":"OK"}
 ```
 
 ## Create Virtual Node
@@ -158,13 +156,13 @@ echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
 zip $CPB -j ~/GroupPolicy.json
 
 #  Upload CPI
-read REQUEST_ID CPI_HASH < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id, .cpiFileChecksum'))
-printf "\nRequest id = $REQUEST_ID   CPI hash = $CPI_HASH\n\n"
+read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
+printf "\nRequest id = $REQUEST_ID  \n\n"
 
 #  Check status
 sleep 1
-curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
-
+read STATUS CPI_HASH < <(echo $(curl --insecure -u admin:admin -s https://localhost:8888/api/v1/cpi/status/$REQUEST_ID | jq -r '.status, .checksum'))
+printf "\nRequest id = $REQUEST_ID   CPI hash = $CPI_HASH   Status = $STATUS\n\n"
 
 #  Create virtual node
 X500_BOB="CN=Bob, OU=Application, O=R3, L=London, C=GB"
@@ -215,12 +213,14 @@ Compress-Archive -update ~/GroupPolicy.json $CPB
 # Upload the CPB
 $JSON = curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
 $REQUEST_ID =(echo $JSON | ConvertFrom-Json).id
-$CPI_HASH =(echo $JSON | ConvertFrom-Json).cpiFileChecksum
-echo "Request id = $REQUEST_ID   CPI Hash = $CPI_HASH"
+
+echo "Request id = $REQUEST_ID"
 
 # Check upload status
 sleep 2
-curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
+$JSON = curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
+$CPI_HASH =(echo $JSON | ConvertFrom-Json).cpiFileChecksum
+echo "Request id = $REQUEST_ID   CPI Hash = $CPI_HASH"
 
 # Create Virtual Node
 $X500_BOB="CN=Bob, OU=Application, O=R3, L=London, C=GB"

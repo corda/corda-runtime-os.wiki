@@ -46,7 +46,7 @@ Build the `helloworld` cpb:
 which gets built here:
 
 ```shell
-./testing/cpbs/helloworld/build/libs/corda-helloworld-cpb-5.0.0.0-SNAPSHOT-package.cpb
+./testing/cpbs/helloworld/build/libs/helloworld-5.0.0.0-SNAPSHOT-package.cpb
 ```
 
 This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally recommend using a `cpb` (or `cpi`) that contains _two or more_ `cpk` files.  The `testing/cpbs/crypto-custom-digest-two-consumer` (again, at the time of writing) contains _two_ cpks, and is perhaps a better candidate to use for testing other aspects of Corda5.
@@ -107,7 +107,7 @@ curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUES
 Given some `X500` name and a `CPI_HASH` (of a successful upload) we can create a _virtual node_:
 
 ```shell
-curl --insecure -u admin:admin -d '{ "request": { "cpiIdHash": "0123456789ab", "x500Name": "CN=Testing, OU=Application, O=R3, L=London, C=GB"  } }' https://localhost:8888/api/v1/virtualnode/create
+curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "0123456789ab", "x500Name": "CN=Testing, OU=Application, O=R3, L=London, C=GB"  } }' https://localhost:8888/api/v1/virtualnode/create
 ```
 
 Or using variable capture from above:

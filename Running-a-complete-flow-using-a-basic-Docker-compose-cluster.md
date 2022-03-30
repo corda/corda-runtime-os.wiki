@@ -38,7 +38,7 @@ docker-compose up --remove-orphans
 ### Build a cpb
 
 Build the `helloworld` cpb:
-
+**helloworld has been removed**
 ```shell
 ./gradlew testing:cpbs:helloworld:cpb
 ```

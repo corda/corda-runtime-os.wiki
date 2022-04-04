@@ -37,16 +37,16 @@ docker-compose up --remove-orphans
 
 ### Build a cpb
 
-Build the `helloworld` cpb:
-**helloworld has been removed**
+Build the `flow-worker-dev` cpb:
+**looks like helloworld has renamed flow-worker-dev**
 ```shell
-./gradlew testing:cpbs:helloworld:cpb
+./gradlew testing:cpbs:flow-worker-dev:cpb
 ```
 
 which gets built here:
 
 ```shell
-./testing/cpbs/helloworld/build/libs/helloworld-5.0.0.0-SNAPSHOT-package.cpb
+./testing/cpbs/flow-worker-dev/build/libs/flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb
 ```
 
 This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally recommend using a `cpb` (or `cpi`) that contains _two or more_ `cpk` files.  The `testing/cpbs/crypto-custom-digest-two-consumer` (again, at the time of writing) contains _two_ cpks, and is perhaps a better candidate to use for testing other aspects of Corda5.
@@ -66,7 +66,7 @@ Open your `cpb` in your archive tool of choice, and copy `GroupPolicy.json` into
 If on the Mac or Linux, you can just now just set a variable pointing at the cpb:
 
 ```shell
-CPB=$(find . -type f -name "*helloworld*.cpb")
+CPB=$(find . -type f -name "*flow-worker-dev*.cpb")
 ```
 
 For bash users:
@@ -150,7 +150,7 @@ We assume each step just works:
 
 ```shell
 #  Find CPB - assumes you've built it
-CPB=$(find $(pwd) -type f -name "*helloworld*cpb")
+CPB=$(find $(pwd) -type f -name "*flow-worker-dev*cpb")
 
 # add GroupPolicy.json to ^^^ to make this a "CPI"
 echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
@@ -206,7 +206,7 @@ Works on Windows, and even Linux/MacOS
 ```powershell
 
 # Add Group Policy file to CPB to make it a CPI
-$CPB=(gci -Path . -Recurse | where {$_.Name -like 'helloworld*cpb'}).FullName
+$CPB=(gci -Path . -Recurse | where {$_.Name -like 'flow-worker-dev*cpb'}).FullName
 
 echo '{"groupId":"placeholder"}' > ~/GroupPolicy.json
 Compress-Archive -update ~/GroupPolicy.json $CPB

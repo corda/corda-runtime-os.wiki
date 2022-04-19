@@ -1,3 +1,7 @@
+**NOTE:  Superceded by [Kubernetes](https://r3-cev.atlassian.net/wiki/spaces/CB/pages/3912957998/Local+Development+with+Kubernetes)**
+
+Instructions left here for how to run a flow using `curl` and the command line.
+
 ## Prequisites
 
 * Linux/MacOS/WSL:

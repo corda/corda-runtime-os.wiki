@@ -1,6 +1,9 @@
 **NOTE:  Superceded by using [Local dev with Kubernetes](https://r3-cev.atlassian.net/wiki/spaces/CB/pages/3912957998/Local+Development+with+Kubernetes) to provide the Corda cluster**
 
-Instructions left here for how to run a flow using `curl` and the command line.
+Instructions left here for how:
+
+* build `docker` images locally (and using our Artifactory instance)
+* to run a flow using `curl` and the command line.
 
 ## Prequisites
 

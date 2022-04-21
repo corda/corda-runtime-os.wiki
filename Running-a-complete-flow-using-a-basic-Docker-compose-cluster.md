@@ -132,7 +132,7 @@ NB.  quote-soup due to `bash` treating everything as text inside single quotes.
 ## Execute flow
 
 ```shell
-curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
+curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
 ```
 
 ### Check flow status

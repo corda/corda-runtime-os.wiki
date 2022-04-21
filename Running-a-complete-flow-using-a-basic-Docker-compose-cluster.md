@@ -115,7 +115,7 @@ curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUES
 Given some `X500` name and a `CPI_HASH` (of a successful upload) we can create a _virtual node_:
 
 ```shell
-curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "0123456789ab", "x500Name": "CN=Testing, OU=Application, O=R3, L=London, C=GB"  } }' https://localhost:8888/api/v1/virtualnode/create
+curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "0123456789ab", "x500Name": "CN=Testing, OU=Application, O=R3, L=London, C=GB"  } }' https://localhost:8888/api/v1/virtualnode
 ```
 
 Or using variable capture from above:
@@ -124,7 +124,7 @@ Or using variable capture from above:
 X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
 
 # Capture the HOLDING_ID
-HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode | jq -r '.holdingIdHash')
 ```
 
 NB.  quote-soup due to `bash` treating everything as text inside single quotes.
@@ -175,7 +175,7 @@ printf "\nRequest id = $REQUEST_ID   CPI hash = $CPI_HASH   Status = $STATUS\n\n
 #  Create virtual node
 X500_BOB="CN=Bob, OU=Application, O=R3, L=London, C=GB"
 
-HOLDING_ID_BOB=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500_BOB"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+HOLDING_ID_BOB=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500_BOB"'"  } }' https://localhost:8888/api/v1/virtualnode | jq -r '.holdingIdHash')
 printf "\nHolding id = $HOLDING_ID_BOB\n\n"
 
 
@@ -194,7 +194,7 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDIN
 
 ## BONUS:  SECOND VNODE
 X500_ALICE="CN=Alice, OU=Application, O=R3, L=London, C=GB"
-HOLDING_ID_ALICE=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500_ALICE"'"  } }' https://localhost:8888/api/v1/virtualnode/create | jq -r '.holdingIdHash')
+HOLDING_ID_ALICE=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500_ALICE"'"  } }' https://localhost:8888/api/v1/virtualnode | jq -r '.holdingIdHash')
 printf "\nHolding id = $HOLDING_ID_ALICE\n\n"
 
 
@@ -233,7 +233,7 @@ echo "Request id = $REQUEST_ID   CPI Hash = $CPI_HASH"
 # Create Virtual Node
 $X500_BOB="CN=Bob, OU=Application, O=R3, L=London, C=GB"
 $PAYLOAD=@{ request = @{ cpiFileChecksum = "$CPI_HASH"; x500Name = "$X500_BOB" } }
-$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/virtualnode/create
+$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -d '@-' https://localhost:8888/api/v1/virtualnode
 $HOLDING_ID_BOB =(echo $JSON | ConvertFrom-Json).holdingIdHash
 echo "Holding id = $HOLDING_ID_BOB"
 

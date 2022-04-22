@@ -1,12 +1,10 @@
-# Local development with Kubernetes
-
 The following instructions describe how to build and deploy Corda 5 to a local Kubernetes cluster for the purposes of Corda development.
 
-## Create a Kubernetes cluster
+# Create a Kubernetes cluster
 
 For macOS and Windows users, follow the installation for Docker Desktop. For Linux users, follow the installation for minikube. 
 
-### Install and configure Docker Desktop (macOS & Windows)
+## Install and configure Docker Desktop (macOS & Windows)
 
 1. Install Docker Desktop.
    * [macOS](https://docs.docker.com/desktop/mac/install/)
@@ -16,7 +14,7 @@ For macOS and Windows users, follow the installation for Docker Desktop. For Lin
    * For macOS, configure the [resources](https://docs.docker.com/desktop/mac/#resources) in the Docker Desktop Preferences.
    * For Windows, the WSL settings are controlled in [.wslconfig](https://docs.microsoft.com/en-us/windows/wsl/wsl-config#example-wslconfig-file) file.
 
-### Install minikube (Linux) 
+## Install minikube (Linux) 
 
 1. Install [minikube](https://minikube.sigs.k8s.io/docs/start/)
 2. Start minikube with 8 GB memory and 6 CPUs:
@@ -28,13 +26,13 @@ For macOS and Windows users, follow the installation for Docker Desktop. For Lin
     alias kubectl="minikube kubectl --"
     ```
 
-## Setup for Helm installation
+# Setup for Helm installation
 
-### Install Helm
+## Install Helm
 
 If you don’t have it already, [install](https://helm.sh/docs/intro/install/) the Helm CLI.
 
-### Create a Kubernetes namespace
+## Create a Kubernetes namespace
 
 If you have multiple Kubernetes clusters, ensure that you are targeting the correct context. You can list contexts you have defined with:
 
@@ -64,7 +62,7 @@ kubectl config set-context --current --namespace=corda
 
 Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an easy way to switch context and namespace from the command line.
 
-## Install Corda pre-requisites
+# Install Corda pre-requisites
 
 Use the umbrella Helm chart to install the Kafka and PostgreSQL pre-requisites:
 
@@ -92,7 +90,7 @@ helm install prereqs -n corda `
 
 The `--wait` option ensures all the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. It should take significantly less time than this on subsequent installs.
 
-## Install Corda
+# Install Corda
 
 Create a file `values.yaml` to override the default values in the chart. These tell the chart where to find the Kafka and PostgreSQL instances created in the previous step:
 
@@ -126,7 +124,7 @@ helm upgrade --install corda -n corda `
   --wait
 ```
 
-### Troubleshooting
+## Troubleshooting
 
 If the install times out, it indicates that not all of the worker pods reached ready state. Use the following command to list the pods and their current state:
 
@@ -146,7 +144,7 @@ If the pod is continually restarting, it is likely that Kubernetes is killing it
 kubectl logs -n corda corda-rpc-worker-8f9f5565-wkzgq
 ```
 
-## View worker logs
+# View worker logs
 
 You can follow the logs for a specific worker pod as follows:
 
@@ -192,7 +190,7 @@ If you are using minikube, you can use the following command to bring up the Kub
 minikube dashboard --url
 ```
 
-## Access the Corda cluster and run the E2E Tests
+# Access the Corda cluster and run the E2E Tests
 
 To access the RPC endpoint, forward the port to `localhost:8888`:
 
@@ -214,7 +212,7 @@ cd corda-runtime-os
 ./gradlew :applications:workers:release:rpc-worker:e2eTest
 ```
 
-## Attach a remote Java debugging session to a worker
+# Attach a remote Java debugging session to a worker
 
 We will be connecting the IntelliJ debugger to the `corda-rpc-worker` pod for this example.
 
@@ -264,7 +262,6 @@ PowerShell:
 Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 5005}
 ```
 
-
 We’ve used the name of the deployment in the above command as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That’s fine here as we set the number of replicas to 1.
 
 Connect InteliJ to the debug port:
@@ -275,7 +272,7 @@ Connect InteliJ to the debug port:
 
 IntelliJ users may also be interested in the [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij) which means you don’t have to leave your IDE to interact with Kubernetes.
 
-## Build and deploy a new version of an image
+# Build and deploy a new version of an image
 
 If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
 
@@ -336,7 +333,7 @@ Once the Helm chart is deployed with these values, you can pick up a newer image
 kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
 ```
 
-## Connect to the cluster DB
+# Connect to the cluster DB
 
 In order to connect to the cluster DB from tooling on your local environment, you have to port forward the PostgreSQL pod, e.g.
 
@@ -384,7 +381,7 @@ We cannot simply port forward from the Kafka pods to localhost as the bootstrap 
 1. Use the Telepresence tool to route traffic from your local machine to the Kubernetes cluster using the internal cluster addresses.
 2. Reconfigure Kafka to expose an external listener.
 
-### Using Telepresence
+## Using Telepresence
 
 1. Install telepresence
    * [macOS and Linux](https://www.telepresence.io/docs/latest/install/)
@@ -407,7 +404,7 @@ To stop connection of Telepresence:
 telepresence quit
 ```
 
-### Expose an external listener via a load balancer
+## Expose an external listener via a load balancer
 
 Create a file `expose.yaml` containing the necessary configuration for the Kafka sub-chart to expose an external listener:
 
@@ -465,7 +462,7 @@ For minikube and Kubernetes under Docker Desktop, you should now be able to acce
 kafka-console-producer --bootstrap-server localhost:9094 --topic test
 ```
 
-## Clean up
+# Clean up
 
 The quickest route to clean up is to delete the entire Kubernetes namespace:
 
@@ -487,7 +484,7 @@ If the pre-install job that creates the Kafka topics failed, you will also need 
 kubectl delete job corda-create-topics -n corda
 ```
 
-## Other recommended Kubernetes tooling
+# Other recommended Kubernetes tooling
 
 * [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij) for Kubernetes in IntelliJ
 * [stern](https://github.com/wercker/stern) for following logs in multiple containers

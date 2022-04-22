@@ -69,6 +69,7 @@ Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to 
 Bash:
 
 ```
+helm repo add bitnami https://charts.bitnami.com/bitnami
 helm dependency build charts/corda-prereqs
 helm upgrade --install prereqs -n corda \
   charts/corda-prereqs \
@@ -81,6 +82,7 @@ helm upgrade --install prereqs -n corda \
 PowerShell:
 
 ```
+helm repo add bitnami https://charts.bitnami.com/bitnami
 helm dependency build charts/corda-prereqs
 helm install prereqs -n corda `
   charts/corda-prereqs `
@@ -90,7 +92,9 @@ helm install prereqs -n corda `
   --wait
 ```
 
-The `helm dependency build` pulls the child Kafka and PostgreSQL charts. The `--wait` option ensures all the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. It should take significantly less time than this on subsequent installs.
+The `helm repo add` and `helm dependency build` pull the child Kafka and PostgreSQL charts provided by Bitnami.
+
+On the `helm install`, the `--wait` option ensures all the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. It should take significantly less time than this on subsequent installs.
 
 # Build the worker Docker images
 

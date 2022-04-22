@@ -64,13 +64,14 @@ Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an
 
 # Install Corda pre-requisites
 
-Use the umbrella Helm chart to install the Kafka and PostgreSQL pre-requisites:
+Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-prereqs-helm`. Clone the repository and change into that directory.
 
 Bash:
 
 ```
+helm dependency build charts/corda-prereqs
 helm upgrade --install prereqs -n corda \
-  oci://corda-os-docker.software.r3.com/helm-charts/corda-prereqs \
+  charts/corda-prereqs \
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
   --render-subchart-notes \
   --timeout 10m \
@@ -80,21 +81,41 @@ helm upgrade --install prereqs -n corda \
 PowerShell:
 
 ```
+helm dependency build charts/corda-prereqs
 helm install prereqs -n corda `
-  oci://corda-os-docker.software.r3.com/helm-charts/corda-prereqs `
+  charts/corda-prereqs `
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
   --render-subchart-notes `
   --timeout 10m `
   --wait
 ```
 
-The `--wait` option ensures all the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. It should take significantly less time than this on subsequent installs.
+The `helm dependency build` pulls the child Kafka and PostgreSQL charts. The `--wait` option ensures all the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. It should take significantly less time than this on subsequent installs.
+
+# Build the worker Docker images
+
+If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
+
+```
+eval $(minikube docker-env)
+```
+
+Assuming you are in the top level of the cloned repo `corda/corda-runtime-os` run the following command to rebuild all of the images:
+
+```
+./gradlew publishOSGiImage
+```
 
 # Install Corda
 
-Create a file `values.yaml` to override the default values in the chart. These tell the chart where to find the Kafka and PostgreSQL instances created in the previous step:
+Create a file `values.yaml` to override the default values in the chart. These tell the chart to use the images we just built and where to find the Kafka and PostgreSQL instances created by the `corda-prereqs` step:
 
 ```
+imagePullPolicy: IfNotPresent
+image:
+  registry: corda-os-docker-dev.software.r3.com
+  tag: latest-local
+
 kafka:
   bootstrapServers: prereqs-kafka:9092
 
@@ -104,7 +125,7 @@ db:
     existingSecret: prereqs-postgresql
 ```
 
-The following will deploy the latest packaged chart from release/ent/5.0 branch, picking up the corresponding Docker images.
+Then install the chart as follows:
 
 Bash:
 
@@ -272,67 +293,6 @@ Connect InteliJ to the debug port:
 
 IntelliJ users may also be interested in the [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij) which means you don’t have to leave your IDE to interact with Kubernetes.
 
-# Build and deploy a new version of an image
-
-If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
-
-```
-eval $(minikube docker-env)
-```
-
-Assuming you are in the top level of the cloned repo `corda/corda-runtime-os` run the command to rebuild the image. We’ll use the RPC worker again in this example:
-
-```
-./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
-```
-
-Now you will need to upgrade your Helm chart with the correct overrides to use these local images. The image pull policy has to be changed from the default of Always so that Kubernetes doesn’t attempt to pull the image from Artifactory if it is found locally. You also need to specify the image registry and tag so that they match the image you’ve just built. This can be done by editing the configuration in dev.yaml. Your file should look like this:
-
-```
-imagePullPolicy: IfNotPresent
-
-workers:
-  rpc:
-    image:
-      registry: corda-os-docker-dev.software.r3.com
-      tag: latest-local
-```
-
-Upgrade the chart release:
-
-Bash:
-
-```
- helm upgrade --install corda -n corda \
-  charts/corda \
-  --values values.yaml \
-  --values dev.yaml \
-  --wait
-```
-
-Powershell:
-
- helm upgrade --install corda -n corda `
-  charts/corda `
-  --values values.yaml `
-  --values dev.yaml `
-  --wait
-
-If you have built all of the worker images locally, you can specify the registry and tag globally to pick them all up:
-
-```
-imagePullPolicy: IfNotPresent
-image:
-  registry: corda-os-docker-dev.software.r3.com
-  tag: latest-local
-```
-
-Once the Helm chart is deployed with these values, you can pick up a newer image by just deleting the pod and letting it restart:
-
-```
-kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
-```
-
 # Connect to the cluster DB
 
 In order to connect to the cluster DB from tooling on your local environment, you have to port forward the PostgreSQL pod, e.g.
@@ -364,10 +324,10 @@ kubectl get secret prereqs-postgresql -n corda `
 ```
 
 Then connect to the DB using your favourite database administration tool with the following properties:
-* *Host:* localhost
-* *Port:* 5434
-* *Database:* cordacluster
-* *User:* postgres
+* *Host:* `localhost`
+* *Port:* `5434`
+* *Database:* `cordacluster`
+* *User:* `postgres`
 * *Password:* as determined above
 
 If using Telepresence, you don’t need the port forwarding and can connect using the hostname `prereqs-postgresql.corda`. 

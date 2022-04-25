@@ -26,7 +26,7 @@ The library will break it's operations into two groups:
   * Signature verification
   * Providing metadata about public keys and digests, like algorithm
 
-![Crypto - Simple Overview](https://user-images.githubusercontent.com/67952405/165096798-2a86358e-3579-43d0-94e5-a57e13193bc1.png)
+![Crypto - Simple Overview](https://user-images.githubusercontent.com/67952405/165104872-6bfb3177-4dcf-4208-82ee-d5b1c1d504cc.png)
 
 
 ## Summary of Key Generation and Signing
@@ -36,6 +36,11 @@ The low level crypto service implementations (the Secure Modules layer) is tenan
 The CorDapp and RPC API don't have direct access to the lower implementations as that accessible only in the Crypto Worker.
 
 ![Crypto - Key Generation   Signing](https://user-images.githubusercontent.com/67952405/165094865-e6401101-92cf-4e3c-bf71-429453fe9d7c.png)
+
+## Crypto Library Public API
+There are two modules providing public API:
+* corda-crypto - the module contains basic crypto primitives available for CorDapp and services targeting CorDapp(s) directly 
+* corda-cipher-suite - the module contain low level definitions which are required in order to implement integrations with various HSMs or extend capabilities of the Crypto Library, those definitions **must not be made available** for CorDapp level APIs
 
 
 

@@ -1,3 +1,12 @@
+- [Scope](#scope)
+- [Tenant](#tenant)
+- [Assumptions and Considerations](#assumptions-and-considerations)
+- [Overview](#overview)
+  * [Summary of Key Generation and Signing](#summary-of-key-generation-and-signing)
+  * [Crypto Library Public API](#crypto-library-public-api)
+
+<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
+
 # Scope
 To document the architecture of the crypto library.
 

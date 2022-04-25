@@ -237,6 +237,24 @@ cd corda-runtime-os
 ./gradlew :applications:workers:release:rpc-worker:e2eTest
 ```
 
+# Redeploying a single work image
+
+If you wish to make a change to a single worker image, it is possible to redeploy the worker without recreating the entire installation. 
+For example, to rebuild the RPC worker image:
+
+```
+./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
+```
+
+List the pods as above and then use the name of the current RPC worker pod to kill it.
+For example:
+
+```
+kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
+```
+
+When Kubernetes restarts the pod, it will pick up the newly build Docker image.
+
 # Attach a remote Java debugging session to a worker
 
 We will be connecting the IntelliJ debugger to the `corda-rpc-worker` pod for this example.
@@ -336,7 +354,7 @@ Then connect to the DB using your favourite database administration tool with th
 
 If using Telepresence, you don’t need the port forwarding and can connect using the hostname `prereqs-postgresql.corda`. 
 
-## Connect to Kafka (e.g. to run a worker outside of the Kubernetes cluster)
+# Connect to Kafka (e.g. to run a worker outside of the Kubernetes cluster)
 
 In this example we will connect a Kafka client from outside the cluster, to Kafka running under Kubernetes. 
 

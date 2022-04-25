@@ -64,7 +64,7 @@ Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an
 
 # Install Corda pre-requisites
 
-Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-prereqs-helm`. Clone the repository and change into that directory.
+Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-prereqs-helm` GitHub repository. Clone the repository and change into that directory. Then execute the following commands:
 
 Bash:
 
@@ -92,11 +92,11 @@ helm install prereqs -n corda `
   --wait
 ```
 
-The `helm repo add` and `helm dependency build` pull the child Kafka and PostgreSQL charts provided by Bitnami.
+The `helm repo add` and `helm dependency build` commands pull the child Kafka and PostgreSQL charts provided by Bitnami.
 
 On the `helm install`, the `--wait` option ensures all the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. It should take significantly less time than this on subsequent installs.
 
-# Build the worker Docker images
+# Build the Corda Docker images
 
 If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
 
@@ -104,7 +104,7 @@ If you’re using minikube, configure your shell to use the Docker daemon inside
 eval $(minikube docker-env)
 ```
 
-Assuming you are in the top level of the cloned repo `corda/corda-runtime-os` run the following command to rebuild all of the images:
+Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, run the following command to rebuild all of the images:
 
 ```
 ./gradlew publishOSGiImage
@@ -112,7 +112,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os` ru
 
 # Install Corda
 
-Create a file `values.yaml` to override the default values in the chart. These tell the chart to use the images we just built and where to find the Kafka and PostgreSQL instances created by the `corda-prereqs` step:
+Create a file `values.yaml` to override the default values in the Corda Helm chart. These tell the chart to use the images you just built and where to find the Kafka and PostgreSQL instances created by the `corda-prereqs` Helm chart:
 
 ```
 imagePullPolicy: IfNotPresent
@@ -229,11 +229,9 @@ PowerShell:
 Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
 ```
 
-Clone the repo `corda-runtime-os` and run the Gradle task to execute the E2E tests.
+Assuming that you're in the root directory of the `corda/corda-runtime-os` repository, run the Gradle task to execute the E2E tests:
 
 ```
-git clone git@github.com:corda/corda-runtime-os.git    
-cd corda-runtime-os 
 ./gradlew :applications:workers:release:rpc-worker:e2eTest
 ```
 
@@ -253,7 +251,7 @@ For example:
 kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
 ```
 
-When Kubernetes restarts the pod, it will pick up the newly build Docker image.
+When Kubernetes restarts the pod, it will pick up the newly built Docker image.
 
 # Attach a remote Java debugging session to a worker
 
@@ -307,7 +305,7 @@ Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 50
 
 We’ve used the name of the deployment in the above command as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That’s fine here as we set the number of replicas to 1.
 
-Connect InteliJ to the debug port:
+Connect IntelliJ to the debug port:
 
 1. At the top of the IntelliJ window, click the *Select/Run Debug Configuration* drop-down menu. Click Edit Configurations….
 2. In the *Run/Debug Configurations* window, click the plus (+) symbol and select *Remote JVM Debug*.
@@ -352,7 +350,7 @@ Then connect to the DB using your favourite database administration tool with th
 * *User:* `postgres`
 * *Password:* as determined above
 
-If using Telepresence, you don’t need the port forwarding and can connect using the hostname `prereqs-postgresql.corda`. 
+If using Telepresence, you don’t need the port forwarding; simply connect using the hostname `prereqs-postgresql.corda`. 
 
 # Connect to Kafka (e.g. to run a worker outside of the Kubernetes cluster)
 
@@ -375,13 +373,13 @@ We cannot simply port forward from the Kafka pods to localhost as the bootstrap 
    telepresence status
    ```
 
-Kafka can now be accessed using the Kubernetes service name `prereqs-kafka.corda`. For example, to create a test connection from a Kafka producer outside the cluster :
+Kafka can now be accessed using the Kubernetes service name `prereqs-kafka.corda`. For example, to create a test connection from a Kafka producer outside the cluster:
 
 ```
 kafka-console-producer --bootstrap-server prereqs-kafka.corda:9092 --topic test
 ```
 
-To stop connection of Telepresence:
+To stop the Telepresence connection:
 ```
 telepresence quit
 ```
@@ -412,13 +410,13 @@ If using minikube with the Docker driver, run the following command in another t
 minikube tunnel
 ```
 
-Install/upgrade the prereqs Helm release with the new overrides:
+Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-prereqs-helm` directory:
 
 Bash:
 
 ```
 helm upgrade --install prereqs -n corda \
-  oci://corda-os-docker.software.r3.com/helm-charts/corda-prereqs \
+  charts/corda-prereqs \
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
   --values expose.yaml \
   --render-subchart-notes \
@@ -430,7 +428,7 @@ PowerShell:
 
 ```
 helm install prereqs -n corda `
-  oci://corda-os-docker.software.r3.com/helm-charts/corda-prereqs `
+  charts/corda-prereqs `
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
   --values expose.yaml `
   --render-subchart-notes `

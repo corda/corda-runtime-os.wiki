@@ -25,3 +25,13 @@ The library will break it's operations into two groups:
   * Calculating digests
   * Signature verification
   * Providing metadata about public keys and digests, like algorithm
+
+## Summary of Key Generation and Signing
+
+The low level crypto service implementations (the Secure Modules layer) is tenant agnostic (as most of HSM) so the the access to the keys is partitioned using the tenant id by the higher API level. 
+
+The CorDapp and RPC API don't have direct access to the lower implementations as that accessible only in the Crypto Worker.
+
+
+![Crypto - Key Generation   Signing](https://user-images.githubusercontent.com/67952405/165093539-70213fac-0951-4c90-8c3c-af39d843f1d3.png)
+

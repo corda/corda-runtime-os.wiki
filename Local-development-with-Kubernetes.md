@@ -458,6 +458,16 @@ helm delete prereqs -n corda
 kubectl delete pvc --all -n corda
 ```
 
+Usually the above delete pvc command will delete the persistent volumes as well, but not always. You can check with:
+```
+kubectl get pv
+```
+You may find you have to delete some volumes explicitly.  Assuming that this is the only K8S cluster you are running you can delete all (THINK CAREFULLY!) persistent volumes with this command:
+```
+kubectl delete pv --all
+```
+  
+
 If the pre-install job that creates the Kafka topics failed, you will also need to clean this up:
 
 ```

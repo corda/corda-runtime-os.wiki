@@ -26,6 +26,9 @@ The library will break it's operations into two groups:
   * Signature verification
   * Providing metadata about public keys and digests, like algorithm
 
+![Crypto - Simple Overview](https://user-images.githubusercontent.com/67952405/165096798-2a86358e-3579-43d0-94e5-a57e13193bc1.png)
+
+
 ## Summary of Key Generation and Signing
 
 The low level crypto service implementations (the Secure Modules layer) is tenant agnostic (as most of HSM) so the the access to the keys is partitioned using the tenant id by the higher API level. 

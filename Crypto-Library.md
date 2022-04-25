@@ -44,7 +44,8 @@ The low level crypto service implementations (the Secure Modules layer) is tenan
 
 The CorDapp and RPC API don't have direct access to the lower implementations as that accessible only in the Crypto Worker.
 
-![Crypto - Key Generation   Signing](https://user-images.githubusercontent.com/67952405/165094865-e6401101-92cf-4e3c-bf71-429453fe9d7c.png)
+![Crypto - Key Generation   Signing](https://user-images.githubusercontent.com/67952405/165107038-5cdcedfc-5f0a-4d15-9c21-4c7d2e2adabb.png)
+
 
 ## Crypto Library Public API
 There are two modules providing public API:

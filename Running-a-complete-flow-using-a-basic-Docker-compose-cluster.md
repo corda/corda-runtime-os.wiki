@@ -138,7 +138,7 @@ curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":10, \"b\":20
 ### Check flow status
 
 ```shell
-curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID/r1
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID/r1
 ```
 
 ## Tear down

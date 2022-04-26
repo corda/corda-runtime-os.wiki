@@ -24,8 +24,8 @@ Most of the computers that we use to develop, build and test Corda 5 have:
 This is **not** a minimal specification. This what is known to work with the code as of 2022-04-26 and that is still under developement. 
 
 ## Software
+## Operating Systems
 
-## Operating Systems 
 Corda 5 should run on and be developed on:
 * MacOS
 * Linux
@@ -52,10 +52,9 @@ From the <parent-dir>/corda-runtime-os directory run
 ```./gradlew publishOSGiImage```
 
 ## Deploying a Local Corda 5 Cluster
-
 [Follow these instructions](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
 
-## Testing
+## Testing
 There is set of end-to-end tests that can be run with a working cluster as setup following the instructions referenced above.
 Change directory <parent-dir>/corda-runtime-os, then run:
 ```./gradlew :applications:workers:release:rpc-worker:e2eTest```

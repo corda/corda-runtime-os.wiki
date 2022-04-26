@@ -1,7 +1,7 @@
 # Corda 5 - Digital Ledger Technology
 Corda 5 is the next generation of [R3's](http://www.r3.com) [digital ledger technology](https://www.corda.net/). 
 
-We currently (as of 2022-04-26) do not ship or make publicly available all the the object code (jar files, class files, etc).  So those looking to write an application, "a Cordapp", using Corda 5 will have to download and build from source as those who would want to inspect and audit the source.
+We currently (as of 2022-04-26) do not ship or make publicly available all the the object code (jar files, class files, etc).  So those looking to write an application, known as a CorDapp, using Corda 5 will have to download and build from source as those who would want to inspect and audit the source.
 
 # Corda 5 Repositories
 The code implementing Corda 5 and to the building and deployment processes of a Corda 5 cluster is split across these repositories: 

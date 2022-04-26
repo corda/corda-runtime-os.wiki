@@ -49,6 +49,7 @@ To build clone each repository in the same parent directory:
 
 As the projects have been configured to use composite build you only need to run a single build task from the corda-runtime-os project.
 From the <parent-dir>/corda-runtime-os directory run
+
 ```./gradlew publishOSGiImage```
 
 ## Deploying a Local Corda 5 Cluster
@@ -57,6 +58,7 @@ From the <parent-dir>/corda-runtime-os directory run
 ## Testing
 There is set of end-to-end tests that can be run with a working cluster as setup following the instructions referenced above.
 Change directory <parent-dir>/corda-runtime-os, then run:
+
 ```./gradlew :applications:workers:release:rpc-worker:e2eTest```
  
 

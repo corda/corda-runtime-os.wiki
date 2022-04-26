@@ -1,0 +1,65 @@
+# Corda 5 - Digital Ledger Technology
+Corda 5 is the next generation of R3's(http://www.r3.com) digital ledger technology (https://www.corda.net/) 
+
+We currently (as of 2022-04-26) do not ship or make publicly available all the the object code (jar files, class files, etc).  So those looking to write an application, "a Cordapp", using Corda 5 will have to download and build from source as those who would want to inspect and audit the source.
+
+# Corda 5 Repositories
+The code implementing Corda 5 and to the building and deployment processes of a Corda 5 cluster is split across these repositories: 
+* corda/corda-runtime-os
+* corda/corda-api
+* corda/corda-prereqs-helm
+* corda/corda-cli-plugin-host
+* corda/corda-internal-gradle-plugins
+
+**NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. See following sections for more details.
+
+# Requirements
+
+## Hardware 
+Most of the computers that we use to develop, build and test Corda 5 have:
+* Gen 9 Intel (6 cores / 12 threads) CPUs
+* 32GiB RAM
+* > 30GiB disk.
+
+This is **not** a minimal specification. This what is known to work with the code as of 2022-04-26 and that is still under developement. 
+
+## Software
+
+## Operating Systems 
+Corda 5 should run on and be developed on:
+* MacOS
+* Linux
+* Windows 10/11
+
+## Other Software
+* Java (Azul Zulu JDK 11) (https://www.azul.com/downloads/?version=java-11-lts&package=jdk) (NB other versions should work but have not been extensively tested yet)
+* Intellij ~v2021.X.Y community edition (https://www.jetbrains.com/idea/)
+* git ~v2.24.1
+* docker-engine ~v20.X.Y or docker-desktop ~v3.5.X 
+* Kubernetes (incl. kubectl)
+* Helm (https://helm.sh/docs/intro/install/)
+
+## Building Corda 5
+To build clone each repository in the same parent directory: 
+ * corda/corda-runtime-os
+ * corda/corda-api
+ * corda/corda-prereqs-helm
+ * corda/corda-cli-plugin-host
+ * corda/corda-internal-gradle-plugins
+
+As the projects have been configured to use composite build you only need to run a single build task from the corda-runtime-os project.
+From the <parent-dir>/corda-runtime-os directory run
+```./gradlew publishOSGiImage
+
+## Deploying a Local Corda 5 Cluster
+[Follow these instructions](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
+
+## Testing
+There is set of end-to-end tests that can be run with a working cluster as setup following the instructions referenced above.
+Change directory <parent-dir>/corda-runtime-os, then run:
+```./gradlew :applications:workers:release:rpc-worker:e2eTest```
+ 
+
+
+
+

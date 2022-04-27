@@ -35,7 +35,13 @@ The library will break it's operations into two groups:
   * Signature verification
   * Providing metadata about public keys and digests, like algorithm
 
+## Communication View
+
 ![Crypto - Simple Overview](https://user-images.githubusercontent.com/67952405/165104872-6bfb3177-4dcf-4208-82ee-d5b1c1d504cc.png)
+
+## Layering View
+
+![Crypto - Layering Overview](https://user-images.githubusercontent.com/67952405/165473675-4a3c8680-70af-44c5-ae89-440ac5f0c131.png)
 
 
 ## Summary of Key Generation and Signing

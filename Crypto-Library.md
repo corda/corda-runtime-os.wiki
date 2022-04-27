@@ -41,7 +41,7 @@ The library will break it's operations into two groups:
 
 ## Layering View
 
-![Crypto - Layering Overview](https://user-images.githubusercontent.com/67952405/165478743-9923905b-69f8-4b01-b4d3-99580ec25a36.png)
+![Crypto - Layering Overview](https://user-images.githubusercontent.com/67952405/165518610-239620ad-ec0f-4926-a3dc-e042bfc76153.png)
 
 
 ## Summary of Key Generation and Signing

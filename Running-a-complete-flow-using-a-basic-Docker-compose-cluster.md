@@ -44,16 +44,16 @@ docker-compose up --remove-orphans
 
 ### Build a cpb
 
-Build the `flow-worker-dev` cpb:
-**looks like helloworld has renamed flow-worker-dev**
+Build the `calculator` cpb:
+
 ```shell
-./gradlew testing:cpbs:flow-worker-dev:cpb
+./gradlew testing:cpbs:calculator:cpb
 ```
 
 which gets built here:
 
 ```shell
-./testing/cpbs/flow-worker-dev/build/libs/flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb
+./testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb
 ```
 
 This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally recommend using a `cpb` (or `cpi`) that contains _two or more_ `cpk` files.  The `testing/cpbs/crypto-custom-digest-two-consumer` (again, at the time of writing) contains _two_ cpks, and is perhaps a better candidate to use for testing other aspects of Corda5.
@@ -73,7 +73,7 @@ Open your `cpb` in your archive tool of choice, and copy `GroupPolicy.json` into
 If on the Mac or Linux, you can just now just set a variable pointing at the cpb:
 
 ```shell
-CPB=$(find . -type f -name "*flow-worker-dev*.cpb")
+CPB=$(find . -type f -name "*calculator*.cpb")
 ```
 
 For bash users:

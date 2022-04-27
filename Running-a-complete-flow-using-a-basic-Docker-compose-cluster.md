@@ -132,7 +132,7 @@ NB.  quote-soup due to `bash` treating everything as text inside single quotes.
 ## Execute flow
 
 ```shell
-curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/$HOLDING_ID/r1/net.corda.linearstatesample.flows.CalculatorFlow
+curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/$HOLDING_ID/r1/net.corda.testing.calculator.CalculatorFlow
 ```
 
 ### Check flow status
@@ -184,7 +184,7 @@ sleep 5
 
 
 # Start a flow
-curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.linearstatesample.flows.CalculatorFlow
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.testing.calculator.CalculatorFlow
 
 
 # Check status
@@ -198,7 +198,7 @@ HOLDING_ID_ALICE=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFile
 printf "\nHolding id = $HOLDING_ID_ALICE\n\n"
 
 
-curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":30, \"b\":40 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_ALICE/r1/net.corda.linearstatesample.flows.CalculatorFlow
+curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":30, \"b\":40 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_ALICE/r1/net.corda.testing.calculator.CalculatorFlow
 
 sleep 2
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID_ALICE/r1
@@ -242,7 +242,7 @@ sleep 5
 
 # Start Flow
 $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }
-$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.linearstatesample.flows.CalculatorFlow
+$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.testing.calculator.CalculatorFlow
 echo $JSON
 echo ""
 sleep 1

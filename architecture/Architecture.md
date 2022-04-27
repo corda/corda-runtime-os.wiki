@@ -4,7 +4,7 @@ Corda 5 marks a big shift in the architecture of Corda from previous versions. T
 
 ## Architecture
 
-![Architecture overview](../images/arch/overview.png)
+![Architecture overview](./images/arch/overview.png)
 
 Corda 5 uses a microservices-like architecture where the overall solution is split into a number of processes called workers. Each worker is responsible for a different area of functionality - for example, the flow worker is responsible for executing CorDapp flow code. Workers communicate via a message bus, which for production deployments is Kafka. Each worker is packaged up in a container, which can then be orchestrated using Kubernetes. Workers can be horizontally scaled, and by spinning up multiple instances of workers high availability can be achieved.
 

@@ -6,7 +6,7 @@ Corda 5 marks a big shift in the architecture of Corda from previous versions. T
 
 ![Architecture overview](./images/arch/overview.png)
 
-Corda 5 uses a microservices-like architecture where the overall solution is split into a number of processes called workers. Each worker is responsible for a different area of functionality - for example, the flow worker is responsible for executing CorDapp flow code. Workers communicate via a message bus, which for production deployments is Kafka. Each worker is packaged up in a container, which can then be orchestrated using Kubernetes. Workers can be horizontally scaled, and by spinning up multiple instances of workers high availability can be achieved.
+Corda 5 uses a microservices-like architecture where the overall solution is split into a number of processes called workers. Each worker is responsible for a different area of functionality - for example, the flow worker is responsible for executing CorDapp flow code. Workers communicate via a message bus, which for highly available and scalable deployments is Kafka. Each worker is packaged up in a container, which can then be orchestrated using Kubernetes. Workers can be horizontally scaled, and by spinning up multiple instances of workers high availability can be achieved.
 
 The key workers in the system are:
 
@@ -59,7 +59,7 @@ Components may depend on each other to meet their lifecycle requirements. For ex
 
 ### Processors
 
-Processors are groupings of components that make up an area of functionality. For a full production deployment, each processor is built into its own application. For example, the production flow worker contains just the flow processor as a top-level object started by the application. The processor is responsible for triggering startup logic when it is instantiated, and reporting on the current health of the components underneath it.
+Processors are groupings of components that make up an area of functionality. For a full deployment, each processor is built into its own application. For example, the flow worker contains just the flow processor as a top-level object started by the application. The processor is responsible for triggering startup logic when it is instantiated, and reporting on the current health of the components underneath it.
 
 Multiple processors could be bundled together to make a single application, for example in the all-in-one worker.
 

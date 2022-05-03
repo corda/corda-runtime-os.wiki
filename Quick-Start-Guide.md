@@ -7,7 +7,7 @@ We currently (as of 2022-04-26) do not ship or make publicly available all the t
 The code implementing Corda 5 and to the building and deployment processes of a Corda 5 cluster is split across these repositories: 
 * corda/corda-runtime-os
 * corda/corda-api
-* corda/corda-prereqs-helm
+* corda/corda-dev-helm
 * corda/corda-cli-plugin-host
 
 **NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. See following sections for more details.
@@ -42,7 +42,7 @@ Corda 5 should run on and be developed on:
 To build clone each repository in the same parent directory: 
  * corda/corda-runtime-os
  * corda/corda-api
- * corda/corda-prereqs-helm
+ * corda/corda-dev-helm
  * corda/corda-cli-plugin-host
 
 As the projects have been configured to use composite build you only need to run a single build task from the corda-runtime-os project.

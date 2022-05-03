@@ -64,15 +64,15 @@ Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an
 
 # Install Corda pre-requisites
 
-Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-prereqs-helm` GitHub repository. Clone the repository and change into that directory. Then execute the following commands:
+Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-dev-helm` GitHub repository. Clone the repository and change into that directory. Then execute the following commands:
 
 Bash:
 
 ```
 helm repo add bitnami https://charts.bitnami.com/bitnami
-helm dependency build charts/corda-prereqs
+helm dependency build charts/corda-dev
 helm upgrade --install prereqs -n corda \
-  charts/corda-prereqs \
+  charts/corda-dev \
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
   --render-subchart-notes \
   --timeout 10m \
@@ -83,9 +83,9 @@ PowerShell:
 
 ```
 helm repo add bitnami https://charts.bitnami.com/bitnami
-helm dependency build charts/corda-prereqs
+helm dependency build charts/corda-dev
 helm install prereqs -n corda `
-  charts/corda-prereqs `
+  charts/corda-dev `
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
   --render-subchart-notes `
   --timeout 10m `
@@ -112,7 +112,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
 
 # Install Corda
 
-Create a file `values.yaml` at the root of this repository to override the default values in the Corda Helm chart. These tell the chart to use the images you just built and where to find the Kafka and PostgreSQL instances created by the `corda-prereqs` Helm chart:
+Create a file `values.yaml` at the root of this repository to override the default values in the Corda Helm chart. These tell the chart to use the images you just built and where to find the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart:
 
 ```
 imagePullPolicy: IfNotPresent
@@ -410,13 +410,13 @@ If using minikube with the Docker driver, run the following command in another t
 minikube tunnel
 ```
 
-Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-prereqs-helm` directory:
+Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-dev-helm` directory:
 
 Bash:
 
 ```
 helm upgrade --install prereqs -n corda \
-  charts/corda-prereqs \
+  charts/corda-dev \
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
   --values expose.yaml \
   --render-subchart-notes \
@@ -428,7 +428,7 @@ PowerShell:
 
 ```
 helm install prereqs -n corda `
-  charts/corda-prereqs `
+  charts/corda-dev `
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
   --values expose.yaml `
   --render-subchart-notes `

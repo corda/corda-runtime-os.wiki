@@ -39,7 +39,7 @@ component discovers this implementation class at worker start-up and automatical
 
 There is a single endpoint for configuration management:
 
-`/api/v1/config/update`
+`/api/v1/config`
 
 Requests to this endpoint are expected to take the form of POST requests with the following body:
 

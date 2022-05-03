@@ -9,7 +9,6 @@ The code implementing Corda 5 and to the building and deployment processes of a 
 * corda/corda-api
 * corda/corda-prereqs-helm
 * corda/corda-cli-plugin-host
-* corda/corda-internal-gradle-plugins
 
 **NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. See following sections for more details.
 
@@ -45,7 +44,6 @@ To build clone each repository in the same parent directory:
  * corda/corda-api
  * corda/corda-prereqs-helm
  * corda/corda-cli-plugin-host
- * corda/corda-internal-gradle-plugins
 
 As the projects have been configured to use composite build you only need to run a single build task from the corda-runtime-os project.
 From the <parent-dir>/corda-runtime-os directory run

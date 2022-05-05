@@ -125,7 +125,7 @@ kafka:
 
 db:
   cluster:
-    host: prereqs-postgresql 
+    host: prereqs-postgresql.corda # NOTE: corda here is the current namespace, change in case you are deploying to a different 
     existingSecret: prereqs-postgresql
 ```
 

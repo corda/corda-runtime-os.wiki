@@ -84,7 +84,7 @@ PowerShell:
 ```
 helm repo add bitnami https://charts.bitnami.com/bitnami
 helm dependency build charts/corda-dev
-helm install prereqs -n corda `
+helm upgrade --install prereqs -n corda `
   charts/corda-dev `
   --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
   --render-subchart-notes `

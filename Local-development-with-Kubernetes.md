@@ -311,6 +311,8 @@ Connect IntelliJ to the debug port:
 2. In the *Run/Debug Configurations* window, click the plus (+) symbol and select *Remote JVM Debug*.
 3. Provide a name for your *Remote JVM Debug* and enter the port number in the *Port* window. Click *OK*.
 
+Note: to permit debugging without the process being restarted, startup, liveness, and readiness probes are disabled when debug is enabled.
+
 IntelliJ users may also be interested in the [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij) which means you don’t have to leave your IDE to interact with Kubernetes.
 
 # Connect to the cluster DB

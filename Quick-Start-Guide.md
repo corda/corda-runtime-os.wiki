@@ -10,7 +10,10 @@ The code implementing Corda 5 and to the building and deployment processes of a 
 * corda/corda-dev-helm
 * corda/corda-cli-plugin-host
 
-**NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. See following sections for more details.
+**NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. 
+For Corda 5 we have adopted [Gradle's composite build](https://docs.gradle.org/current/userguide/composite_builds.html) in order to simplify the overall building process for the end user. The composite build is a centralized build process where a Gradle task is triggered from one project and includes the other required builds (known as included builds).
+
+See following sections for more details.
 
 # Requirements
 
@@ -46,7 +49,18 @@ To build clone each repository in the same parent directory:
  * corda/corda-cli-plugin-host
 
 As the projects have been configured to use composite build you only need to run a single build task from the corda-runtime-os project.
-From the <parent-dir>/corda-runtime-os directory run
+The composite build is evaluated based off boolean property 'CompositeBuild' (this will need to be updated to true as it is set to false by default) in the gradle.properties in the root directory of the corda-runtime-os project and based on the project/folder naming (as above). If for some reason the projects are named differently the project name references can be updated in the same gradle.propetties file. See below:
+
+```
+# Enables the substitution of binaries for source code if it exists in expected location
+# Default behaviour is false.
+compositeBuild=false
+cordaApiLocation=../corda-api
+cordaPluginsLocation=../corda-internal-gradle-plugins
+cordaCliHostLocation=../corda-cli-plugin-host
+```
+
+From the <parent-dir>/corda-runtime-os directory run the following command:
 
 ```./gradlew publishOSGiImage```
 
@@ -55,7 +69,7 @@ From the <parent-dir>/corda-runtime-os directory run
 
 ## Testing
 There is set of end-to-end tests that can be run with a working cluster as setup following the instructions referenced above.
-Change directory <parent-dir>/corda-runtime-os, then run:
+Change directory <parent-dir>/corda-runtime-os, then run the following command:
 
 ```./gradlew :applications:workers:release:rpc-worker:e2eTest```
  

@@ -10,6 +10,18 @@ The code implementing Corda 5 and to the building and deployment processes of a 
 * corda/corda-dev-helm
 * corda/corda-cli-plugin-host
 
+## Automated checkout script - optional 
+```
+#!/bin/bash
+
+mkdir corda
+cd ./corda
+git clone https://github.com/corda/corda-runtime-os.git 
+git clone https://github.com/corda/corda-api.git 
+git clone https://github.com/corda/corda-dev-helm.git # Required for deployment
+git clone https://github.com/corda/corda-cli-plugin-host.git 
+```
+
 **NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. 
 For Corda 5 we have adopted [Gradle's composite build](https://docs.gradle.org/current/userguide/composite_builds.html) in order to simplify the overall building process for the end user. The composite build is a centralized build process where a Gradle task is triggered from one project and includes the other required builds (known as included builds).
 

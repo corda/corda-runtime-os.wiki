@@ -11,6 +11,7 @@ The code implementing Corda 5 and to the building and deployment processes of a 
 * corda/corda-cli-plugin-host
 
 ## Automated checkout script - optional 
+The following script is provided for convenience but you may also manually check out the projects if desired.
 ```
 #!/bin/bash
 

@@ -58,7 +58,6 @@ Corda 5 should run on and be developed on:
 To build clone each repository in the same parent directory: 
  * corda/corda-runtime-os
  * corda/corda-api
- * corda/corda-dev-helm
  * corda/corda-cli-plugin-host
 
 As the projects have been configured to use composite build you only need to run a single build task from the corda-runtime-os project.

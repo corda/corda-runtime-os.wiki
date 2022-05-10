@@ -7,8 +7,8 @@ We currently (as of 2022-04-26) do not ship or make publicly available all the t
 The code implementing Corda 5 and to the building and deployment processes of a Corda 5 cluster is split across these repositories: 
 * corda/corda-runtime-os
 * corda/corda-api
-* corda/corda-dev-helm
 * corda/corda-cli-plugin-host
+* corda/corda-dev-helm (required for deployment)
 
 ## Automated checkout script - optional 
 The following script is provided for convenience but you may also manually check out the projects if desired.
@@ -19,8 +19,8 @@ mkdir corda
 cd ./corda
 git clone https://github.com/corda/corda-runtime-os.git 
 git clone https://github.com/corda/corda-api.git 
-git clone https://github.com/corda/corda-dev-helm.git # Required for deployment
 git clone https://github.com/corda/corda-cli-plugin-host.git 
+git clone https://github.com/corda/corda-dev-helm.git # Required for deployment
 ```
 
 **NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. 

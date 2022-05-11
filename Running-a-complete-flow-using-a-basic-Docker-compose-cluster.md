@@ -184,7 +184,7 @@ sleep 5
 
 
 # Start a flow
-curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.testing.calculator.CalculatorFlow
+curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1/net.corda.testing.calculator.CalculatorFlow
 
 
 # Check status
@@ -242,7 +242,7 @@ sleep 5
 
 # Start Flow
 $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }
-$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_BOB/r1/net.corda.testing.calculator.CalculatorFlow
+$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1/net.corda.testing.calculator.CalculatorFlow
 echo $JSON
 echo ""
 sleep 1

@@ -31,7 +31,7 @@ Networks in Corda 5 are application networks, where all participants are running
 
 Corda 5 supports multiple network-level identities operating in the same cluster via virtual nodes. A virtual node is linked to a CPI and acts as a single member in a network once registration has been completed. The Corda 5 cluster allocates resources on a per-virtual node basis and ensures that code executing in the context of a particular virtual node is sandboxed away from other virtual nodes and platform code.
 
-## Code Structure
+## Code structure
 
 The code in the runtime-os repository is organised into four main folders: 
 * applications

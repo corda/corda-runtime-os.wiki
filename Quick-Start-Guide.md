@@ -1,7 +1,7 @@
 # Corda 5 - Digital Ledger Technology
 Corda 5 is the next generation of [R3's](http://www.r3.com) [digital ledger technology](https://www.corda.net/). 
 
-We currently (as of 2022-04-26) do not ship or make publicly available all the the object code (jar files, class files, etc).  So those looking to write an application, known as a CorDapp, using Corda 5 will have to download and build from source as those who would want to inspect and audit the source.
+We currently (as of 2022-04-26) do not ship or make publicly available all the object code (jar files, class files, etc).  As a result, if you want to write your own CorDapp using Corda 5, download and build from source in the same way as if you want to inspect and audit the source.
 
 # Corda 5 Repositories
 The code implementing Corda 5 and to the building and deployment processes of a Corda 5 cluster is split across these repositories: 
@@ -23,8 +23,8 @@ git clone https://github.com/corda/corda-cli-plugin-host.git
 git clone https://github.com/corda/corda-dev-helm.git # Required for deployment
 ```
 
-**NB:** In order to build the code successfully all the cloned repositories should immediate children of the same parent directory. 
-For Corda 5 we have adopted [Gradle's composite build](https://docs.gradle.org/current/userguide/composite_builds.html) in order to simplify the overall building process for the end user. The composite build is a centralized build process where a Gradle task is triggered from one project and includes the other required builds (known as included builds).
+**Note:** To build the code successfully all cloned repositories should be immediate children of the same parent directory. 
+In Corda 5 we have adopted [Gradle's composite build](https://docs.gradle.org/current/userguide/composite_builds.html) to simplify the overall building process for the end user. The composite build is a centralized build process where a Gradle task is triggered from one project and includes the other required builds (known as included builds).
 
 See following sections for more details.
 

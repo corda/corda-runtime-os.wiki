@@ -201,7 +201,7 @@ printf "\nHolding id = $HOLDING_ID_ALICE\n\n"
 curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":30, \"b\":40 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_ALICE/r1/net.corda.testing.calculator.CalculatorFlow
 
 sleep 2
-curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID_ALICE/r1
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID_ALICE/r1
 
 ```
 
@@ -248,7 +248,7 @@ echo ""
 sleep 1
 
 # Check flow status
-curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/status/$HOLDING_ID_BOB/r1
+curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1
 ```
 
 ## Debugging

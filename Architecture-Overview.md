@@ -15,7 +15,7 @@ The key workers in the system are:
 - DB worker
 - Crypto worker
 
-## Corda 5 API
+## API
 
 Corda 5 includes a revamp of the Corda API, streamlining some of the harder to use aspects of previous versions of Corda and layering the API to make it clearer what belongs where. This includes a more definitive split between the application API (used to define flows) and the ledger API (used to define transactions, contracts and states). There are also clearer splits further down the stack, for example in the crypto definitions and network model.
 

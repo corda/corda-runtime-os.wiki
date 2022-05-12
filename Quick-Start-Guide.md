@@ -65,10 +65,9 @@ The composite build is evaluated based off boolean property 'CompositeBuild' (th
 
 ```
 # Enables the substitution of binaries for source code if it exists in expected location
-# Default behaviour is false.
+# Default behavior is false.
 compositeBuild=false
 cordaApiLocation=../corda-api
-cordaPluginsLocation=../corda-internal-gradle-plugins
 cordaCliHostLocation=../corda-cli-plugin-host
 ```
 

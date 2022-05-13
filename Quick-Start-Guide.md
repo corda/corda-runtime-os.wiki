@@ -26,7 +26,7 @@ git clone https://github.com/corda/corda-dev-helm.git # Required for deployment
 **Note:** To build the code successfully all cloned repositories should be immediate children of the same parent directory. 
 In Corda 5 we have adopted [Gradle's composite build](https://docs.gradle.org/current/userguide/composite_builds.html) to simplify the overall building process for the end user. The composite build is a centralized build process where a Gradle task is triggered from one project and includes the other required builds (known as included builds).
 
-See the [Building Corda 5](building-corda-5) section for more details.
+See the [Building Corda 5](#building-corda-5) section for more details.
 
 # Requirements
 

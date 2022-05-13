@@ -78,7 +78,7 @@ From the ```<parent-dir>/corda-runtime-os``` directory run the following command
 ```./gradlew publishOSGiImage```
 
 ## Deploying a local Corda 5 cluster
-For information about deploying a local cluster, see [Local development with Kubernetes].(https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
+For information about deploying a local cluster, see [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
 
 ## Testing
 A set of end-to-end tests are available for clusters deployed as described above. From the <parent-dir>/corda-runtime-os directory, run the following command:

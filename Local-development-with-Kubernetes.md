@@ -3,7 +3,7 @@ This page describes how to build and deploy Corda 5 to a local Kubernetes cluste
 # Create a Kubernetes cluster
 
 To create a cluster, do one of the following:
-* macOS and Windows users — [follow the installation for Docker Desktop](#install-and-configure-Docker-Desktop-\(macOS-and-Windows\)). 
+* macOS and Windows users — [follow the installation for Docker Desktop](#install-and-configure-Docker-Desktop-macOS-and-Windows). 
 * Linux users — [follow the installation for minikube](#install-minikube-linux). 
 
 ## Install and configure Docker Desktop (macOS and Windows)
@@ -12,13 +12,13 @@ To create a cluster, do one of the following:
    * [macOS](https://docs.docker.com/desktop/mac/install/)
    * [Windows](https://docs.docker.com/desktop/windows/install/)
 2. [Enable Kubernetes](https://docs.docker.com/desktop/kubernetes/#enable-kubernetes) in Preferences.
-3. It is recommended to configure your Kubernetes cluster with at least 6 CPU and 8 GB RAM.
+3. Configure your Kubernetes cluster with at least 6 CPU and 8 GB RAM.
    * For macOS, configure the [resources](https://docs.docker.com/desktop/mac/#resources) in the Docker Desktop Preferences.
-   * For Windows, the WSL settings are controlled in [.wslconfig](https://docs.microsoft.com/en-us/windows/wsl/wsl-config#example-wslconfig-file) file.
+   * For Windows, configure the WSL settings in the [.wslconfig](https://docs.microsoft.com/en-us/windows/wsl/wsl-config#example-wslconfig-file) file.
 
 ## Install minikube (Linux)
 
-1. Install [minikube](https://minikube.sigs.k8s.io/docs/start/)
+1. Install [minikube](https://minikube.sigs.k8s.io/docs/start/).
 2. Start minikube with 8 GB memory and 6 CPUs:
     ```bash
     minikube start --memory 8000 --cpus 6
@@ -56,7 +56,7 @@ Create a namespace to contain your Corda deployment:
 kubectl create namespace corda
 ```
 
-The commands that follow all explicitly specify the namespace to use but you can save yourself some typing by switching the Kubernetes context to use the newly created namespace:
+The commands that follow all explicitly specify the namespace to use. However, you can reduce the length of your commands by switching the Kubernetes context to use the newly created namespace:
 
 ```
 kubectl config set-context --current --namespace=corda
@@ -66,7 +66,7 @@ Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an
 
 # Install Corda pre-requisites
 
-Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-dev-helm` GitHub repository. Clone the repository and change to that directory. Then execute the following commands:
+Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-dev-helm` GitHub repository. Clone the repository, change to that directory, and execute the following commands:
 
 Bash:
 
@@ -96,7 +96,7 @@ helm upgrade --install prereqs -n corda `
 
 The `helm repo add` and `helm dependency build` commands pull the child Kafka and PostgreSQL charts provided by Bitnami.
 
-On the `helm install`, the `--wait` option ensures all the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. It should take significantly less time than this on subsequent installs.
+On the `helm install` command, the `--wait` option ensures all of the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` option overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. The process should take significantly less time than this on subsequent installs.
 
 # Build the Corda Docker images
 
@@ -114,7 +114,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
 
 # Install Corda
 
-Create a file `values.yaml` at the root of this repository to override the default values in the Corda Helm chart. These tell the chart to use the images you just built and where to find the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart:
+Create a `values.yaml` file at the root of this repository to override the default values in the Corda Helm chart. These values configure the chart to use the images you just built and the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart. For example:
 
 ```
 imagePullPolicy: IfNotPresent
@@ -159,7 +159,7 @@ If the install times out, it indicates that not all of the worker pods reached r
 kubectl get pods -n corda
 ```
 
-If a particular pod is failing to start, use the following command to get more details (where the name of the pod is taken from the previous output):
+If a particular pod is failing to start, run the following command to get more details using the name of the pod from the previous output:
 
 ```
 kubectl describe pod -n corda corda-rpc-worker-8f9f5565-wkzgq
@@ -170,48 +170,49 @@ If the pod is continually restarting, it is likely that Kubernetes is killing it
 ```
 kubectl logs -n corda corda-rpc-worker-8f9f5565-wkzgq
 ```
+For more information about these commands, see [View worker logs](view-worker-logs).
 
 # View worker logs
 
-You can follow the logs for a specific worker pod as follows:
+To follow the logs for a specific worker pod:
 
 ```
 kubectl logs -f -n corda corda-rpc-worker-69f9dbcc97-ndllq
 ```
 
-You can get a list of the pods using:
+To retrieve a list of the pods:
 
 ```
 kubectl get pods -n corda
 ```
 
-Or enable command completion to allow tab-completion of the pod name. See the following for more information:
+To enable command completion and allow tab-completion of the pod name:
 
 ```
 kubectl completion -h
 ```
 
-You can also view the logs for the pods for a deployment (which has the advantage that the name does not change from one release to the next). For example:
+You can also view the logs for all pods for a deployment. This has the advantage that the name does not change from one release to the next. For example:
 
 ```
 kubectl logs -f -n corda deploy/corda-rpc-worker
 ```
 
-You can get a list of all of the deployments using:
+To get a list of all deployments:
 
 ```
 kubectl get deployments -n corda
 ```
 
-You can also follow the logs for all the pods in the release using labels:
+To follow the logs for all pods in the release, use labels:
 
 ```
 kubectl logs -f -n corda -l app.kubernetes.io/instance=corda --prefix=true
 ```
 
-For more power (and colour), install [stern](https://github.com/wercker/stern).
+For more power (and color), install [stern](https://github.com/wercker/stern).
 
-If you are using minikube, you can use the following command to bring up the Kubernetes dashboard and then navigate to the logs via namespaces > pods > pod logs:
+If you are using minikube, you can use the following command to display the Kubernetes dashboard and then navigate to the logs via **Namespaces** > **Pods** > **Pod logs**:
 
 ```
 minikube dashboard --url
@@ -219,7 +220,7 @@ minikube dashboard --url
 
 # Access the Corda cluster and run the E2E Tests
 
-To access the RPC endpoint, forward the port to `localhost:8888`:
+To access the RPC endpoint, forward the port to `localhost:8888` by running one of these commands:
 
 Bash:
 ```
@@ -231,7 +232,7 @@ PowerShell:
 Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
 ```
 
-Assuming that you're in the root directory of the `corda/corda-runtime-os` repository, run the Gradle task to execute the E2E tests:
+From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:
 
 ```
 ./gradlew :applications:workers:release:rpc-worker:e2eTest
@@ -239,15 +240,13 @@ Assuming that you're in the root directory of the `corda/corda-runtime-os` repos
 
 # Redeploying a single work image
 
-If you wish to make a change to a single worker image, it is possible to redeploy the worker without recreating the entire installation. 
-For example, to rebuild the RPC worker image:
+To make a change to a single worker image, you can redeploy the worker without recreating the entire installation. For example, to rebuild the RPC worker image, run this command:
 
 ```
 ./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
 ```
 
-List the pods as above and then use the name of the current RPC worker pod to kill it.
-For example:
+List the pods (as described in [View worker logs](view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:
 
 ```
 kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
@@ -257,9 +256,11 @@ When Kubernetes restarts the pod, it will pick up the newly built Docker image.
 
 # Attach a remote Java debugging session to a worker
 
-We will be connecting the IntelliJ debugger to the `corda-rpc-worker` pod for this example.
+This example shows how to connect the IntelliJ debugger to the `corda-rpc-worker` pod.
 
-By default, debug is not enabled for any of the pods. We also want to ensure we only have a single replica of the worker so that we can guarantee that work is being handled by the pod we’re attached to. Create a `dev.yaml` file and copy the following configuration into it:
+By default, debug is not enabled for any of the pods. We also want to ensure we only have a single replica of the worker so that we can guarantee that work is being handled by the pod we’re attached to. 
+
+1. Create a `dev.yaml` file and copy the following configuration into it:
 
 ```
 workers:
@@ -269,7 +270,7 @@ workers:
       enabled: true
 ```
 
-Then (re)install the Helm chart specifying both the `values.yaml` and `dev.yaml` as follows:
+2. (Re)install the Helm chart specifying both the `values.yaml` and `dev.yaml` as follows:
 
 Bash:
 
@@ -291,7 +292,7 @@ helm upgrade --install corda -n corda `
   --wait
 ```
 
-Expose port 5005 from the pod to localhost:
+3. Expose port 5005 from the pod to localhost:
 
 Bash:
 
@@ -305,21 +306,25 @@ PowerShell:
 Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 5005}
 ```
 
-We’ve used the name of the deployment in the above command as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That’s fine here as we set the number of replicas to 1.
+This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issues in this example as we configured the number of replicas as 1.
 
-Connect IntelliJ to the debug port:
+To connect IntelliJ to the debug port:
 
-1. At the top of the IntelliJ window, click the *Select/Run Debug Configuration* drop-down menu. Click Edit Configurations….
-2. In the *Run/Debug Configurations* window, click the plus (+) symbol and select *Remote JVM Debug*.
-3. Provide a name for your *Remote JVM Debug* and enter the port number in the *Port* window. Click *OK*.
+1. Click **Run** > **Edit Configurations**.
+   The *Run/Debug configurations* window is displayed.
+3. Click the plus (+) symbol and select *Remote JVM Debug*.
+4. Enter a **Name** and **Port Number**. 
+5. Click *OK*.
 
-Note: to permit debugging without the process being restarted, startup, liveness, and readiness probes are disabled when debug is enabled.
+**Note:** To permit debugging without restarting the process, startup, liveness, and readiness probes are disabled when debug is enabled.
 
-IntelliJ users may also be interested in the [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij) which means you don’t have to leave your IDE to interact with Kubernetes.
+IntelliJ users may also be interested in the [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij), which enables you to interact with Kubernetes without leaving your IDE.
 
 # Connect to the cluster DB
 
-In order to connect to the cluster DB from tooling on your local environment, you have to port forward the PostgreSQL pod, e.g.
+To connect to the cluster DB from tooling on your local environment, do the following:
+
+1. Port forward the PostgreSQL pod. For example:
 
 Bash:
 
@@ -333,7 +338,7 @@ PowerShell:
 Start-Job -ScriptBlock {kubectl port-forward -n corda statefulset/prereqs-postgresql 5434:5432}
 ```
 
-Fetch the superuser’s password from the Kubernetes secret:
+2. Fetch the superuser’s password from the Kubernetes secret:
 
 Bash:
 ```
@@ -347,23 +352,23 @@ kubectl get secret prereqs-postgresql -n corda `
   -o go-template='{{ index .data \"postgres-password\" | base64decode }}'
 ```
 
-Then connect to the DB using your favourite database administration tool with the following properties:
+3. Connect to the DB using your preferred database administration tool with the following properties:
 * *Host:* `localhost`
 * *Port:* `5434`
 * *Database:* `cordacluster`
 * *User:* `postgres`
 * *Password:* as determined above
 
-If using Telepresence, you don’t need the port forwarding; simply connect using the hostname `prereqs-postgresql.corda`. 
+If using Telepresence, you do not require the port forwarding; simply connect using the hostname `prereqs-postgresql.corda`. 
 
 # Connect to Kafka (e.g. to run a worker outside of the Kubernetes cluster)
 
-In this example we will connect a Kafka client from outside the cluster, to Kafka running under Kubernetes. 
+This example connects a Kafka client from outside the cluster, to Kafka running under Kubernetes. 
 
-We cannot simply port forward from the Kafka pods to localhost as the bootstrap servers will advertise the internal cluster addresses. We present two options here:
+You cannot simply port forward from the Kafka pods to localhost as the bootstrap servers would advertise the internal cluster addresses. We suggest one of the following options:
 
-1. Use the Telepresence tool to route traffic from your local machine to the Kubernetes cluster using the internal cluster addresses.
-2. Reconfigure Kafka to expose an external listener.
+* [Use the Telepresence tool to route traffic from your local machine to the Kubernetes cluster using the internal cluster addresses.](using-telepresence)
+* [Reconfigure Kafka to expose an external listener.](expose-an-external-listener-via-a-load-balancer)
 
 ## Using Telepresence
 
@@ -390,7 +395,7 @@ telepresence quit
 
 ## Expose an external listener via a load balancer
 
-Create a file `expose.yaml` containing the necessary configuration for the Kafka sub-chart to expose an external listener:
+1. Create a file `expose.yaml` containing the necessary configuration for the Kafka sub-chart to expose an external listener:
 
 ```
 kafka:
@@ -408,13 +413,13 @@ kafka:
     create: true
 ```
 
-If using minikube with the Docker driver, run the following command in another terminal to allow resolution of the IP address for the load balancer:
+2. If using minikube with the Docker driver, run the following command in another terminal to allow resolution of the IP address for the load balancer:
 
 ```
 minikube tunnel
 ```
 
-Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-dev-helm` directory:
+3 .Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-dev-helm` directory:
 
 Bash:
 
@@ -462,17 +467,17 @@ helm delete prereqs -n corda
 kubectl delete pvc --all -n corda
 ```
 
-Usually the above delete pvc command will delete the persistent volumes as well, but not always. You can check with:
+Usually the above `delete pvc` command also deletes the persistent volumes, but not always. You can check with:
 ```
 kubectl get pv
 ```
-You may find you have to delete some volumes explicitly.  Assuming that this is the only K8S cluster you are running you can delete all (THINK CAREFULLY!) persistent volumes with this command:
+You may have to delete some volumes explicitly.  Assuming that this is the only K8S cluster you are running, you can delete all persistent volumes with this command. Only run this command if you are sure you want to delete _all_ volumes.
 ```
 kubectl delete pv --all
 ```
   
 
-If the pre-install job that creates the Kafka topics failed, you will also need to clean this up:
+If the pre-install job that creates the Kafka topics failed, also run this command to clean up:
 
 ```
 kubectl delete job corda-create-topics -n corda

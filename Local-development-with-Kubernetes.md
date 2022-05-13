@@ -1,10 +1,12 @@
-The following instructions describe how to build and deploy Corda 5 to a local Kubernetes cluster for the purposes of Corda development.
+This page describes how to build and deploy Corda 5 to a local Kubernetes cluster for the purposes of Corda development.
 
 # Create a Kubernetes cluster
 
-For macOS and Windows users, follow the installation for Docker Desktop. For Linux users, follow the installation for minikube. 
+To create a cluster, do one of the following:
+* macOS and Windows users — (follow the installation for Docker Desktop)[#install-and-configure-docker-desktop-macOS-windows]. 
+* Linux users — follow the installation for minikube. 
 
-## Install and configure Docker Desktop (macOS & Windows)
+## Install and configure Docker Desktop macOS Windows
 
 1. Install Docker Desktop.
    * [macOS](https://docs.docker.com/desktop/mac/install/)

@@ -3,8 +3,8 @@ Corda 5 is the next generation of [R3's](http://www.r3.com) [digital ledger tech
 
 We currently (as of 2022-04-26) do not ship or make publicly available all the object code (jar files, class files, etc).  As a result, if you want to write your own CorDapp using Corda 5, you must download and build from source.
 
-# Corda 5 Repositories
-The code implementing Corda 5 and to the building and deployment processes of a Corda 5 cluster is split across these repositories: 
+# Corda 5 repositories
+The code that implements Corda 5 and manages the building and deployment processes of a Corda 5 cluster is split across these repositories: 
 * corda/corda-runtime-os
 * corda/corda-api
 * corda/corda-cli-plugin-host
@@ -26,17 +26,17 @@ git clone https://github.com/corda/corda-dev-helm.git # Required for deployment
 **Note:** To build the code successfully all cloned repositories should be immediate children of the same parent directory. 
 In Corda 5 we have adopted [Gradle's composite build](https://docs.gradle.org/current/userguide/composite_builds.html) to simplify the overall building process for the end user. The composite build is a centralized build process where a Gradle task is triggered from one project and includes the other required builds (known as included builds).
 
-See following sections for more details.
+See the [Building Corda 5](building-corda-5) section for more details.
 
 # Requirements
 
 ## Hardware 
-Most of the computers that we use to develop, build and test Corda 5 have:
+Most of the computers that we use to develop, build, and test Corda 5 have:
 * Gen 9 Intel (6 cores / 12 threads) CPUs
 * 32GiB RAM
 * At least 30GiB disk.
 
-These are _not_ minimum specifications. This what is known to work with the code as of 2022-04-26 and that is still under development. 
+These are _not_ minimum specifications. This what is known to work with the code as of 2022-04-26, which is still under development. 
 
 ## Software
 ### Operating Systems
@@ -62,7 +62,7 @@ To build, clone each repository in the same parent directory:
 
 As the projects have been configured to use composite build, you only have to run a single build task from the corda-runtime-os project.
 The composite build is based on the following:
-* The boolean property ```CompositeBuild``` in the ```gradle.properties``` file in the root directory of the corda-runtime-os project. You must be update this to true as it is set to false by default.
+* The boolean property ```CompositeBuild``` in the ```gradle.properties``` file in the root directory of the corda-runtime-os project. You must update this to true as it is set to false by default.
 * The project/folder naming (as above). If for some reason the projects are named differently, the project name references can be updated in the same ```gradle.propetties``` file. For example:
 
 ```
@@ -78,10 +78,10 @@ From the ```<parent-dir>/corda-runtime-os``` directory run the following command
 ```./gradlew publishOSGiImage```
 
 ## Deploying a Local Corda 5 Cluster
-For information about deployin a local cluster, see [Local development with Kubernetes].(https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
+For information about deploying a local cluster, see [Local development with Kubernetes].(https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
 
 ## Testing
-A set of end-to-end tests are available clusters deployed as described above. From the <parent-dir>/corda-runtime-os, run the following command:
+A set of end-to-end tests are available clusters deployed as described above. From the <parent-dir>/corda-runtime-os directory, run the following command:
 
 ```./gradlew :applications:workers:release:rpc-worker:e2eTest```
  

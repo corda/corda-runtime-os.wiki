@@ -3,8 +3,8 @@ This page describes how to build and deploy Corda 5 to a local Kubernetes cluste
 # Create a Kubernetes cluster
 
 To create a cluster, do one of the following:
-* macOS and Windows users — [follow the installation for Docker Desktop](#install-and-configure-Docker-Desktop-\(macOs-and-Windows\)). 
-* Linux users — [follow the installation for minikube](#install-minikube-\(Linux\)). 
+* macOS and Windows users — [follow the installation for Docker Desktop](#install-and-configure-Docker-Desktop-\(macOS-and-Windows\)). 
+* Linux users — [follow the installation for minikube](#install-minikube). 
 
 ## Install and configure Docker Desktop (macOS and Windows)
 
@@ -16,7 +16,7 @@ To create a cluster, do one of the following:
    * For macOS, configure the [resources](https://docs.docker.com/desktop/mac/#resources) in the Docker Desktop Preferences.
    * For Windows, the WSL settings are controlled in [.wslconfig](https://docs.microsoft.com/en-us/windows/wsl/wsl-config#example-wslconfig-file) file.
 
-## Install minikube (Linux) 
+## Install minikube
 
 1. Install [minikube](https://minikube.sigs.k8s.io/docs/start/)
 2. Start minikube with 8 GB memory and 6 CPUs:

@@ -36,17 +36,17 @@ Most of the computers that we use to develop, build and test Corda 5 have:
 * 32GiB RAM
 * At least 30GiB disk.
 
-This is **not** a minimal specification. This what is known to work with the code as of 2022-04-26 and that is still under developement. 
+These are _not_ minimum specifications. This what is known to work with the code as of 2022-04-26 and that is still under development. 
 
 ## Software
-## Operating Systems
+### Operating Systems
 
 Corda 5 should run on and be developed on:
 * MacOS
 * Linux
 * Windows 10/11
 
-## Other Software
+### Other Software
 * [Java (Azul Zulu JDK 11)](https://www.azul.com/downloads/?version=java-11-lts&package=jdk) (NB other versions should work but have not been extensively tested yet)
 * [Intellij ~v2021.X.Y community edition](https://www.jetbrains.com/idea/)
 * git ~v2.24.1

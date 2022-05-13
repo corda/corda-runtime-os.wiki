@@ -47,7 +47,7 @@ Corda 5 should run on and be developed on:
 * Windows 10/11
 
 ### Other Software
-* [Java (Azul Zulu JDK 11)](https://www.azul.com/downloads/?version=java-11-lts&package=jdk) (NB other versions should work but have not been extensively tested yet)
+* [Java (Azul Zulu JDK 11)](https://www.azul.com/downloads/?version=java-11-lts&package=jdk) (**Note:** other versions should work but have not been extensively tested.)
 * [Intellij ~v2021.X.Y community edition](https://www.jetbrains.com/idea/)
 * git ~v2.24.1
 * docker-engine ~v20.X.Y or docker-desktop ~v3.5.X 
@@ -55,13 +55,15 @@ Corda 5 should run on and be developed on:
 * [Helm](https://helm.sh/docs/intro/install/)
 
 ## Building Corda 5
-To build clone each repository in the same parent directory: 
+To build, clone each repository in the same parent directory: 
  * corda/corda-runtime-os
  * corda/corda-api
  * corda/corda-cli-plugin-host
 
-As the projects have been configured to use composite build you only need to run a single build task from the corda-runtime-os project.
-The composite build is evaluated based off boolean property 'CompositeBuild' (this will need to be updated to true as it is set to false by default) in the gradle.properties in the root directory of the corda-runtime-os project and based on the project/folder naming (as above). If for some reason the projects are named differently the project name references can be updated in the same gradle.propetties file. See below:
+As the projects have been configured to use composite build, you only have to run a single build task from the corda-runtime-os project.
+The composite build is based on the following:
+* The boolean property ```CompositeBuild``` in the ```gradle.properties``` file in the root directory of the corda-runtime-os project. You must be update this to true as it is set to false by default.
+* The project/folder naming (as above). If for some reason the projects are named differently, the project name references can be updated in the same ```gradle.propetties``` file. For example:
 
 ```
 # Enables the substitution of binaries for source code if it exists in expected location
@@ -71,16 +73,15 @@ cordaApiLocation=../corda-api
 cordaCliHostLocation=../corda-cli-plugin-host
 ```
 
-From the <parent-dir>/corda-runtime-os directory run the following command:
+From the ```<parent-dir>/corda-runtime-os``` directory run the following command:
 
 ```./gradlew publishOSGiImage```
 
 ## Deploying a Local Corda 5 Cluster
-[Follow these instructions](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
+For information about deployin a local cluster, see [Local development with Kubernetes].(https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
 
 ## Testing
-There is set of end-to-end tests that can be run with a working cluster as setup following the instructions referenced above.
-Change directory <parent-dir>/corda-runtime-os, then run the following command:
+A set of end-to-end tests are available clusters deployed as described above. From the <parent-dir>/corda-runtime-os, run the following command:
 
 ```./gradlew :applications:workers:release:rpc-worker:e2eTest```
  

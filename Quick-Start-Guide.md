@@ -10,8 +10,8 @@ The code that implements Corda 5 and manages the building and deployment process
 * corda/corda-cli-plugin-host
 * corda/corda-dev-helm (required for deployment)
 
-## Automated checkout script - optional 
-The following script is provided for convenience but you may also manually check out the projects if desired.
+## Automated checkout script (optional)
+The following script is provided for convenience but you may also manually check out the projects if preferred.
 ```
 #!/bin/bash
 
@@ -77,7 +77,7 @@ From the ```<parent-dir>/corda-runtime-os``` directory run the following command
 
 ```./gradlew publishOSGiImage```
 
-## Deploying a Local Corda 5 Cluster
+## Deploying a local Corda 5 cluster
 For information about deploying a local cluster, see [Local development with Kubernetes].(https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
 
 ## Testing

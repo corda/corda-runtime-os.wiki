@@ -488,7 +488,7 @@ If the pre-install job that creates the Kafka topics failed, also run this comma
 kubectl delete job corda-create-topics -n corda
 ```
 
-# Other recommended Kubernetes tooling
+# Other recommended Kubernetes tools
 
 * [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij) for Kubernetes in IntelliJ
 * [stern](https://github.com/wercker/stern) for following logs in multiple containers

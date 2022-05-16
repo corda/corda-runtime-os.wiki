@@ -2,7 +2,7 @@
 
 * [Architecture Overview](Architecture)
 * [Quick Start Guide](Quick-Start-Guide)
-* [Cluster Configuration](cluster_configuration)
+* [Cluster Configuration](cluster-configuration)
 * [Concepts](Corda-5-Key-Concepts)
 * [Crypto Library](Crypto-Library)
 * [Membership](Membership)

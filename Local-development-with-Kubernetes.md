@@ -260,7 +260,7 @@ When Kubernetes restarts the pod, it picks up the newly built Docker image.
 
 This example shows how to connect the IntelliJ debugger to the `corda-rpc-worker` pod.
 
-By default, debug is not enabled for any of the pods. You must also configure Corda to only create a single replica of the worker to guarantee that work is handled by the pod we’re attached to. 
+By default, debug is not enabled for any of the pods. You must also configure Corda to only create a single replica of the worker to guarantee that work is handled by the pod you are attached to. 
 
 1. Create a `dev.yaml` file and copy the following configuration into it:
 
@@ -310,7 +310,7 @@ Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 50
 
 This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issues in this example as we have configured the number of replicas as 1.
 
-5. To connect IntelliJ to the debug port:
+4. To connect IntelliJ to the debug port:
 
    a. Click **Run** > **Edit Configurations**.
 

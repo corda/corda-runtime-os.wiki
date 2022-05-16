@@ -50,7 +50,7 @@ kubectl config use-context docker-desktop
 
 If you are using Docker Desktop, you can also switch context via the Kubernetes sub-menu.
 
-Create a namespace to contain your Corda deployment:
+To create a namespace to contain your Corda deployment:
 
 ```
 kubectl create namespace corda
@@ -114,7 +114,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
 
 # Install Corda
 
-Create a `values.yaml` file at the root of this repository to override the default values in the Corda Helm chart. These values configure the chart to use the images you just built and the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart. For example:
+1. Create a `values.yaml` file at the root of the repository to override the default values in the Corda Helm chart. These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart. For example:
 
 ```
 imagePullPolicy: IfNotPresent
@@ -131,7 +131,7 @@ db:
     existingSecret: prereqs-postgresql
 ```
 
-Then install the chart as follows by running from the root of this repository:
+2. Install the chart as follows by running from the root of this repository:
 
 Bash:
 
@@ -220,7 +220,7 @@ minikube dashboard --url
 
 # Access the Corda cluster and run the E2E Tests
 
-To access the RPC endpoint, forward the port to `localhost:8888` by running one of these commands:
+1. To access the RPC endpoint, forward the port to `localhost:8888` by running one of these commands:
 
 Bash:
 ```
@@ -232,7 +232,7 @@ PowerShell:
 Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
 ```
 
-From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:
+2. From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:
 
 ```
 ./gradlew :applications:workers:release:rpc-worker:e2eTest
@@ -240,25 +240,27 @@ From the root directory of the `corda/corda-runtime-os` repository, run this Gra
 
 # Redeploying a single work image
 
-To make a change to a single worker image, you can redeploy the worker without recreating the entire installation. For example, to rebuild the RPC worker image, run this command:
+To make a change to a single worker image, you can redeploy the worker without recreating the entire installation. For example, to rebuild the RPC worker image:
+
+1. Run this command:
 
 ```
 ./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
 ```
 
-List the pods (as described in [View worker logs](view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:
+2. List the pods (as described in [View worker logs](view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:
 
 ```
 kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
 ```
 
-When Kubernetes restarts the pod, it will pick up the newly built Docker image.
+When Kubernetes restarts the pod, it picks up the newly built Docker image.
 
 # Attach a remote Java debugging session to a worker
 
 This example shows how to connect the IntelliJ debugger to the `corda-rpc-worker` pod.
 
-By default, debug is not enabled for any of the pods. We also want to ensure we only have a single replica of the worker so that we can guarantee that work is being handled by the pod we’re attached to. 
+By default, debug is not enabled for any of the pods. You must also configure Corda to only create a single replica of the worker to guarantee that work is handled by the pod we’re attached to. 
 
 1. Create a `dev.yaml` file and copy the following configuration into it:
 
@@ -306,15 +308,19 @@ PowerShell:
 Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 5005}
 ```
 
-This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issues in this example as we configured the number of replicas as 1.
+This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issues in this example as we have configured the number of replicas as 1.
 
-To connect IntelliJ to the debug port:
+5. To connect IntelliJ to the debug port:
 
-1. Click **Run** > **Edit Configurations**.
-   The *Run/Debug configurations* window is displayed.
-3. Click the plus (+) symbol and select *Remote JVM Debug*.
-4. Enter a **Name** and **Port Number**. 
-5. Click *OK*.
+   a. Click **Run** > **Edit Configurations**.
+
+      The *Run/Debug configurations* window is displayed.
+
+   b. Click the plus (+) symbol and select *Remote JVM Debug*.
+
+   c. Enter a **Name** and **Port Number**. 
+
+   d. Click *OK*.
 
 **Note:** To permit debugging without restarting the process, startup, liveness, and readiness probes are disabled when debug is enabled.
 
@@ -395,7 +401,7 @@ telepresence quit
 
 ## Expose an external listener via a load balancer
 
-1. Create a file `expose.yaml` containing the necessary configuration for the Kafka sub-chart to expose an external listener:
+1. Create a `expose.yaml` file containing the necessary configuration for the Kafka sub-chart to expose an external listener:
 
 ```
 kafka:
@@ -419,7 +425,7 @@ kafka:
 minikube tunnel
 ```
 
-3 .Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-dev-helm` directory:
+3. Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-dev-helm` directory:
 
 Bash:
 
@@ -445,7 +451,7 @@ helm install prereqs -n corda `
   --wait
 ```
 
-For minikube and Kubernetes under Docker Desktop, you should now be able to access Kafka via the bootstrap server `localhost:9094`. For example, to create a test connection from a Kafka producer outside the cluster :
+For minikube and Kubernetes under Docker Desktop, you should now be able to access Kafka via the bootstrap server `localhost:9094`. For example, to create a test connection from a Kafka producer outside the cluster, run this command:
 
 ```
 kafka-console-producer --bootstrap-server localhost:9094 --topic test
@@ -475,7 +481,6 @@ You may have to delete some volumes explicitly.  Assuming that this is the only 
 ```
 kubectl delete pv --all
 ```
-  
 
 If the pre-install job that creates the Kafka topics failed, also run this command to clean up:
 

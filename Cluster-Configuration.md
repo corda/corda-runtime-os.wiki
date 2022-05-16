@@ -1,16 +1,12 @@
 # Configuration Management Process Flow
 
-## Scope
-
-To document the process for creating or updating the configuration of a Corda cluster.
-
 ## Overview
 
 The following diagram shows the end-to-end process for creating or updating the configuration of a Corda cluster.
 
 ![Configuration management process flow diagram](./images/configuration_management_process_flow.png)
 
-There are nine steps involved in updating the cluster configuration:
+A cluster configuration is updated as follows:
 
 1. An HTTP client sends an HTTP request to the RPC worker to update the cluster configuration.
 2. The RPC worker writes a configuration management request to the configuration management topic on the Kafka bus.
@@ -25,11 +21,11 @@ There are nine steps involved in updating the cluster configuration:
 
 The process uses three separate Kafka topics:
 
-1. The configuration management topic, which holds _requests_ to modify the current state of the cluster configuration
-2. The configuration management response topic, which holds responses to requests made on the topic above
-3. The configuration topic, a compacted topic which holds the current state of the cluster configuration
+* Configuration management topic — holds _requests_ to modify the current state of the cluster configuration.
+* Configuration management response topic — holds responses to requests made on the topic above.
+* Configuration topic — a compacted topic that holds the current state of the cluster configuration.
 
-The remainder of this document provides further details on the process above.
+The sections below describe this process in more detail. 
 
 ## HTTP requests for configuration updates
 
@@ -54,19 +50,16 @@ Requests to this endpoint are expected to take the form of POST requests with th
 }
 ```
 
-Where we have:
+Where:
 
-* `section`: The section of the configuration to be updated.
-* `config`: The updated configuration in JSON or HOCON format.
-* `schemaVersion`: The schema version of the configuration.
-* `version`: The version number used for optimistic locking. The request will fail if this version does not match the
-  version stored in the database for the corresponding section, or -1 if this is a new section for which no
-  configuration has yet been stored.
+* `section` — the section of the configuration to be updated.
+* `config` — the updated configuration in JSON or HOCON format.
+* `schemaVersion` — the schema version of the configuration.
+* `version` — the version number used for optimistic locking. The request fails if this version does not match the version stored in the database for the corresponding section or -1 if this is a new section for which no configuration has yet been stored.
 
 These requests are automatically mapped to `HTTPUpdateConfigRequest` objects for handling by `ConfigRPCOpsImpl`.
 
-Successful requests will receive a response with a success code (_2xx_) that contains the updated configuration in JSON
-format, e.g.:
+Successful requests will receive a response with a success code (_2xx_) that contains the updated configuration in JSON format. For example:
 
 ```
 {
@@ -169,7 +162,7 @@ The RPC worker than awaits a response on the `config.management.request.resp` to
 }
 ```
 
-If the `success` field is `true`, the configuration update request was successful, and a success HTTP response is sent
+If the `success` field is `true`, the configuration update request was successful and a success HTTP response is sent
 to the HTTP client. Otherwise, a failure HTTP response is sent, based on the error type and error message in the
 `exception` field.
 
@@ -231,7 +224,7 @@ are created using the following Liquibase scripts:
 <createSequence sequenceName="config_audit_id_seq"/>
 ```
 
-The DB worker listens for incoming configuration management requests using an
+The DB worker listens for incoming configuration-management requests using an
 `RPCSubscription<ConfigurationManagementRequest, ConfigurationManagementResponse>` that consumes
 `ConfigurationManagementRequest` messages from the `config.management.request` topic. These messages are handled by the
 `ConfigWriterProcessor`.
@@ -239,15 +232,11 @@ The DB worker listens for incoming configuration management requests using an
 For each message, the DB worker creates a corresponding `ConfigEntity` and `ConfigAuditEntity`, and attempts to persist
 them to the database. The only non-technical reason the update might fail is
 [optimistic locking](https://docs.jboss.org/hibernate/orm/4.0/devguide/en-US/html/ch05.html#d0e2225). The `config`
-table contains a `version` column, and configuration update requests for which the `version` field does not exactly
-match the current version in the database are rejected (the database increments the `version` field for each successful
-update automatically).
+table contains a `version` column, which the database automatically increments for each successful update. If the `version` field of a configuration update request does not exactly match the current version in the database, the request is rejected.
 
 ## Publication of configuration updates by the DB worker
 
-If the database tables are updated successfully, the DB worker then publishes a message to the `config` topic. The
-message's key is the section of the configuration that is updated, and the message itself follows the `Configuration`
-Avro schema:
+If the database tables are updated successfully, the DB worker publishes a message to the `config` topic. The message's key is the section of the configuration that is updated and the message itself follows the `Configuration` Avro schema:
 
 ```
 {
@@ -267,8 +256,7 @@ Avro schema:
 }
 ```
 
-This message can then be consumed off the topic by other workers via the `ConfigurationReadService` component to learn
-the current state of the cluster configuration.
+Other workers can consume the message off the topic via the `ConfigurationReadService` component to learn the current state of the cluster configuration.
 
 If the persistence to the database and the publication to the `config` topic succeed, the DB worker responds to the RPC
 worker by publishing a `ConfigurationManagementResponse` message to the `config.management.request.resp` topic with

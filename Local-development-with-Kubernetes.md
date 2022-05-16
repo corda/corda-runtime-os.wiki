@@ -116,40 +116,40 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
 
 1. Create a `values.yaml` file at the root of the repository to override the default values in the Corda Helm chart. These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart. For example:
 
-```
-imagePullPolicy: IfNotPresent
-image:
-  registry: corda-os-docker-dev.software.r3.com
-  tag: latest-local
+   ```
+   imagePullPolicy: IfNotPresent
+   image:
+     registry: corda-os-docker-dev.software.r3.com
+     tag: latest-local
 
-kafka:
-  bootstrapServers: prereqs-kafka:9092
+   kafka:
+     bootstrapServers: prereqs-kafka:9092
 
-db:
-  cluster:
-    host: prereqs-postgresql.corda # NOTE: corda here is the current namespace, change in case you are deploying to a different 
-    existingSecret: prereqs-postgresql
-```
+   db:
+     cluster:
+       host: prereqs-postgresql.corda # NOTE: corda here is the current namespace, change in case you are deploying to a different 
+       existingSecret: prereqs-postgresql
+   ```
 
 2. Install the chart as follows by running from the root of this repository:
 
-Bash:
+   Bash:
 
-```
-helm upgrade --install corda -n corda \
-  charts/corda \
-  --values values.yaml \
-  --wait
-```
+   ```
+   helm upgrade --install corda -n corda \
+     charts/corda \
+     --values values.yaml \
+     --wait
+   ```
 
-PowerShell:
+   PowerShell:
 
-```
-helm upgrade --install corda -n corda `
-  charts/corda `
-  --values values.yaml `
-  --wait
-```
+   ```
+   helm upgrade --install corda -n corda `
+     charts/corda `
+     --values values.yaml `
+     --wait
+   ```
 
 ## Troubleshooting
 
@@ -222,21 +222,21 @@ minikube dashboard --url
 
 1. To access the RPC endpoint, forward the port to `localhost:8888` by running one of these commands:
 
-Bash:
-```
-kubectl port-forward -n corda deploy/corda-rpc-worker 8888 &
-```
+   Bash:
+   ```
+   kubectl port-forward -n corda deploy/corda-rpc-worker 8888 &
+   ```
 
-PowerShell:
-```
-Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
-```
+   PowerShell:
+   ```
+   Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
+   ```
 
 2. From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:
 
-```
-./gradlew :applications:workers:release:rpc-worker:e2eTest
-```
+   ```
+   ./gradlew :applications:workers:release:rpc-worker:e2eTest
+   ```
 
 # Redeploying a single work image
 
@@ -244,15 +244,15 @@ To make a change to a single worker image, you can redeploy the worker without r
 
 1. Run this command:
 
-```
-./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
-```
+   ```
+   ./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
+   ```
 
 2. List the pods (as described in [View worker logs](view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:
 
-```
-kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
-```
+   ```
+   kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
+   ```
 
 When Kubernetes restarts the pod, it picks up the newly built Docker image.
 
@@ -264,51 +264,51 @@ By default, debug is not enabled for any of the pods. You must also configure Co
 
 1. Create a `dev.yaml` file and copy the following configuration into it:
 
-```
-workers:
-  rpc:
-    replicaCount: 1
-    debug:
-      enabled: true
-```
+   ```
+   workers:
+     rpc:
+       replicaCount: 1
+       debug:
+         enabled: true
+   ```
 
 2. (Re)install the Helm chart specifying both the `values.yaml` and `dev.yaml` as follows:
 
-Bash:
+   Bash:
 
-```
-helm upgrade --install corda -n corda \
-  charts/corda \
-  --values values.yaml \
-  --values dev.yaml \
-  --wait
-```
+   ```
+   helm upgrade --install corda -n corda \
+     charts/corda \
+     --values values.yaml \
+     --values dev.yaml \
+     --wait
+   ```
 
-PowerShell:
+   PowerShell:
 
-```
-helm upgrade --install corda -n corda `
-  charts/corda `
-  --values values.yaml `
-  --values dev.yaml `
-  --wait
-```
+   ```
+   helm upgrade --install corda -n corda `
+     charts/corda `
+     --values values.yaml `
+     --values dev.yaml `
+     --wait
+   ```
 
 3. Expose port 5005 from the pod to localhost:
 
-Bash:
+   Bash:
 
-```
-kubectl port-forward -n corda deploy/corda-rpc-worker 5005 &
-```
+   ```
+   kubectl port-forward -n corda deploy/corda-rpc-worker 5005 &
+   ```
 
-PowerShell:
+   PowerShell:
 
-```
-Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 5005}
-```
+   ```
+   Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 5005}
+   ```
 
-This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issues in this example as we have configured the number of replicas as 1.
+   This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issues in this example as we have configured the number of replicas as 1.
 
 4. To connect IntelliJ to the debug port:
 
@@ -332,38 +332,38 @@ To connect to the cluster DB from tooling on your local environment, do the foll
 
 1. Port forward the PostgreSQL pod. For example:
 
-Bash:
+   Bash:
 
-```
-kubectl port-forward -n corda statefulset/prereqs-postgresql 5434:5432 &
-```
+   ```
+   kubectl port-forward -n corda statefulset/prereqs-postgresql 5434:5432 &
+   ```
 
-PowerShell:
+    PowerShell:
 
-```
-Start-Job -ScriptBlock {kubectl port-forward -n corda statefulset/prereqs-postgresql 5434:5432}
-```
+   ```
+   Start-Job -ScriptBlock {kubectl port-forward -n corda statefulset/prereqs-postgresql 5434:5432}
+   ```
 
 2. Fetch the superuser’s password from the Kubernetes secret:
 
-Bash:
-```
-kubectl get secret prereqs-postgresql -n corda \
-  -o go-template='{{ index .data "postgres-password" | base64decode }}'
-```
+   Bash:
+   ```
+   kubectl get secret prereqs-postgresql -n corda \
+     -o go-template='{{ index .data "postgres-password" | base64decode }}'
+   ```
 
-PowerShell:
-```
-kubectl get secret prereqs-postgresql -n corda `
-  -o go-template='{{ index .data \"postgres-password\" | base64decode }}'
-```
+   PowerShell:
+   ```
+   kubectl get secret prereqs-postgresql -n corda `
+     -o go-template='{{ index .data \"postgres-password\" | base64decode }}'
+   ```
 
 3. Connect to the DB using your preferred database administration tool with the following properties:
-* *Host:* `localhost`
-* *Port:* `5434`
-* *Database:* `cordacluster`
-* *User:* `postgres`
-* *Password:* as determined above
+   * Host — `localhost`
+   * Port — `5434`
+   * Database — `cordacluster`
+   * User — `postgres`
+   * Password — as determined above
 
 If using Telepresence, you do not require the port forwarding; simply connect using the hostname `prereqs-postgresql.corda`. 
 
@@ -403,53 +403,53 @@ telepresence quit
 
 1. Create a `expose.yaml` file containing the necessary configuration for the Kafka sub-chart to expose an external listener:
 
-```
-kafka:
-  externalAccess:
-    enabled: true
-    service:
-      type: LoadBalancer
-      ports:
-        external: 9094
-    autoDiscovery:
-      enabled: true
-  serviceAccount:
-    create: true
-  rbac:
-    create: true
-```
+   ```
+   kafka:
+     externalAccess:
+       enabled: true
+       service:
+         type: LoadBalancer
+         ports:
+           external: 9094
+       autoDiscovery:
+         enabled: true
+     serviceAccount:
+       create: true
+     rbac:
+       create: true
+   ```
 
 2. If using minikube with the Docker driver, run the following command in another terminal to allow resolution of the IP address for the load balancer:
 
-```
-minikube tunnel
-```
+   ```
+   minikube tunnel
+   ```
 
 3. Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-dev-helm` directory:
 
-Bash:
+   Bash:
 
-```
-helm upgrade --install prereqs -n corda \
-  charts/corda-dev \
-  --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
-  --values expose.yaml \
-  --render-subchart-notes \
-  --timeout 10m \
-  --wait 
-```
+   ```
+   helm upgrade --install prereqs -n corda \
+        charts/corda-dev \
+        --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
+        --values expose.yaml \
+        --render-subchart-notes \
+        --timeout 10m \
+        --wait 
+   ```
 
-PowerShell:
+   PowerShell:
 
-```
-helm install prereqs -n corda `
-  charts/corda-dev `
-  --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
-  --values expose.yaml `
-  --render-subchart-notes `
-  --timeout 10m `
-  --wait
-```
+   ```
+   helm install prereqs -n corda `
+     charts/corda-dev `
+     --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
+     --values expose.yaml `
+     --render-subchart-notes `
+     --timeout 10m `
+     --wait
+   ```
 
 For minikube and Kubernetes under Docker Desktop, you should now be able to access Kafka via the bootstrap server `localhost:9094`. For example, to create a test connection from a Kafka producer outside the cluster, run this command:
 

@@ -1,5 +1,3 @@
-# Wiki
-
 * [Architecture Overview](Architecture-Overview)
 * [Quick Start Guide](Quick-Start-Guide)
 * [Cluster Configuration](Cluster-Configuration)

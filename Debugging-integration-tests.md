@@ -1,4 +1,4 @@
-# Debugging integration tests
+# Debugging integration tests using jdb
 
 To debug integration tests:
 

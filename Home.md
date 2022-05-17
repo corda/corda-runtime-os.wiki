@@ -1,6 +1,6 @@
 # Wiki
 
-* [Architecture Overview](Architecture)
+* [Architecture Overview](Architecture-Overview)
 * [Quick Start Guide](Quick-Start-Guide)
 * [Cluster Configuration](Cluster-Configuration)
 * [Concepts](Corda-5-Key-Concepts)

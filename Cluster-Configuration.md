@@ -1,6 +1,4 @@
-# Configuration Management Process Flow
-
-## Overview
+# Overview
 
 The following diagram shows the end-to-end process for creating or updating the configuration of a Corda cluster.
 
@@ -27,7 +25,7 @@ The process uses three separate Kafka topics:
 
 The sections below describe this process in more detail. 
 
-## HTTP requests for configuration updates
+# HTTP requests for configuration updates
 
 The RPC worker exposes an HTTP interface for managing cluster configuration. The endpoints for this interface are
 defined by the `ConfigRPCOps` interface, as implemented by the `ConfigRPCOpsImpl` interface. The `HttpRpcGateway`
@@ -74,7 +72,7 @@ While unsuccessful requests are indicated by an error code (_4xx_ or _5xx_).
 
 These responses are automatically mapped from `HTTPUpdateConfigResponse` objects.
 
-## Publication of configuration update requests by the RPC worker
+# Publication of configuration update requests by the RPC worker
 
 `ConfigRPCOpsImpl` holds a reference to a running
 `RPCSender<ConfigurationManagementRequest, ConfigurationManagementResponse>`. For each incoming HTTP configuration
@@ -168,7 +166,7 @@ to the HTTP client. Otherwise, a failure HTTP response is sent, based on the err
 
 The HTTP connection is then closed.
 
-## Persistence of configuration updates by the DB worker
+# Persistence of configuration updates by the DB worker
 
 The DB worker uses two tables in the cluster database to manage configuration, `config` and `configAudit`. These tables
 are created using the following Liquibase scripts:
@@ -234,7 +232,7 @@ them to the database. The only non-technical reason the update might fail is
 [optimistic locking](https://docs.jboss.org/hibernate/orm/4.0/devguide/en-US/html/ch05.html#d0e2225). The `config`
 table contains a `version` column, which the database automatically increments for each successful update. If the `version` field of a configuration update request does not exactly match the current version in the database, the request is rejected.
 
-## Publication of configuration updates by the DB worker
+# Publication of configuration updates by the DB worker
 
 If the database tables are updated successfully, the DB worker publishes a message to the `config` topic. The message's key is the section of the configuration that is updated and the message itself follows the `Configuration` Avro schema:
 

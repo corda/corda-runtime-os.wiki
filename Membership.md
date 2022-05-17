@@ -1,7 +1,7 @@
 # Components
 ## Overview
 Currently the membership code is grouped into six module pairs. Module pairs are comprised of an interface module and an implementation module. These modules are:
-* [Group policy](GroupPolicyProvider) — provides look ups of group policy files for holding identities after they have been parsed from the CPI.
+* [Group policy](##GroupPolicyProvider) — provides look ups of group policy files for holding identities after they have been parsed from the CPI.
 * Membership client — client component for calling membership functionality across workers (such as starting registration from the RPC worker)
 * Membership service — server-side component for the member processor responding to calls from the membership client.
 * Membership group reader — client component for maintaining a local cache of group data (e.g. member lists) and performing lookups.

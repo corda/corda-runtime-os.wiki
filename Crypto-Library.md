@@ -12,7 +12,7 @@ Corda 5 is a multi-tenanted system where the tenant is defined in terms of a mem
 * A tenant registers itself with each HSM category explicitly during the onboarding process.
 
 # Overview
-The library break its operations into two groups:
+The library breaks its operations into two groups:
 * Sensitive — implemented in a separate crypto worker, which will not run end user customisable code and is accessible only through a message bus (note that the Crypto Library will provide clients to invoke those operations so there won't be need to work with the message bus directly):
   * Key generation
   * Signing

@@ -1,6 +1,6 @@
 # Debugging integration tests using jdb
 
-To debug integration tests:
+To debug integration tests with jdb:
 
 1. Locate and run both the `clean` and `integrationTest` tasks:
 

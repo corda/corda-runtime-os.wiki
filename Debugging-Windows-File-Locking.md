@@ -7,7 +7,7 @@ This includes, but is not limited to, incorrect usage of:
 * `Files.newInputStream`
 * `Files.list(...)`
 
-Ensure that these use the `.use { }` scope function, or our `Path.list(block: (Stream<Path>) -> R)` extension function.
+Ensure that these use the `.use { }` scope function or our `Path.list(block: (Stream<Path>) -> R)` extension function.
 
 # Debugging with Linux
 

@@ -29,6 +29,8 @@ The library breaks its operations into two groups:
 
 ![Crypto - Layering Overview](https://user-images.githubusercontent.com/67952405/165546962-123e4547-4857-4e2b-b90c-1443f3730dca.png)
 
+The main idea here is that the Crypto Library will provide a basis for building specialised services on the top of it, which in some case will be responsible only for correct formatting of the requests to the Crypto Library (but not limited by that as in some case those services would need to have their own persistence for example) - Accounts, Ledger Transactions, etc.
+
 ## Summary of Key Generation and Signing
 
 The low-level crypto service implementations (the Secure Modules layer) is tenant agnostic (like most of HSM) so the the access to the keys is partitioned using the tenant id by the higher API level. 

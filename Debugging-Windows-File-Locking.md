@@ -1,36 +1,36 @@
-# Debugging Windows File Locking
-
-## Root cause and fix
+# Root cause and fix
 
 The main source of all Windows locking problems are unclosed `AutoCloseable` subclasses.
 
-This includes, but is not limited to incorrect usage of:
+This includes, but is not limited to, incorrect usage of:
 
 * `Files.newInputStream`
 * `Files.list(...)`
 
 Ensure that these use the `.use { }` scope function, or our `Path.list(block: (Stream<Path>) -> R)` extension function.
 
-## Debugging via Linux
+# Debugging with Linux
 
-When Linux opens a file, and continues to hold a file descriptor to it, you can find these listed in 
+To find any files opened by Linux, where the file descriptor was not released, run this command:
 
 ```
 ls -l /proc/<pid>/fd
 ```
 
-If we're debugging an integration test we can find the `pid` whilst grepping for the port:
+If you are debugging an integration test, to retrieve the file descriptors:
 
-```
-ps -cdef | grep 'address=5005'
-```
+1. Find the `pid` while grepping for the port:
 
-And then generalise that to a `watch` task:
+   ```
+   ps -cdef | grep 'address=5005'
+   ```
 
-```
-watch -n 1 ls -l /proc/$(ps -cdef | grep 'address=5005' | head -1 | awk '{print$2}')/fd \| grep junit
-```
+2. Generalise that to a `watch` task:
 
-and lastly `grep` it for files in `junit` folders.
+   ```
+   watch -n 1 ls -l /proc/$(ps -cdef | grep 'address=5005' | head -1 | awk '{print$2}')/fd \| grep junit
+   ```
 
-Now we have this, we can run the integration (or unit tests if we omit the `5005` part) and step through watching when file descriptors appear.
+3. `grep` it for files in `junit` folders.
+
+   You can now run the integration (or unit tests if you omit `5005`) and step through watching when file descriptors appear.

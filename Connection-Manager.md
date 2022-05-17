@@ -1,7 +1,7 @@
 # Corda Databases and the DbConnectionManager<!-- omit in TOC -->
 
 Corda 5 uses several databases, as shown in the diagram below.
-This document describes how to interact with these databases from within Corda.
+This section describes how to interact with these databases from within Corda.
 
 ![DBs](./images/corda_db.png)
 

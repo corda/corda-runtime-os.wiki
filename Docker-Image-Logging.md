@@ -1,15 +1,15 @@
-# Building Specific Docker Image
+# Building a specific Docker image
 
-Building a specific docker image can be done with ...
+To build a specific docker image, run this command:
 
 `./gradlew :applications:workers:release:db-worker:publishOSGiImage`
 
-# Running Specific Docker Image
+# Running a specific Docker image
 
-Running a specific docker image, which defaults to logging to the console, can be done with ...
+To run a specific docker image, run this command:
 
 `docker run corda-os-docker-dev.software.r3.com/corda-os-db-worker:latest-local`
 
-Instead, to log to `/logs/app.log`, specify the alternate LOG4J Config File using `LOG4J_CONFIG_FILE` ...
+The above command logs to the console. Alternatively, to log to `/logs/app.log`, specify the alternate LOG4J Config File using `LOG4J_CONFIG_FILE`. For example:
 
 `docker run -e LOG4J_CONFIG_FILE=log4j2.xml corda-os-docker-dev.software.r3.com/corda-os-db-worker:latest-local`

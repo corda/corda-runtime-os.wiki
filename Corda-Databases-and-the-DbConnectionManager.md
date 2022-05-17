@@ -24,7 +24,7 @@ It must be initialized with the cluster DB configuration so that it can fetch ot
 
 The `DbConnectionManager` provides 2 methods to fetch an `EntityManagerFactory` as well as a method to be able to save a new DB configuration.
 
-### Getting an EntityManagerFactory for a _static_ DB
+## Getting an EntityManagerFactory for a _static_ DB
 
 `EntityManagerFactory` for _static_ DBs can be fetched using the following function of the `DbConnectionManager`:
 
@@ -40,7 +40,7 @@ For example:
 entitiesRegistry.register(CordaDb.RBAC.persistenceUnitName, RbacEntities.classes)
 ```
 
-### Getting an EntityManagerFactory for a _dynamic_ DB
+## Getting an EntityManagerFactory for a _dynamic_ DB
 
 `EntityManagerFactory` for _dynamic_ DBs can fetched using the following function of the `DbConnectionManager`:
 
@@ -52,7 +52,7 @@ fun getOrCreateEntityManagerFactory(name: String, privilege: DbPrivilege, entiti
 In this case, you must specify the name as a string (e.g. `vnode_vault_<holding-id-hash>`) and the database stores this name in the VNode configration table.
 This method also needs an `JpaEntitiesSet`. This could be one fetched from the `JpaEntitiesRegistry` for schemas that are "well known" (e.g. VNode Crypto DB), or it could be dynamic in case of VNode custom schemas. If the `JpaEntitiesSet` is dyanmic, the classes need to be in the correct classloader, which may be the DB Sandbox. 
 
-### Saving connection details
+## Saving connection details
 
 In the case of VNodes, you must save new DB connection details at runtime using the following function:
 

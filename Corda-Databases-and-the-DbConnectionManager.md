@@ -1,5 +1,3 @@
-# Corda Databases and the DbConnectionManager<!-- omit in TOC -->
-
 Corda 5 uses several databases, as shown in the diagram below.
 This section describes how to interact with these databases from within Corda.
 
@@ -12,14 +10,14 @@ There are 2 types of databases:
 - static — cluster db, rbac db, cluster crypto db. These are a fixed set of DBs created as part of installing the corda cluster and do not change at runtime.
 - dynamic — vnode vault and vnode crypto DBs. These are specific to a virtual node hosted on the cluster. New nodes can be added to the cluster at runtime as new VNodes are being onboarded.
 
-## Corda Cluster DB
+# Corda Cluster DB
 
 The corda cluster DB is the _main_ DB, managing configuration for the cluster itself. Credentials needed to access this DB are always passed in as start-up parameters to the workers & processors (DB Processor and Crypto Processor).
 One of the tables in this database is the `db_connection` table, which contains DB configuration for the other databases in the cluster.
 
 Connections are identified by their `name` (e.g `corda-rbac`), and `privilege` (`DDL` or `DML`).
 
-## DB Connection Manager
+# DB Connection Manager
 
 The `DbConnectionManager` is a singleton component that provides an interface to fetch `EntityManagerFactory` objects for a given DB.
 It must be initialized with the cluster DB configuration so that it can fetch other DB configurations from the cluster DB. This means this component must be bootstrapped early on in the Processor lifecycle and any components that are dependent on a DB connection cannot start until this initialisation is complete.

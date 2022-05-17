@@ -63,7 +63,7 @@ To build, clone each repository in the same parent directory:
 As the projects have been configured to use composite build, you only have to run a single build task from the corda-runtime-os project.
 The composite build is based on the following:
 * The boolean property ```CompositeBuild``` in the ```gradle.properties``` file in the root directory of the corda-runtime-os project. You must update this to true as it is set to false by default.
-* The project/folder naming (as above). If for some reason the projects are named differently, the project name references can be updated in the same ```gradle.propetties``` file. For example:
+* The project/folder naming (as above). If for some reason the projects are named differently, the project name references can be updated in the same ```gradle.properties``` file. For example:
 
 ```
 # Enables the substitution of binaries for source code if it exists in expected location

@@ -1,0 +1,44 @@
+# Debugging integration tests
+
+To run a set of integration tests (and others):
+
+1. Locate and run both the `clean` and `integrationTest` tasks:
+
+![gradle](./images/debugging-gradle.png)
+
+2. Edit the `integrationTest` configuration to run the `clean` task before launch,
+and append `-D-runjdb=5005`:
+
+![config1](./images/debugging-config1.png)
+
+3. Create a "Remote JVM Debug" configuration, ensuring the port matches the one used
+previously, i.e. `5005`
+
+![jvmdbg](./images/debugging-config2.png)
+
+4. Run the `integrationTest` task. 
+   
+   Once it starts, it pauses and waits.
+
+5. Run the `Remote JVM Debug` task to connect. 
+
+   You can now debug into the integration test.
+
+# Debugging integration tests With Postgres
+
+To run a set of integration tests with Postgres:
+
+1. Locate the `integrationTest` that you intend to run in Intellij.
+
+2. Run `integrationTest` to create the run/debug configuration.
+
+3. Run the Docker postgres image in a console:
+
+   ```shell
+   docker run --rm --name test-instance -e POSTGRES_PASSWORD=password -p 5432:5432 
+   postgres
+   ```
+
+4. In your Intellij run/debug configuration add `-PpostgresPort=5432`  (**Note:** not `-D`):
+
+![integration-test-postgres](https://user-images.githubusercontent.com/1275154/154064168-30e567ea-dd1e-49cb-ba7e-2c40164b3344.png)

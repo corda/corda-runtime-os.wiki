@@ -23,8 +23,6 @@ The library breaks its operations into two groups:
   * Signature verification
   * Providing metadata about public keys and digests, like algorithm
 
-## Communication View
-
 ![Crypto - Simple Overview](https://user-images.githubusercontent.com/67952405/165104872-6bfb3177-4dcf-4208-82ee-d5b1c1d504cc.png)
 
 ## Layering View
@@ -44,6 +42,8 @@ The CorDapp and RPC API don't have direct access to the lower implementations as
 There are two modules in the public API:
 * corda-crypto — contains basic crypto primitives available for CorDapp and services targeting CorDapps directly .
 * corda-cipher-suite — contains low level definitions that are required in order to implement integrations with various HSMs or extend capabilities of the Crypto Library. These definitions _must not be made available_ for CorDapp level APIs
+
+# Configuration
 
 
 

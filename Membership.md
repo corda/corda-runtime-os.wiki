@@ -1,24 +1,23 @@
 # Components
 ## Overview
-Currently the membership code is grouped into six module pairs. By module pairs we mean a module for interface and a module for implementation. 
-These modules are:
-* Group policy - Provides look ups of group policy files for holding identities after they have been parsed from the CPI.
-* Membership client - Client component for calling membership functionality across workers (such as starting registration from the RPC worker)
-* Membership service - The server side component for the member processor responding to calls from the membership client.
-* Membership group reader - Client component for maintaining a local cache of group data (e.g. member lists) and performing lookups.
-* HTTP RPC - Membership related HTTP API endpoints (e.g. for starting registration in a group)
-* Registration - Components for performing group registration. Could contain multiple components for different registration types.
+Currently the membership code is grouped into six module pairs. Module pairs are comprised of an interface module and an implementation module. These modules are:
+* [Group policy](GroupPolicyProvider) — provides look ups of group policy files for holding identities after they have been parsed from the CPI.
+* Membership client — client component for calling membership functionality across workers (such as starting registration from the RPC worker)
+* Membership service — server-side component for the member processor responding to calls from the membership client.
+* Membership group reader — client component for maintaining a local cache of group data (e.g. member lists) and performing lookups.
+* HTTP RPC — membership related HTTP API endpoints (e.g. for starting registration in a group).
+* Registration — components for performing group registration. This can contain multiple components for different registration types.
 
-External to the membership processor, the registration and membership service components will never be used. Otherwise, all components are available for use outside of the membership processor (e.g. the http rpc component and membership client component will be deployed as part of the rpc processor and the membership group reader and group policy components will be deployed as part of the p2p processor).
+The registration and membership service modules are only used by the membership processor. All other modules are available for use outside of the membership processor. For example, the HTTP RPC and membership client modules are deployed as part of the RPC processor and the membership group reader and group policy modules are deployed as part of the p2p processor.
 
-Specific components in these modules are described further below.
+Specific components in these modules are described below.
 
 ## `GroupPolicyProvider`
 ### Description
-The group policy provider supplies a holding identity's `GroupPolicy` object. It comes as a `GroupPolicy.json` file in a `.cpi`. CPI installation should include parsing this json as a string and publishing it to the message bus for this component to pick up.
+The group policy provider supplies a holding identity's `GroupPolicy` object. It is delivered as a `GroupPolicy.json` file in a `.cpi`. CPI installation should include parsing this json as a string and publishing it to the message bus for this component to pick up.
 
 ### Implementation
-The `GroupPolicyProvider` component has only one implementation, which depends on the **virtual node read component**, and the **`.cpi` information read component**. 
+The `GroupPolicyProvider` module has only one implementation, which depends on the **virtual node read component**, and the **`.cpi` information read component**. 
 1. The virtual node read component retrieves virtual node information for the holding identity.
 2. The `.cpi` information component retrieves the node's `.cpi` metadata, which includes the group policy files as a string. 
 3. This `GroupPolicyProvider` component implementation parses the string into a `GroupPolicy` object.
@@ -29,7 +28,7 @@ The `GroupPolicyProvider` component has only one implementation, which depends o
 The single default implementation of the `GroupPolicyProvider` component responds to incoming events with these behaviors. 
 
 **Start event:**
-1. Create registration handle for dependencies (if it hasn't already been created).
+1. Creates registration handle for dependencies (if it hasn't already been created).
 
 **Registration changed to status UP event:**
 1. Creates cache map (if it hasn't already been created or it has been closed).
@@ -96,7 +95,7 @@ For example, P2P components can use it to look up member information.
 ### Description
 The `RegistrationProvider` is called to start registration or check on the status of a registration request. This service retrieves the group policy file from the `GroupPolicyProvider`, check the name of the registration protocol to use, loads that service and calls the appropriate registration function call on that service.
 
-_Note: We plan to remove this service in favour of a proxy service in the future._
+**Note:** We plan to remove this service in favour of a proxy service in the future.
 
 ### Implementation
 There is only one implementation of this component interface; `RegistrationProviderImpl`. This service depends on the group policy provider and retrieves a list of all member registration services.
@@ -127,7 +126,7 @@ Implementations of member registration service are responsible for registering a
 
 ### Implementations
 #### `StaticMemberRegistrationService`
-The static registration service implementation of the registration service performs registration for a member in the context of a static group. This means that no registration request is sent to an MGM. Instead, all member data is loaded from the group policy file. Members can be set in this file which will be parsed and published to kafka for the registering member (including it's own member info). 
+The static-registration-service implementation of the registration service performs registration for a member in the context of a static group. This means that no registration request is sent to an MGM. Instead, all member data is loaded from the group policy file. Members can be set in this file which will be parsed and published to kafka for the registering member (including its own member info). 
 
 ##### Lifecycle handling 
 **Start event:**
@@ -158,10 +157,10 @@ Implementations of `MemberRegistrationService` should never be used directly. Th
 
 ## `MemberRegistrationRpcOps`
 ### Description
-This component defines the HTTP API endpoints for member registration. Currently our component specifically calls out virtual node ID as a parameter in the API. This is temporary until there is common functionality across all of our API to retrieve the virtual node ID from the API URL. Once this is available we will adjust our endpoints to remove these parameters.
+This component defines the HTTP API endpoints for member registration. Currently our component specifically calls out a virtual node ID as a parameter in the API. This is temporary until there is common functionality across all of our API to retrieve the virtual node ID from the API URL. Once this is available, we will adjust our endpoints to remove these parameters.
 
 ### Implementation
-There is a single implementation of this class which receives API calls, maps the versioned API requests to client component DTOs and calls functionality from the membership ops client component.
+There is a single implementation of this class which receives API calls, maps the versioned API requests to client component DTOs, and calls functionality from the membership ops client component.
 The package containing this implementation and request/response objects is versioned so it is possible that in the future more implementations will exist for different versions.
 
 #### Lifecycle handling 
@@ -178,12 +177,12 @@ The package containing this implementation and request/response objects is versi
 1. Closes registered callback handler for dependency services status changes.
 
 ### Usage
-This component is to be included as a runtime dependency of the RPC processor. It is intended that the RPC endpoint handling code will automatically pick up this component when it is a runtime dependency and manage it's lifecycle so this component will never directly be referenced by any other component.
+This component is to be included as a runtime dependency of the RPC processor. It is intended that the RPC endpoint handling code automatically picks up this component when it is a runtime dependency and manage its lifecycle so this component will never directly be referenced by any other component.
 
 ## `MemberOpsClient`
 ### Description
-This client component is to allow member services to be grouped in one component and potentially be called remotely from another processor. The member components could also run in the same process and the client component would still be to call member services. This give us flexibility in splitting where services are run.
-This client uses DTOs in it's API so as to break any dependency between the HTTP API and the client so that can evolve independently. As a result, the RPC processor handles starting this component in the case of the HTTP endpoints rather than the HTTP API endpoint component.
+This client component allows member services to be grouped in one component and potentially be called remotely from another processor. The member components can also run in the same process and the client component could still call member services. This provides flexibility in splitting where services are run.
+`MemberOpsClient` uses DTOs in its API so as to break any dependency between the HTTP API and the client so that can evolve independently. As a result, the RPC processor handles starting this component in the case of the HTTP endpoints rather than the HTTP API endpoint component.
 
 ### Implementation
 There is a single implementation of this client.
@@ -209,7 +208,7 @@ Currently, only the MESSAGING configuration is handled.
 2. Closes registered callback handler for configuration and dependency services status changes.
 
 ### Usage
-As an example, the the registration services are currently deployed as part of a member processor, while the membership endpoints are deployed as part of the RPC worker. In this example, this client component is also deployed on the RPC processor and calls are forwarded over the message bus to the member worker for processing.
+As an example, the registration services are currently deployed as part of a member processor, while the membership endpoints are deployed as part of the RPC worker. In this example, this client component is also deployed on the RPC processor and calls are forwarded over the message bus to the member worker for processing.
 
 ## `MemberOpsService`
 ### Description
@@ -241,32 +240,32 @@ Currently, only the MESSAGING configuration is handled.
 2. Closes registered callback handler for configuration and dependency services status changes.
 
 ### Usage
-This is purely an internal membership component for listening for RPC requests and calling the appropriate service. This should never be required by another component. It may only be injected in to a processor to be started.
+This is exclusivelyan internal membership component for listening for RPC requests and calling the appropriate service. This should never be required by another component. It can only be injected into a processor to be started.
 
 ---
 # Services
 ## `MembershipGroupReader`
 ### Description
-The `MembershipGroupReader` is closely connected to the `MembershipGroupReaderProvider` component. This class should only be initialised by the `MembershipGroupReaderProvider` and should always be accessed via that component i.e. references to instances of `MembershipGroupReader` should not be held long term. Instead use the provider component to get the group reader each time you are trying to read group data.
+The `MembershipGroupReader` service is closely connected to the `MembershipGroupReaderProvider` component. This class should only be initialized by the `MembershipGroupReaderProvider` and should always be accessed via that component i.e. references to instances of `MembershipGroupReader` should not be held long term. Instead use the provider component to get the group reader each time you are trying to read group data.
 
 `MembershipGroupReader` is created in the context of a holding ID. It is used to retrieve a specific members view on the group. It will primarily be used for member lookups, but can also provide access to the group parameters and CPI whitelist. 
 
-Instances of `MembershipGroupReader` do not implement `Lifecycle`. Instead, the `MembershipGroupReaderProvider` described previously has lifecycle and the reader services provide member views on the member group cache. The `MembershipGroupReaderProvider` may modify/clear cached data in response to lifecycle events and updated data which is why references to the `MembershipGroupReader` instances should not be held.
+Instances of `MembershipGroupReader` do not implement `Lifecycle`. Instead, the `MembershipGroupReaderProvider` described previously has lifecycle and the reader services provide member views on the member group cache. The `MembershipGroupReaderProvider` can modify/clear cached data in response to lifecycle events and updated data, which is why references to the `MembershipGroupReader` instances should not be held.
 
 ---
 # Group Policy
-The group policy file is a definition of group protocols and protocol configurations. The group policy file is always packaged within the CPI file (the CPI is a combination of a CPB and a GroupPolicy.json file).
+The group policy file is a definition of group protocols and protocol configurations. The group policy file is always packaged within the CPI file (the CPI is a combination of a CPB and a `GroupPolicy.json` file).
 
 There are two scenarios in which a group policy file will be generated; when we need the initial group definition to bootstrap a group, and when we need to export the configuration of a running group to allow new members to join.
 
 In the first scenario, bootstrapping a group, corda-cli is used to create a GroupPolicy file locally. This can be used as part of a CPI for an MGM, or to set up a static group. At the time of writing, the latter is more fleshed out while the former still requires some design work.
 
-In the second scenario, export group policy for joining members, a running MGM is required. A HTTP API endpoint is exposed on the MGM virtual node which returns a group policy when called which can then be packaged into the CPI distributed to members. The corda-cli will expose functionality which calls that endpoint so that the group policy for an active group can be retrieved via the corda-cli also.
+In the second scenario, exporting group policy for joining members, a running MGM is required. A HTTP API endpoint is exposed on the MGM virtual node, which returns a group policy when called that can then be packaged into the CPI distributed to members. The corda-cli will expose functionality which calls that endpoint so that the group policy for an active group can be retrieved via the corda-cli also.
 
-Internally we will expose this file to components as a parsed object from the component `GroupPolicyProvider`. We may decide to provide a schema for this in the future when the structure is less fluid during development.
+Internally, we will expose this file to components as a parsed object from the component `GroupPolicyProvider`. We may decide to provide a schema for this in the future when the structure is less fluid during development.
 
 ## Sample
-Here is a sample of what the group policy file will look like. The majority of this file is just placeholder at the moment and is not actioned. The entire file is still evolving as we develop so this is not yet set in stone.
+The following is a sample of what the group policy file will look like. Most of this file is currently just placeholder and is not actioned. The entire file is still evolving as we develop.
 
 ``` json
 {
@@ -378,7 +377,7 @@ Here is a sample of what the group policy file will look like. The majority of t
 ```
 
 ## Current usage
-The following is a slimmed down version of the above to show what is actually being used at the current stage of development.
+The following is a simplified version of the above to show what is actually being used at the current stage of development.
 
 ``` json
 {

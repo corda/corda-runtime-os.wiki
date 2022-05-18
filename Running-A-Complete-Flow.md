@@ -1,4 +1,11 @@
-Currently (2022-05-18) we only support running cordapp 'flows'. To run a flow you have create a CPI for the Cordapp.  This is signed CPB with a GroupPolicy added. You have to upload the CPI to the cluster and create a virtual node in the cluster to run the Cordapp within the CPI.  Then you will be able to trigger flow execution for your Cordapp flow followed by collecting results from completed flow executions.  
+Currently (2022-05-18) we only support running Cordapp 'flows'. 
+
+To run a CorDapp flow:
+1. have create a CPI file from the CPB file that gets built for the Cordapp
+2. upload to the corda cluster
+3. create virtual node in corda cluster to run the CorDapp
+
+Then you can start flows and collect results from completed flows.
  
 ## Prequisites
 
@@ -7,30 +14,25 @@ Currently (2022-05-18) we only support running cordapp 'flows'. To run a flow yo
 * Windows (and Linux/MacOS)
    * Powershell 7.x
 * a running Corda cluster. ([We have instructions for bringing up a corda cluster running locally on kubernetes.](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes))
-* corda-cli, [tool that implements various utilities for managing corda](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
+* corda-cli, [a tool that implements various utilities for managing Corda and CorDapps](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
 
 ## Known Issues
 
 (to be fixed)
 
-* Allow some time for the `cpi` to arrive and be unpacked in the `flow-worker` after an upload
-* Only the first `cpi` uploaded is accepted, of two or more `cpis` that only differ by `GroupPolicy.json`.  Subsequent uploads seem to 'succeed' but haven't.
-
-## Corda-cli
-
+* Allow some time for the `CPI` to arrive and be unpacked in the `flow-worker` after an upload
+* Only the first `CPI` uploaded is accepted, of two or more `CPIs` that only differ by `GroupPolicy.json`.  Subsequent uploads seem to 'succeed' but haven't.
 
 ## Create a CPI from a Cordapp 
 
-
-
-CorDapps are built as CPB files. To use the CorDapp we need to create a CPI from CPB file.  A CPI file is a signed CPB file containing a group policy. [You need to use corda-cli to do this.](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
-
+[To create CPI follow the instructions as provided by the corda/corda-cli-plugin-host repository.](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
 
 ### Uploading a CPI
 
-Again, at the time of writing, the file suffix doesn't matter, just that the file contains a group policy file.
+The following instructions assume you using bash.  Towards the end 2 scripts are given the echo these steps in bash but also in PowerShell v7
 
-```CPI=<CPI-file-path>```
+Set CPI environment variable:
+```CPI=<path-to-CPI-file>```
 
 ```shell
 curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/
@@ -91,13 +93,8 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID/r1
 
 We assume each step just works:
 
-```shell
-#  Find CPI - assumes you've built it
-CPI=$(find $(pwd) -type f -name "*flow-worker-dev*cpb")
-
-# add GroupPolicy.json to ^^^ to make this a "CPI"
-echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
-zip $CPI -j ~/GroupPolicy.json
+### Change this line though!
+$CPI=<path-to-CPI-file>
 
 #  Upload CPI
 read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
@@ -148,8 +145,8 @@ Works on Windows, and even Linux/MacOS
 
 ```powershell
 
-# Add Group Policy file to CPB to make it a CPI
-$CPB=(gci -Path . -Recurse | where {$_.Name -like 'flow-worker-dev*cpb'}).FullName
+### Change this line!
+$CPI=<path-to-CPI-file>
 
 echo '{"groupId":"placeholder"}' > ~/GroupPolicy.json
 Compress-Archive -update ~/GroupPolicy.json $CPB

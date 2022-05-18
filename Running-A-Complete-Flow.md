@@ -1,8 +1,8 @@
 Currently (2022-05-18) we only support running Cordapp 'flows'. 
 
 To run a CorDapp flow:
-1. have create a CPI file from the CPB file that gets built for the Cordapp
-2. upload to the corda cluster
+1. create a CPI file from the CPB file that gets built for the Cordapp
+2. upload the CPI to the corda cluster
 3. create virtual node in corda cluster to run the CorDapp
 
 Then you can start flows and collect results from completed flows.

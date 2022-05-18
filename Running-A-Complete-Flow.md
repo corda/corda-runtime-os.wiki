@@ -94,7 +94,9 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID/r1
 
 We assume each step just works:
 
+```shell
 ### Change this line though!
+
 $CPI=<path-to-CPI-file>
 
 #  Upload CPI

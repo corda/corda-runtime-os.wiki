@@ -17,25 +17,19 @@
 Build and publish the OSGi images:
 
 ```shell
-./gradlew publishOSGi -PbaseImage=docker-remotes.software.r3.com/azul/zulu-openjdk
+./gradlew publishOSGiImage
 ```
 
-You may need to log into R3's artifcatory docker instance using your API token.  
+You can use local images or if you work in R3 you may log into R3's artifcatory docker instance using your API token.  
 
 ```shell
 docker login docker-remotes.software.r3.com -p MY-API-TOKEN -u firstname.secondname@r3.com
 ```
-
-Then
-
-```shell
-cd applications/workers/release/deploy
-docker-compose up --remove-orphans 
-```
+Then follow instructions f
 
 ## Upload a CPI
 
-### Build a cpb
+### Build a cpb The Hacky Way (TM)
 
 Build the `calculator` cpb:
 
@@ -133,15 +127,6 @@ curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":10, \"b\":20
 ```shell
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID/r1
 ```
-
-## Tear down
-
-Stop the cluster using `CTRL+C` and
-
-```shell
-docker-compose down
-```
-
 ## Scripts for testing
 
 ### Bash script

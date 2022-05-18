@@ -1,4 +1,4 @@
-** SEE [Running A Complete Flow](https://github.com/corda/corda-runtime-os/wiki/Running-A-Complete-Flow) for non-docker bits people want (as in me (Chris Barratt), I want to keep those bits for now.)**
+**SEE [Running A Complete Flow](https://github.com/corda/corda-runtime-os/wiki/Running-A-Complete-Flow) for non-docker bits people want (as in me (Chris Barratt), I want to keep those bits for now.)**
 
 **NOTE:  Superceded by using [Local dev with Kubernetes](https://r3-cev.atlassian.net/wiki/spaces/CB/pages/3912957998/Local+Development+with+Kubernetes) to provide the Corda cluster**
 

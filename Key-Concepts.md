@@ -37,9 +37,9 @@ CorDapp packages (CPKs), which are bundles of CorDapps—distributed application
 The flows associated with the CPI let the virtual node communicate with others. The contracts define that virtual node's rules for verifying transactions.
 
 ## How does it work?
-To get a node ready to interact with others on application networks, it must be onboarded. The virtual node creates a sandbox can exist in isolation, meaning it can't see any other tenants on the host deployment, and the other tenants can't see it. It associates that sandbox with a Corda identity and gets its keys, certificates, and storage.
+To get a node ready to interact with others on application networks, it must be onboarded. The virtual node creates a [sandbox](#sandbox)—an area where the [Installer](#the-installer) can exist in isolation, meaning it can't see any other tenants on the host deployment, and the other tenants can't see it. It associates that sandbox with a Corda identity and gets its keys, certificates, and storage.
 
-Virtual nodes are built on several processes, which run independently and scale up and down based on need. These are called workers and can include the crypto worker, database worker, flow worker and persistence worker, depending on the topology of a specific deployment.
+Virtual nodes are built on several processes, which run independently and scale up and down based on need. These are called [workers](#workers), and can include the crypto worker, database worker, flow worker and persistence worker, depending on the topology of a specific deployment.
 
 The processes communicate with each other using a message bus, Kafka. This makes sure the information ends up in the right place at the right time. The message bus:
 
@@ -60,3 +60,55 @@ You can use RPC to interact with the virtual node using:
 * curl commands.
 
 Virtual nodes generate a dynamic OpenAPI specification. You can locate this specification to get details of your virtual node's RPC functionality, including the endpoints, operations, operation parameters, and authentication methods.
+
+# Sandboxes
+
+Sandboxes are security mechanisms for separating running programs. They are the foundation that [virtual nodes](#virtual-nodes) run on, keeping contracts, workflows, and libraries separate from other code. The contents of these sandboxes are packaged up and sent to you to deploy using the [Installer](#the-installer) and participate in exchanges using Corda.
+
+Each [virtual node](#virual-nodes) runs on top of one or more sandboxes. Unlike isolation, which hides code from users that shouldn't be able to see it, sandboxing prevents code from touching other parts of a system, where it could precipitate a failure or spread vulnerabilities.
+
+Typically, a virtual node has sandboxes for its:
+
+* Contract code. When you verify a contract on Corda, it checks that all versions of that contract comply with the code that existed in that sandbox when the contract was signed.
+
+* Workflow.
+
+* Third party libraries, if present.
+
+Each of these sandboxes contains a distributable bundle of CorDapps, with a dependency tree and version information signed by the network publisher in a `.jar` file. This becomes a CorDapp package, which is part of a the software bundle distributed to participants through the [Installer](#the-installer).
+
+# Workers
+
+You can think of a worker as something you call and assign a task. The worker takes the task away to work on it, then calls you back when the task is complete. Some workers might pass parts of a task you give them to other specialized workers. You can call multiple workers to complete different tasks based on your needs at a given moment. Workers increase their capacity when they have a lot to do, and scale back when they don't. This property makes your Corda deployment resilient and scalable—you can add more workers if you need them, and add replicas of specific workers in case one fails.
+
+What are they used for?
+Workers power core elements of the Corda platform.
+* The **flow worker** lets peers communicate and transact.
+* The **database (DB) worker** handles the configuration of virtual nodes, CorDapps, the vault, membership group managers, HSM connections, and RPC.
+* The **all-in-one worker** contains flow, crypto, database, and RPC processors. This is the most cost-effective configuration.
+
+## What are they made of?
+Workers are Java Virtual Machine (JVM) processes that run in a cluster. This cluster of processes is what makes a virtual node work. Clusters are not always made from the same set of processes. That depends on the topology of a deployment—for example, if it consists of a single node or of multiple nodes. The cluster itself is made up of reusable components.
+
+Most clusters operate in a cloud environment or in containers, which can run on different operating systems and infrastructures (see the support matrix for supported operating systems). Containers create a secure instance of the operating system (OS kernel) and bundles it with other software that makes the cluster work. These environments are managed through an orchestration layer, such as Kubernetes or OpenShift. Operating clusters like this means that workers:
+
+* Can be run in a hot/hot configuration, meaning that if one goes down, an identical one replaces it instantly.
+* Are self-healing, meaning they can recover from short outages of downstream systems.
+* Can easily be started from the orchestration layer using start-up parameters or environment variable in the event of a failover or scaling scenario.
+
+## Components
+A worker is an entry point to one or more processor bundles, a top-level component of a worker cluster. This is the "main" bundle, bootstrapped by the OSGi framework, that starts the JVM process. The worker encapsulates and directly references the processor. Processors are always independent from each other—all interaction between them goes through the message bus.
+
+In addition to processors, you might find these components in a cluster:
+
+* **HTTPS RPC service** — handles RPC requests from clients. It provides the HTTPS REST API for all interactions between the cluster or virtual nodes and external business systems. The RPC service is hot-hot load balanced. You can use the RPC service for all cluster functions, including setting up cluster configuration, editing RPC users, installing virtual nodes, installing CPIs, interacting with virtual nodes and flows, and monitoring.
+* **Database service** — provides interaction with the long-term data store in the database. It translates requests for configuration change and virtual node operations into database changes, and routes vault queries from the flow engine to and from the appropriate virtual node schema.
+* **Crypto server** — provides interaction with hardware security modules (HSMs) and software emulation of an HSM for all private key and certificate operations.
+* **Flow engine service** — contains the flow state machine, which runs your flow code. Typically, the flow engine receives work for a particular flow and virtual node identity, accesses a suitable sandbox based on the [CPI] of the virtual node, and executes the next step of the flow. When the flow execution returns to the framework, it writes the checkpoint back to Kafka and sends events to the other worker processes to carry out the API functionality. The flow engine then takes the next task.
+* **Gateway** — provides a secure HTTPS link between clusters that route messages between virtual nodes. You can run the gateway as a separate worker to enhance isolation.
+
+## Libraries
+Libraries are a collection of files, programs, routines, scripts, or functions that the components can reference. They are configured and managed externally. Libraries may be dependent on other libraries, but not on components.
+
+## Who operates them?
+The organization that deploys and configures a cluster is called the host operator. This may be a different organization than the one that creates the CPI software and manages virtual nodes. The host is the hosting machine for a cluster.

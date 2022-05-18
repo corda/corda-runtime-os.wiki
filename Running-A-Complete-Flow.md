@@ -31,14 +31,15 @@ Then you can start flows and collect results from completed flows.
 
 The following instructions assume you using bash.  Towards the end 2 scripts are given that echo these steps again in bash but also in PowerShell v7
 
-Set CPI environment variable:
+Set the CPI environment variable to our CPI file location:
+
 ```CPI=<path-to-CPI-file>```
 
 ```shell
 curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/
 ```
 
-Or capture them in local variables:
+Again, but this capturing the REQUEST_ID from the JSON reponse from the cluster.
 
 ```shell
 read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/ | jq -r '.id'))

@@ -1,53 +1,55 @@
-Currently (2022-05-18) we only support running Cordapp 'flows'. 
+Currently (2022-05-18) we only support running CorDapp 'flows'. 
 
 To run a CorDapp flow:
-1. create a CPI file from the CPB file that gets built for the Cordapp
-2. upload the CPI to the corda cluster
-3. create virtual node in corda cluster to run the CorDapp
+1. [Create a CPI file from the CPB file generated for the CorDapp.](#Create-a-CPI-from-a-CorDapp)
+2. [Upload the CPI to your corda cluster.](##Uploading-a-CPI)
+3. [Create a virtual node in the corda cluster to run the CorDapp.](#Create-a-virtual-node)
 
-Then you can start flows and collect results from completed flows.
+   [You can now start flows and collect results from completed flows.](#Execute-flow)
  
-## Prequisites
+# Prequisites
 
 * Linux/MacOS/WSL:
   * `curl`, `jq`
 * Windows (and Linux/MacOS)
    * Powershell 7.x
-* a running Corda cluster. ([We have instructions for bringing up a corda cluster running locally on kubernetes.](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes))
-* corda-cli, [a tool that implements various utilities for managing Corda and CorDapps](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
+* A running Corda cluster. [You can run a corda cluster locally on kubernetes.](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
+* corda-cli — [a tool that implements various utilities for managing Corda and CorDapps](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
 
-## Known Issues
+# Known Issues
 
-(to be fixed)
+The following are known issues to be fixed in the future:
 
-* Allow some time for the `CPI` to arrive and be unpacked in the `flow-worker` after an upload
-* Only the first `CPI` uploaded is accepted, of two or more `CPIs` that only differ by `GroupPolicy.json`.  Subsequent uploads seem to 'succeed' but haven't.
+* You must allow some time for the `CPI` to arrive and be unpacked in the `flow-worker` after an upload.
+* Only the first `CPI` uploaded is accepted, if two or more `CPIs` only differ by `GroupPolicy.json`.  Subsequent uploads seem to 'succeed' but do not.
 
-## Create a CPI from a Cordapp 
+# Create a CPI from a CorDapp 
 
-[To create CPI follow the instructions as provided by the corda/corda-cli-plugin-host repository.](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
+[To create a CPI follow the instructions in the corda/corda-cli-plugin-host repository.](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package)
 
-### Uploading a CPI
+## Uploading a CPI
 
-The following instructions assume you using bash.  Towards the end 2 scripts are given that echo these steps again in bash but also in PowerShell v7
+The following instructions assume you are using bash. The scripts in the [Scripts for testing](Scripts-for-testing) section echo these steps again in bash but also in PowerShell v7.
 
 Set the CPI environment variable to our CPI file location:
 
-```CPI=<path-to-CPI-file>```
+```shell
+CPI=<path-to-CPI-file>
+```
 
 ```shell
 curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/
 ```
 
-Again, but this capturing the REQUEST_ID from the JSON reponse from the cluster.
+Again, but capturing the REQUEST_ID from the JSON reponse from the cluster.
 
 ```shell
 read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
 ```
 
-You need `REQUEST_ID` to determine the status (next), which returns the `CPI_HASH` and allows you to create a _Virtual Node_.
+You need `REQUEST_ID` to [determine the status](#Checking-the-status-of-the-CPI-and-getting-the-CPI Hash), which returns the `CPI_HASH` and allows you to create a virtual node.
 
-### Checking the status of the CPI and get the CPI Hash
+## Checking the status of the CPI and getting the CPI Hash
 
 Use the `cpi/status/:requestId` end point:
 
@@ -57,16 +59,16 @@ Use the `cpi/status/:requestId` end point:
 curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUEST_ID
 ```
 
-## Create Virtual Node
-**NB:** Pick one of 2 following methods. Attempting to create the virual node a second time results in an error that will not contain the holding ID hash that is needed.
+# Create a virtual node
+**Noter:** Pick one of the following two methods. Attempting to create the virtual node a second time results in an error that will not contain the holding ID hash that is needed.
 
-Given some `X500` name and a `CPI_HASH` (of a successful upload) we can create a _virtual node_:
+Given some `X500` name and a `CPI_HASH` (of a successful upload) we can create a virtual node:
 
 ```shell
 curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "0123456789ab", "x500Name": "CN=Testing, OU=Application, O=R3, L=London, C=GB"  } }' https://localhost:8888/api/v1/virtualnode
 ```
 
-Or using variable capture from above:
+_Alternatively_, using variable capture from above:
 
 ```shell
 X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
@@ -77,20 +79,20 @@ HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecks
 
 NB.  quote-soup due to `bash` treating everything as text inside single quotes.
 
-## Execute flow
+# Execute flow
 
 ```shell
 curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/$HOLDING_ID/r1/net.corda.testing.calculator.CalculatorFlow
 ```
 
-### Check flow status
+## Check flow status
 
 ```shell
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID/r1
 ```
-## Scripts for testing
+# Scripts for testing
 
-### Bash script
+## Bash script
 
 We assume each step just works:
 
@@ -142,7 +144,7 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID_AL
 ```
 
 
-### Powershell 7.x
+## Powershell 7.x
 
 Works on Windows, and even Linux/MacOS
 

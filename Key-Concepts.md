@@ -19,7 +19,7 @@ The only difference between a development and a production CPI is the network in
 
 # Virtual nodes
 
-A virtual node represents a Corda identity, a person or business that wants to interact with other people or businesses using Corda. The virtual node also contains everything needed to communicate and transact on Corda: keys, certificates, and storage. This lets the holder of the identity join [application networks](https://r3-cev.atlassian.net/wiki/spaces/PI/pages/3723690522), where they can interact with other group members according to the terms set by the Membership Group Manager (MGM). You can join multiple application networks from one physical node infrastructure using [virtual nodes](https://r3-cev.atlassian.net/wiki/spaces/CB/pages/3865870356).
+A virtual node represents a Corda identity, a person or business that wants to interact with other people or businesses using Corda. The virtual node also contains everything needed to communicate and transact on Corda: keys, certificates, and storage. This lets the holder of the identity join application networks, where they can interact with other group members according to the terms set by the Membership Group Manager (MGM). You can join multiple application networks from one physical node infrastructure using virtual nodes.
 
 Virtual nodes can be:
 
@@ -28,7 +28,7 @@ Virtual nodes can be:
 * **Highly available.** If you configure your node to be highly available, if it goes down, an identical one takes its place instantly.
 
 ## What is it made of?
-Nothing—it's virtual! You can think of a virtual node as an environment that lets the processor locate a specific [Installer](https://r3-cev.atlassian.net/wiki/spaces/CB/pages/3863773283) file and the flows and contracts associated with that Installer. The Installer includes:
+Nothing—it's virtual! You can think of a virtual node as an environment that lets the processor locate a specific [Installer](#the-installer) file and the flows and contracts associated with that Installer. The Installer includes:
 
 The information a virtual node needs to join a membership group.
 

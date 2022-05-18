@@ -7,7 +7,5 @@
 * [Docker image logging](docker-image-logging)
 * [Debugging Windows file locking](Debugging-windows-file-locking)
 * [Debugging integration tests](Debugging-integration-tests)
-
-
 * [Crypto Library](Crypto-Library)
 * [Concepts](Corda-5-Key-Concepts)

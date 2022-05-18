@@ -240,7 +240,7 @@ Currently, only the MESSAGING configuration is handled.
 2. Closes registered callback handler for configuration and dependency services status changes.
 
 ### Usage
-This is exclusivelyan internal membership component for listening for RPC requests and calling the appropriate service. This should never be required by another component. It can only be injected into a processor to be started.
+This is exclusively an internal membership component for listening for RPC requests and calling the appropriate service. This should never be required by another component. It can only be injected into a processor to be started.
 
 ---
 # Services

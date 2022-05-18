@@ -1,5 +1,5 @@
 
-The message bus architecture is primarily designed to separate the logic of the message _patterns_ (ie. subscriptions/publishers) from the underlying technology that delivers the messages themselves (either Kafka or a database).
+The message bus architecture is primarily designed to separate the logic of the message patterns (ie. subscriptions/publishers) from the underlying technology that delivers the messages themselves (either Kafka or a database).
 There is a nice diagram of the [architecture on the design repo](https://github.com/corda/platform-eng-design/blob/master/core/corda-5/corda-5.1/flow-worker/messaging/CORDA-2899-message-pattern-structure.md).
 
 ## Using the different message buses

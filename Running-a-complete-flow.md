@@ -60,7 +60,7 @@ curl --insecure -u admin:admin  https://localhost:8888/api/v1/cpi/status/$REQUES
 ```
 
 # Create a virtual node
-**Noter:** Pick one of the following two methods. Attempting to create the virtual node a second time results in an error that will not contain the holding ID hash that is needed.
+**Note:** Pick one of the following two methods. Attempting to create the virtual node a second time results in an error that will not contain the holding ID hash that is needed.
 
 Given some `X500` name and a `CPI_HASH` (of a successful upload) we can create a virtual node:
 

@@ -84,7 +84,7 @@ See `SmartConfigTest.kt` for more examples.
 
 ## Configuring a secret
 
-To configure a secret, adding a config section with the `configSecret` key and sett the 
+To configure a secret, add a config section with the `configSecret` key and set the 
 required metadata.
 For the `EncryptionSecretsService` implementation, this is simply the encrypted value. 
 

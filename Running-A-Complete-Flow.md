@@ -1,87 +1,45 @@
+Currently (2022-05-18) we only support running cordapp 'flows'. To run a flow you have create a CPI for the Cordapp.  This is signed CPB with a GroupPolicy added. You have to upload the CPI to the cluster and create a virtual node in the cluster to run the Cordapp within the CPI.  Then you will be able to trigger flow execution for your Cordapp flow followed by collecting results from completed flow executions.  
+ 
 ## Prequisites
 
 * Linux/MacOS/WSL:
-  * `docker compose` (or `docker-compose`), `curl`, `jq`
+  * `curl`, `jq`
 * Windows (and Linux/MacOS)
    * Powershell 7.x
+* a running Corda cluster. ([We have instructions for bringing up a corda cluster running locally on kubernetes.](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes))
+* corda-cli, [tool that implements various utilities for managing corda](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
 
 ## Known Issues
 
 (to be fixed)
 
-* Allow some time for the `cpk` to arrive and be unpacked in the `flow-worker` after an upload
+* Allow some time for the `cpi` to arrive and be unpacked in the `flow-worker` after an upload
 * Only the first `cpi` uploaded is accepted, of two or more `cpis` that only differ by `GroupPolicy.json`.  Subsequent uploads seem to 'succeed' but haven't.
 
-## Start up
+## Corda-cli
 
-Build and publish the OSGi images:
 
-```shell
-./gradlew publishOSGiImage
-```
+## Create a CPI from a Cordapp 
 
-You can use local images or if you work in R3 you may log into R3's artifcatory docker instance using your API token.  
 
-```shell
-docker login docker-remotes.software.r3.com -p MY-API-TOKEN -u firstname.secondname@r3.com
-```
-Then follow instructions f
 
-## Upload a CPI
+CorDapps are built as CPB files. To use the CorDapp we need to create a CPI from CPB file.  A CPI file is a signed CPB file containing a group policy. [You need to use corda-cli to do this.](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
 
-### Build a cpb The Hacky Way (TM)
-
-Build the `calculator` cpb:
-
-```shell
-./gradlew testing:cpbs:calculator:cpb
-```
-
-which gets built here:
-
-```shell
-./testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb
-```
-
-This `cpb` (at the time of writing) only contains _one_ `cpk`.  We generally recommend using a `cpb` (or `cpi`) that contains _two or more_ `cpk` files.  The `testing/cpbs/crypto-custom-digest-two-consumer` (again, at the time of writing) contains _two_ cpks, and is perhaps a better candidate to use for testing other aspects of Corda5.
-
-### Manually create a CPI
-
-The suffix is irrelevant.  We just need a group policy file inside the archive for it to be a CPI.
-
-Create a group policy file (filename _is important and case sensitive_), `GroupPolicy.json`:
-
-```json
-{  "groupId": "placeholder" }
-```
-
-Open your `cpb` in your archive tool of choice, and copy `GroupPolicy.json` into it.
-
-If on the Mac or Linux, you can just now just set a variable pointing at the cpb:
-
-```shell
-CPB=$(find . -type f -name "*calculator*.cpb")
-```
-
-For bash users:
-
-```shell
-echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
-zip $CPB  -j ~/GroupPolicy.json 
-```
 
 ### Uploading a CPI
 
 Again, at the time of writing, the file suffix doesn't matter, just that the file contains a group policy file.
 
+```CPI=<CPI-file-path>```
+
 ```shell
-curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
+curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/
 ```
 
 Or capture them in local variables:
 
 ```shell
-read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
+read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
 ```
 
 You need `REQUEST_ID` to determine the status (next), which returns the `CPI_HASH` and allows you to create a _Virtual Node_.
@@ -134,12 +92,12 @@ curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID/r1
 We assume each step just works:
 
 ```shell
-#  Find CPB - assumes you've built it
-CPB=$(find $(pwd) -type f -name "*flow-worker-dev*cpb")
+#  Find CPI - assumes you've built it
+CPI=$(find $(pwd) -type f -name "*flow-worker-dev*cpb")
 
 # add GroupPolicy.json to ^^^ to make this a "CPI"
 echo '{ "groupId": "placeholder" }' >| ~/GroupPolicy.json
-zip $CPB -j ~/GroupPolicy.json
+zip $CPI -j ~/GroupPolicy.json
 
 #  Upload CPI
 read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id'))

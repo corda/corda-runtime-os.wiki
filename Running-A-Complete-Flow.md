@@ -29,7 +29,7 @@ Then you can start flows and collect results from completed flows.
 
 ### Uploading a CPI
 
-The following instructions assume you using bash.  Towards the end 2 scripts are given the echo these steps in bash but also in PowerShell v7
+The following instructions assume you using bash.  Towards the end 2 scripts are given that echo these steps again in bash but also in PowerShell v7
 
 Set CPI environment variable:
 ```CPI=<path-to-CPI-file>```

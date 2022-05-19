@@ -1,4 +1,4 @@
-Currently (2022-05-18) we only support running CorDapp 'flows'. 
+Currently (2022-05-18), we only support running CorDapp 'flows'. 
 
 To run a CorDapp flow:
 1. [Create a CPI file from the CPB file generated for the CorDapp.](#Create-a-CPI-from-a-CorDapp)
@@ -31,7 +31,7 @@ The following are known issues to be fixed in the future:
 
 The following instructions assume you are using bash. The scripts in the [Scripts for testing](Scripts-for-testing) section echo these steps again in bash but also in PowerShell v7.
 
-Set the CPI environment variable to our CPI file location:
+Set the CPI environment variable to the location of your CPI file:
 
 ```shell
 CPI=<path-to-CPI-file>

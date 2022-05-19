@@ -7,7 +7,7 @@ To run a CorDapp flow:
 
    [You can now start flows and collect results from completed flows.](#Execute-flow)
  
-# Prequisites
+# Prerequisites
 
 * Linux/MacOS/WSL:
   * `curl`, `jq`

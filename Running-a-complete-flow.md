@@ -10,10 +10,10 @@ To run a CorDapp flow:
 # Prerequisites
 
 * Linux/MacOS/WSL:
-  * a built Cordapp with the flow you want to run 
   * `curl`, `jq`
 * Windows (and Linux/MacOS)
    * Powershell 7.x
+* a built Cordapp with the flow you want to run 
 * A running Corda cluster. [You can run a corda cluster locally on kubernetes.](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
 * corda-cli — [a tool that implements various utilities for managing Corda and CorDapps](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package).
 

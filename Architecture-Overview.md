@@ -43,7 +43,7 @@ The code in the runtime-os repository is organised into four main folders:
 
 ## Libs
 
-Libs is the lowest-level folder. Modules in this folder should represent reusable code units, foundational pieces of the Corda 5 runtime, or units of self-contained functionality for use by some component. Libraries should contain no complex lifecycle, as lifecycle management is handled by components. It is however allowed for libraries to expose a simple start/stop, as is done in the messaging library for example.
+Libs is the lowest-level folder. Modules in this folder should represent reusable code units, foundational pieces of the Corda 5 runtime, or units of self-contained functionality for use by some component. Libraries should contain no complex lifecycle, as lifecycle management is handled by components. However, libraries can expose a simple start/stop, as is done in the messaging library, for example.
 
 Key libraries are:
 

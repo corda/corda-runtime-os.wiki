@@ -25,7 +25,7 @@ The following are known issues to be fixed in the future:
 
 # Create a CPI from a CorDapp 
 
-[To create a CPI follow the instructions in the corda/corda-cli-plugin-host repository.](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package)
+[To create a CPI, follow the instructions in the corda/corda-cli-plugin-host repository.](https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package)
 
 ## Uploading a CPI
 
@@ -77,7 +77,7 @@ X500="CN=Testing, OU=Application, O=R3, L=London, C=GB"
 HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecksum": "'"$CPI_HASH"'", "x500Name": "'"$X500"'"  } }' https://localhost:8888/api/v1/virtualnode | jq -r '.holdingIdHash')
 ```
 
-NB.  quote-soup due to `bash` treating everything as text inside single quotes.
+**Note:** Use quotes as `bash` treats everything as text inside single quotes.
 
 # Execute flow
 

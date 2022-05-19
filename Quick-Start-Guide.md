@@ -5,10 +5,10 @@ We currently (as of 2022-04-26) do not ship or make publicly available all the o
 
 # Corda 5 repositories
 The code that implements Corda 5 and manages the building and deployment processes of a Corda 5 cluster is split across these repositories: 
-* corda/corda-runtime-os
-* corda/corda-api
-* corda/corda-cli-plugin-host
-* corda/corda-dev-helm (required for deployment)
+* [corda/corda-runtime-os](https://github.com/corda/corda-runtime-os)
+* [corda/corda-api](https://github.com/corda/corda-api)
+* [corda/corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host)
+* [corda/corda-dev-helm (required for deployment)](https://github.com/corda/corda-dev-helm)
 
 ## Automated checkout script (optional)
 The following script is provided for convenience but you may also manually check out the projects if preferred.

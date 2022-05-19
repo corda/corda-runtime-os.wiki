@@ -10,6 +10,7 @@ To run a CorDapp flow:
 # Prerequisites
 
 * Linux/MacOS/WSL:
+  * a built Cordapp with the flow you want to run 
   * `curl`, `jq`
 * Windows (and Linux/MacOS)
    * Powershell 7.x

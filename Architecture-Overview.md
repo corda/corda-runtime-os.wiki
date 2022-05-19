@@ -34,10 +34,10 @@ Corda 5 supports multiple network-level identities operating in the same cluster
 # Code structure
 
 The code in the runtime-os repository is organised into four main folders: 
-* [applications](## Applications)
-* [processors](## Processors)
-* [components](## Components)
-* [libs](## Libs)
+* [applications](##Applications)
+* [processors](##Processors)
+* [components](##Components)
+* [libs](##Libs)
 
 ![Code structure in the runtime-os repo](./images/arch/code-structure.png)
 

@@ -53,14 +53,31 @@ The CorDapp and RPC API don't have direct access to the lower implementations as
 ![Crypto - Key Generation   Signing](images/crypto/crypto-key-generation-signing.png)
 
 
-## Crypto Library Public API
-There are two modules in the public API:
-* corda-crypto — contains basic crypto primitives available for CorDapps and services targeting CorDapps directly as well as definitions for the `DigestService` and `SignatureVerificationService`.
-* corda-cipher-suite — contains low level definitions that are required in order to implement integrations with various HSMs or extend capabilities of the Crypto Library. These definitions _must not be made available_ for CorDapp level APIs
+## Crypto Library APIs
+![Crypto - Key Generation   Signing](images/crypto/crypto-api.png)
+
+Public API:
+
+| Module             | Description                                                  |
+| ------------------ | ------------------------------------------------------------ |
+| corda-crypto       | contains basic crypto primitives available for CorDapps and services targeting CorDapps directly as well as definitions for the `DigestService` and `SignatureVerificationService`. |
+| corda-cipher-suite | contains low level definitions that are required in order to implement integrations with various HSMs or extend capabilities of the Crypto Library. These definitions _must not be made available_ for CorDapp level APIs |
+
+
+
+Internal API:
+
+| Module                           | Description                                                  |
+| -------------------------------- | ------------------------------------------------------------ |
+| :libs:crypto:crypto-core         | The module contains the most basic common crypto artefacts, like constants defining standardised categories, cluster level tenanats, and AES support for secrets. |
+| :libs:crypto:crypto-flow         | The module contains artefacts which are required to build crypto operation messages and process the results for the flows - `CryptoFlowOpsTransformer` |
+| :components:crypto:crypto-client | The module contains clients nesseraly to execute configure HSMs, assign tenants, generate keys and sign - `CryptoOpsClient`, `HSMConfigurationClient`, `HSMRegistrationClient` (note that `CryptoOpsProxyClient` should not be used as that a rely client) |
+
+
 
 ### Cipher Suite
 
-The API consists of low level artefacts that provide the asymmetric cryptography functionality for Corda. The main interfaces here are `CipherSchemeMetadata` which provides all required metadata about the suite and `CryptoService` which is the interface that has to be implemented for each supported HSM and provides the means to securely generate key pair and sign.
+The API (_corda-cipher-suite_) consists of low level artefacts that provide the asymmetric cryptography functionality for Corda. The main interfaces here are `CipherSchemeMetadata` which provides all required metadata about the suite and `CryptoService` which is the interface that has to be implemented for each supported HSM and provides the means to securely generate key pair and sign.
 
 ```kotlin
 interface CryptoService {
@@ -120,16 +137,6 @@ class GeneratedWrappedKey(
     val encodingVersion: Int
 ) : GeneratedKey
 ```
-
-
-
-## Crypto Library Internal API
-
-| Module                           | Description                                                  |
-| -------------------------------- | ------------------------------------------------------------ |
-| :libs:crypto:crypto-core         | The module contains the most basic common crypto artefacts, like constants defining standardised categories, cluster level tenanats, and AES support for secrets. |
-| :libs:crypto:crypto-flow         | The module contains artefacts which are required to build crypto operation messages and process the results for the flows - `CryptoFlowOpsTransformer` |
-| :components:crypto:crypto-client | The module contains clients nesseraly to execute configure HSMs, assign tenants, generate keys and sign - `CryptoOpsClient`, `HSMConfigurationClient`, `HSMRegistrationClient` (note that `CryptoOpsProxyClient` should not be used as that a rely client) |
 
 
 

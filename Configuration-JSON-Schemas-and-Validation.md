@@ -27,8 +27,10 @@ e.g
       "properties": {
         "b": {
           "default": {},
+          "type": "object",
           "properties": {
             "c": {
+              "type": "object",
               "default": {},
               "properties": {
                 "d": {

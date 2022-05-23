@@ -1,5 +1,5 @@
 ## JSON Schemas and Validation
-Configuration stored on the kafka config topic and DB worker must conform to a JSON schema. These schemas are defined within the corda-api project under the [config schema module.](https://github.com/corda/corda-api/tree/release/os/5.0/data/config-schema). Each config key section will have its own JSON schema. The JSON schemas themselves must conform the JSON specification defined in the `$schema` entry at the top of the JSON schema files. 
+Configuration stored on the kafka config topic and DB worker must conform to a JSON schema. These schemas are defined within the corda-api project under the [config schema module.](https://github.com/corda/corda-api/tree/release/os/5.0/data/config-schema) Each config key section will have its own JSON schema. The JSON schemas themselves must conform the JSON specification defined in the `$schema` entry at the top of the JSON schema files. 
 
 Any configuration submitted to the RPC worker via the /config endpoint is validated by the RPC worker using these schemas. If the validation is passed the config is passed to DB worker where it will again be validated before being stored in the DB. [Further reading here.](https://github.com/corda/corda-runtime-os/wiki/Cluster-configuration)
 

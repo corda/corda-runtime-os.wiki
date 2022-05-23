@@ -29,6 +29,7 @@ e.g
           "default": {},
           "properties": {
             "c": {
+              "default": {},
               "properties": {
                 "d": {
                   "description": "This value will get defaulted correctly :)",

@@ -120,3 +120,9 @@ A `corda-cli` command will be available to easily create a secret configuration 
 
 In some cases, secrets need to be created and persisted by the workers. For example, the DB worker manages DB credentials for other DBs such as the VNode Vault DBs. In this case, the DB worker can use the `EncryptionSecretsService` implementation to create a Config Section from plain text using the 
 `createValue(plainText: String)` function. Similarly, the Crypto Worker can use this to wrap keys and manage HSM configuration.
+
+## SmartConfig validation with secrets present
+
+Any configuration which has secrets must have entries defined within the equivalent JSON schema for the secret paths. However we do not expose the contents of the secret in the JSON schema, as such we do not validate the contents of the secret but we do validate that it is present or not. During the validation step of configs with secrets the validator will use a similar mechanism to the MaskedSecretsLookupService and replace the contents of the secret with a string. This string needs to be defined within the JSON schema in order for the config to pass validation. 
+
+For example if there is a path with a secret present such as `fred.configSecret.encryptedSecret`. The JSON schema will need to have a string defined as allowed at the path `fred.configSecret`

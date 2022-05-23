@@ -7,14 +7,17 @@ The following diagram shows the end-to-end process for creating or updating the 
 A cluster configuration is updated as follows:
 
 1. An HTTP client sends an HTTP request to the RPC worker to update the cluster configuration.
-2. The RPC worker writes a configuration management request to the configuration management topic on the Kafka bus.
-3. The DB worker reads the configuration management request from the configuration management topic on the Kafka bus.
-4. The DB worker updates the configuration tables in the cluster database.
-5. The DB worker writes the updated configuration to the configuration topic on the Kafka bus.
-6. The DB worker writes a success response to the configuration management response topic on the Kafka bus.
-7. The RPC worker reads the response from the configuration management response topic on the Kafka bus.
-8. The RPC worker notifies the HTTP client of the success of their request.
-9. Workers are notified of the new or updated configuration from the configuration topic on the Kafka bus using the
+2. The RPC worker validates the configuration against the JSON schema for the config section. If validation fails an error is returned to the client.
+3. The RPC worker writes a configuration management request to the configuration management topic on the Kafka bus.
+4. The DB worker reads the configuration management request from the configuration management topic on the Kafka bus.
+5. The DB worker validates the config against the JSON schema for the config section. If validation fails an error is returned to the RPC worker via the RPC response topic.
+6. The DB worker updates the configuration tables in the cluster database (no defaults applied).
+7. The DB worker applies default values for the config based on the JSON schema definition for the config section.
+8. The DB worker writes the updated configuration with defaults applied to the configuration topic on the Kafka bus.
+9. The DB worker writes a success response to the configuration management response topic on the Kafka bus.
+10. The RPC worker reads the response from the configuration management response topic on the Kafka bus.
+11. The RPC worker notifies the HTTP client of the success of their request.
+12. Workers are notified of the new or updated configuration from the configuration topic on the Kafka bus using the
    configuration read service.
 
 The process uses three separate Kafka topics:
@@ -41,10 +44,26 @@ Requests to this endpoint are expected to take the form of POST requests with th
 {
     "request": {
         "section": "configSection",
-        "config": "key1=val1\nkey2=val2",
-        "schemaVersion": 1,
+        "config": " \"key1\"=val1 \n \"key2\"=val2",
+        "schemaVersion": {
+            "major": 1,
+            "minor": 0
+         },
         "version": -1
     }
+}
+```
+e.g
+```
+{
+  "request": {
+    "config": "session { \"messageResendWindow\" = 500 }",
+	"schemaVersion": {
+      "major": 1,
+      "minor": 0
+    },    "section": "corda.flow",
+    "version": -1
+  }
 }
 ```
 
@@ -62,8 +81,11 @@ Successful requests will receive a response with a success code (_2xx_) that con
 ```
 {
     "section": "configSection",
-    "config": "key1=val1\nkey2=val2",
-    "schemaVersion": 1,
+    "config": " \"key1\"=val1 \n \"key2\"=val2",
+    "schemaVersion": {
+            "major": 1,
+            "minor": 0
+     },
     "version": 0
 }
 ```
@@ -97,7 +119,7 @@ the `config.management.request` Kafka topic. This message uses the `Configuratio
     },
     {
       "name": "schemaVersion",
-      "type": "int",
+      "type": "net.corda.data.config.ConfigurationSchemaVersion",
       "doc": "Schema version of the updated configuration."
     },
     {
@@ -148,7 +170,7 @@ The RPC worker than awaits a response on the `config.management.request.resp` to
     },
     {
       "name": "schemaVersion",
-      "type": "int",
+      "type": "net.corda.data.config.ConfigurationSchemaVersion",
       "doc": "The current configuration's schema version for the given section."
     },
     {
@@ -179,7 +201,10 @@ are created using the following Liquibase scripts:
     <column name="config" type="TEXT">
         <constraints nullable="false"/>
     </column>
-    <column name="schema_version" type="INT">
+    <column name="schema_version_major" type="INT">
+        <constraints nullable="false"/>
+    </column>
+    <column name="schema_version_minor" type="INT">
         <constraints nullable="false"/>
     </column>
     <column name="update_ts" type="DATETIME">
@@ -249,6 +274,11 @@ If the database tables are updated successfully, the DB worker publishes a messa
     {
       "name": "version",
       "type": "string"
+    },
+    {
+      "name": "schemaVersion",
+      "type": "net.corda.data.config.ConfigurationSchemaVersion",
+      "doc": "Schema version for this configuration."
     }
   ]
 }

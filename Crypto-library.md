@@ -3,7 +3,7 @@ Corda 5 is a multi-tenanted system where the tenant is defined in terms of a mem
 
 | Tenant                                                       | Tenant Id        |
 | ------------------------------------------------------------ | ---------------- |
-| Network member (such as notary, network manager aka MGM, member) | They VNODE id    |
+| Network member (such as notary, network manager aka MGM, member) | Their VNODE id   |
 | Cluster subsystems                                           | `p2p`, `rpc-api` |
 
 

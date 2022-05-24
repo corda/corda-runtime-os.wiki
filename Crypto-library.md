@@ -13,7 +13,7 @@ Corda 5 is a multi-tenanted system where the tenant is defined in terms of a mem
 
 # Overview
 The library has two groups of operations:
-* Sensitive — implemented in a separate crypto worker, which does not run end user customisable code and is accessible only through a message bus. Note that the Crypto Library enables clients to invoke those operations so there is no need to work with the message bus directly:
+* Sensitive — implemented in a separate crypto worker, which does not run end user customizable code and is accessible only through a message bus. Note that the Crypto Library enables clients to invoke those operations so there is no need to work with the message bus directly:
   * Key generation
   * Signing
   * HSM assignments
@@ -44,7 +44,7 @@ To enable different HSMs depending on key roles for the same tenant, there is a 
 
 The low-level crypto service implementations (the Secure Modules layer) is tenant agnostic (like most of HSM) so access to the keys is partitioned using the tenant id by the higher API level. 
 
-The main idea behind layering is that the Crypto Library provides a basis for building specialised services on top of it, which in some cases are responsible only for the correct formatting of the requests to the Crypto Library (but not limited to that as in some case those services would need to have their own persistence, for example) - Accounts, Ledger Transactions, etc.
+The main idea behind layering is that the Crypto Library provides a basis for building specialized services on top of it, which in some cases are responsible only for the correct formatting of the requests to the Crypto Library (but not limited to that as in some case those services would need to have their own persistence, for example) - Accounts, Ledger Transactions, etc.
 
 ## Summary of Key Generation and Signing
 
@@ -69,15 +69,39 @@ Internal API:
 
 | Module                           | Description                                                  |
 | -------------------------------- | ------------------------------------------------------------ |
-| :libs:crypto:crypto-core         | The module contains the most basic common crypto artefacts, like constants defining standardised categories, cluster level tenanats, and AES support for secrets. |
-| :libs:crypto:crypto-flow         | The module contains artefacts which are required to build crypto operation messages and process the results for the flows - `CryptoFlowOpsTransformer` |
-| :components:crypto:crypto-client | The module contains clients nesseraly to execute configure HSMs, assign tenants, generate keys and sign - `CryptoOpsClient`, `HSMConfigurationClient`, `HSMRegistrationClient` (note that `CryptoOpsProxyClient` should not be used as that a rely client) |
+| :libs:crypto:crypto-core         | The module contains the most basic common crypto artifacts, like constants defining standardized categories, cluster level tenants, and AES support for secrets. |
+| :libs:crypto:crypto-flow         | The module contains artifacts which are required to build crypto operation messages and process the results for the flows - `CryptoFlowOpsTransformer` |
+| :components:crypto:crypto-client | The module contains clients necessarily to execute configure HSMs, assign tenants, generate keys and sign - `CryptoOpsClient`, `HSMConfigurationClient`, `HSMRegistrationClient` (note that `CryptoOpsProxyClient` should not be used as that a rely client) |
 
 
 
 ### Cipher Suite
 
-The API (_corda-cipher-suite_) consists of low level artefacts that provide the asymmetric cryptography functionality for Corda. The main interfaces here are `CipherSchemeMetadata` which provides all required metadata about the suite and `CryptoService` which is the interface that has to be implemented for each supported HSM and provides the means to securely generate key pair and sign.
+The API (_corda-cipher-suite_) consists of low level artifacts that provide the asymmetric cryptography functionality for Corda. The main interfaces here are `CipherSchemeMetadata` which provides all required metadata about the suite and `CryptoService` which is the interface that has to be implemented for each supported HSM and provides the means to securely generate key pair and sign.
+
+![Crypto - Key Generation   Signing](images/crypto/crypto-cipher-suite.png)
+
+```kotlin
+data class KeyScheme(
+    val codeName: String,
+    val algorithmOIDs: List<AlgorithmIdentifier>,
+    val providerName: String,
+    val algorithmName: String,
+    val algSpec: AlgorithmParameterSpec?,
+    val keySize: Int?
+)
+
+// defined in the corda-crypto module as that is publically visible to applications/CorDapp(s)
+data class SignatureSpec(
+    val signatureName: String,
+    val params: AlgorithmParameterSpec? = null,
+    val customDigestName: DigestAlgorithmName? = null
+)
+```
+
+In Corda5 the key scheme is separated from the signature spec (_in Corda4 those parameters are tied together_).
+
+
 
 ```kotlin
 interface CryptoService {
@@ -108,7 +132,7 @@ interface CryptoService {
 
 The contexts for the key generation or signing contain at least one item (with the key 'tenantId') specifying on behalf of which tenant the operation is performed. The key generation context also has the 'category' item.
 
-The key generation parameters are more like a hit and it is up to the HSM to decide how exactly the key will be generated - as internally to the HSM or exported as a wrapped key. **Note:** If the key has to be wrapped and the HSM neds to know the wrapping key, the corresponding HSM configuration should provide sufficient information about which master key alias should be used.
+The key generation parameters are more like a hit and it is up to the HSM to decide how exactly the key will be generated - as internally to the HSM or exported as a wrapped key. **Note:** If the key has to be wrapped and the HSM needs to know the wrapping key, the corresponding HSM configuration should provide sufficient information about which master key alias should be used.
 
 If the HSM will have to store the private key inside the HSM, it cannot use the provided parameter 'alias' directly as different tenants may choose the same value for that parameter. Instead the HSM must either randomly generate it or, ideally, use the tenant id, alias, and secret in order to calculate the actual alias in the deterministic way (using something like HMAC). The calculated alias must be returned as `hsmAlias` so it can be used in the signing operations later.
 
@@ -148,7 +172,9 @@ class GeneratedWrappedKey(
 
 ### Configuration persistence
 
-... [TBD]
+Each HSM device (and for HSMs which have a notion of independent partitions - each partition)  must have a separate configuration entry in `HSMConfigEntiity`.Then each tenant will have a hierarchical association for each category the tenant needs the keys. The hierarchy is required in order to keep the number of keys  to the minimum.
+
+
 
 ### Key Persistence
 
@@ -168,5 +194,5 @@ HSMs are used for key generation and signing operations only:
 
 # HSM and Tenants
 
-Before any tenant, either cluster level or vnode, can use any secure crypto operation requiring an HSM (key generation and signing), it must be associated with an HSM for each category. The association is done in a semi-automatic way; the tenant can pick whenever they want to use the SOFT HSM or any real HSM provided by the cluster operator. If the tenant chooses to use real HSM, it does not control which HSM will be assigned to it. The tenant can only provide some criteria such as the category, that the HSM must store only aliased keys (hosted by HSM without thr ability to export them), or that it supports specific key schemes.
+Before any tenant, either cluster level or vnode, can use any secure crypto operation requiring an HSM (key generation and signing), it must be associated with an HSM for each category. The association is done in a semi-automatic way; the tenant can pick whenever they want to use the SOFT HSM or any real HSM provided by the cluster operator. If the tenant chooses to use real HSM, it does not control which HSM will be assigned to it. The tenant can only provide some criteria such as the category, that the HSM must store only aliased keys (hosted by HSM without the ability to export them), or that it supports specific key schemes.
 

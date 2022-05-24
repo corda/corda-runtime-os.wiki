@@ -101,6 +101,18 @@ data class SignatureSpec(
 
 In Corda5 the key scheme is separated from the signature spec (_in Corda4 those parameters are tied together_).
 
+It's possible to specify that the digest should be precalculated befor signing by specifying the `customDigestName` (not being part of the signing process itself) but that should be done carefully as that requires careful setting of the parameters.
+
+| Key Scheme              | SOFT HSM's Supported Signature Algorithms                    |
+| ----------------------- | ------------------------------------------------------------ |
+| CORDA.RSA               | SHA256withRSA, SHA384withRSA, SHA512withRSA, RSASSA-PSS (MGF1,SHA-256), RSASSA-PSS (MGF1,SHA-384), RSASSA-PSS (MGF1,SHA-512) |
+| CORDA.ECDSA.SECP256K1   | SHA256withECDSA, SHA384withECDSA, SHA512withECDSA            |
+| CORDA.ECDSA.SECP256R1   | SHA256withECDSA, SHA384withECDSA, SHA512withECDSA            |
+| CORDA.EDDSA.ED25519     | EdDSA (note that the digest calculation is part of the signing algorithm itself) |
+| CORDA.SPHINCS-256       | SHA512withSPHINCS256                                         |
+| CORDA.SM2               | SM3withSM2, SHA256withSM2                                    |
+| CORDA.GOST3410.GOST3411 | GOST3411withGOST3410                                         |
+
 
 
 ```kotlin

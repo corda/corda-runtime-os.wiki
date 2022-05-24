@@ -110,7 +110,7 @@ In Corda5 the key scheme is separated from the signature spec (_in Corda4 those 
 
 It's possible to specify that the digest should be precalculated befor signing by specifying the `customDigestName` (not being part of the signing process itself) but that should be done carefully as that requires careful setting of the parameters.
 
-| Key Scheme              | SOFT HSM's Supported Signature Algorithms                    |
+| Key Scheme              | Well Known Signature Algorithms                              |
 | ----------------------- | ------------------------------------------------------------ |
 | CORDA.RSA               | SHA256withRSA, SHA384withRSA, SHA512withRSA, RSASSA-PSS (MGF1,SHA-256), RSASSA-PSS (MGF1,SHA-384), RSASSA-PSS (MGF1,SHA-512) |
 | CORDA.ECDSA.SECP256K1   | SHA256withECDSA, SHA384withECDSA, SHA512withECDSA            |

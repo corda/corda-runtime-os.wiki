@@ -1,5 +1,12 @@
 # Tenant
-Corda 5 is a multi-tenanted system where the tenant is defined in terms of a member or vnode. However, the Crypto Library manages keys on behalf of members as well as the cluster itself. In the case of the members (notaries, network managers, etc.) the tenant is their vnode id but for the cluster it is the 'cluster'.
+Corda 5 is a multi-tenanted system where the tenant is defined in terms of a member or vnode. However, the Crypto Library manages keys on behalf of members as well as the cluster itself. In the case of the members (notaries, network managers, etc.) the tenant is their vnode id but for the cluster it depends on the subsystem. There is a `CryptoTenants` object which provideds constants for the cluster level tenants.
+
+| Tenant                                                       | Tenant Id        |
+| ------------------------------------------------------------ | ---------------- |
+| Network member (such as notary, network manager aka MGM, member) | They VNODE id    |
+| Cluster subsystems                                           | `p2p`, `rpc-api` |
+
+
 
 # Assumptions and considerations
 * An HSM has limited capacity. The number of keys that it can store is measured in few hundreds or in low thousands.

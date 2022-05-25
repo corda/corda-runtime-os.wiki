@@ -461,7 +461,8 @@ kafka-console-producer --bootstrap-server localhost:9094 --topic test
 
 [Kafdrop](https://github.com/obsidiandynamics/kafdrop) provides an (insecure) web-UI for browsing the contents of a Kafka cluster. In order to deploy kafdrop you'll need to git clone the Kafdrop repo, change into that directory, and make Corda your default namespace before running the command to deploy the container:
 
-```git clone https://github.com/obsidiandynamics/kafdrop && cd kafdrop
+```
+git clone https://github.com/obsidiandynamics/kafdrop && cd kafdrop
 kubectl config set-context --current --namespace=corda
 helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties=“$(echo “security.protocol=SSL\nssl.truststore.type=PEM” | base64)” --set kafka.truststore=“$(kubectl get secret prereqs-kafka-0-tls -o go-template=‘{{ index .data “ca.crt” }}’)” -n corda
 ```

@@ -457,6 +457,21 @@ For minikube and Kubernetes under Docker Desktop, you should now be able to acce
 kafka-console-producer --bootstrap-server localhost:9094 --topic test
 ```
 
+# Deploy Kafdrop
+
+In order to deploy kafdrop you'll need to git clone the Kafdrop repo, change into that directory and make Corda your default namespace before running the command to deploy the container:
+
+```git clone https://github.com/obsidiandynamics/kafdrop && cd kafdrop
+kubectl config set-context --current --namespace=corda
+helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties=“$(echo “security.protocol=SSL\nssl.truststore.type=PEM” | base64)” --set kafka.truststore=“$(kubectl get secret prereqs-kafka-0-tls -o go-template=‘{{ index .data “ca.crt” }}’)” -n corda
+```
+Now port forward that container to be able to connect to Kafdrop on localhost, If using telepresence then you'll not need this step.
+
+```
+kubectl port-forward -n corda kafdrop-67d5597585-8x9l2 9000:9000 &
+```
+You should now be able to connect to Kafdrop on http://localhost:9000/.
+
 # Clean up
 
 The quickest route to clean up is to delete the entire Kubernetes namespace:

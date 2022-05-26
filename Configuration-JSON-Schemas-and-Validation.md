@@ -47,4 +47,4 @@ e.g
 ```
 
 #### Required property and Defaults
-If a field is marked as required and also has a default value set in the schema, but is left absent from the config being validated an error will be returned. The default will not be applied before validation.
+If a field is marked as required and also has a default value set in the schema, but is left absent from the config being validated an error will be returned. The default will not be applied before validation. Therefore there is little value in defining a property as required and also defining a default value.

@@ -37,7 +37,12 @@ To create a cluster, do one of the following:
 
 ## Install Helm
 
-[Install the Helm CLI](https://helm.sh/docs/intro/install/).
+1. [Install the Helm CLI](https://helm.sh/docs/intro/install/).
+2. Activate CLI completion
+    ```bash
+    # helm completion --help
+    source <(helm completion bash)
+    ```
 
 ## Create a Kubernetes namespace
 

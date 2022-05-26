@@ -76,7 +76,7 @@ Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an
 
 # Install Corda pre-requisites
 
-Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-dev-helm` GitHub repository. Clone the repository, change to that directory, and execute the following commands:
+Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-dev-helm` GitHub repository. [Clone the repository](https://github.com/corda/corda-dev-helm), change to that directory, and execute the following commands:
 
 Bash:
 

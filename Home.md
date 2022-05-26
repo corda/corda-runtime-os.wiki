@@ -4,6 +4,7 @@
 * [Message bus architecture](Message-bus-architecture)
 * [Local development with Kubernetes](Local-development-with-Kubernetes)
 * [Cluster configuration](Cluster-configuration)
+* [JSON Schema and Validation](Configuration-JSON-Schemas-and-Validation)
 * [Corda Databases and the DbConnectionManager](Corda-databases-and-the-DbConnectionManager)
 * [Membership](Membership)
 * [Secrets configuration](Secrets-configuration)

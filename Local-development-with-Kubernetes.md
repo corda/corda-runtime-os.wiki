@@ -27,6 +27,11 @@ To create a cluster, do one of the following:
     ```
     alias kubectl="minikube kubectl --"
     ```
+4. Activate CLI completion
+    ```bash
+    # kubectl completion --help
+    source <(kubectl completion bash)
+    ```
 
 # Setup for Helm installation
 

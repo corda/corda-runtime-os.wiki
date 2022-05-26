@@ -18,9 +18,6 @@ The default logic is implemented via a JSON walker which traverses the node appl
 
 For example if the path `a.b.c.d` has a default value of `10` but the config passed into the system only had the paths `a.b` present then no nodes will be added to set `d`. To avoid this happening we simply need to define default values for complex nodes as `{}`. This will then insert a node at this level and then the walker can insert a default value for `d`.
 
-#### Required property and Defaults
-If a field is marked as required and also has a default value set in the schema, but is left absent from the config being validated an error will be returned. The default will not be applied before validation.
-
 e.g
 ```
 "properties": {
@@ -48,3 +45,6 @@ e.g
       }
     }
 ```
+
+#### Required property and Defaults
+If a field is marked as required and also has a default value set in the schema, but is left absent from the config being validated an error will be returned. The default will not be applied before validation.

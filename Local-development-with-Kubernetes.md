@@ -479,7 +479,7 @@ kafka-console-producer --bootstrap-server localhost:9094 --topic test
 ```
 git clone https://github.com/obsidiandynamics/kafdrop && cd kafdrop
 kubectl config set-context --current --namespace=corda
-helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties="$(echo "security.protocol=SSL\nssl.truststore.type=PEM" | base64)" --set kafka.truststore="$(kubectl get secret prereqs-kafka-0-tls -o go-template='{{ index .data "ca.crt" }}')" -n corda
+helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties="$(echo -e "security.protocol=SSL\nssl.truststore.type=PEM" | base64)" --set kafka.truststore="$(kubectl get secret prereqs-kafka-0-tls -o go-template='{{ index .data "ca.crt" }}')" -n corda
 ```
 Now port forward that container to be able to connect to Kafdrop on localhost, If using telepresence then you'll not need this step.
 

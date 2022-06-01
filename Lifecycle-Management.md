@@ -20,7 +20,7 @@ When registering your component for configuration prefer to use `registerCompone
 and the set of configuration keys that your component needs to use.  This API will ensure that you are given the
 configuration you specifically want.  In addition, it is more robust than the previous version, which is now deprecated.
 
-For more detail, follow the API for `ConfigurationReadService`.
+For more detail, follow the API for [ConfigurationReadService](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/components/configuration/configuration-read-service/src/main/kotlin/net/corda/configuration/read/ConfigurationReadService.kt).
 
 ## Using `DependentComponents.of` to specify dependent components
 
@@ -31,7 +31,7 @@ component.
 There is a helper utility provided for these classes called `DependentComponents`.  When specifying your dependencies
 via this utility you can more simply register/start and stop all dependencies.
 
-For more detail, follow the API for `DependentComponents`.
+For more detail, follow the API for [DependentComponents](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/libs/lifecycle/lifecycle/src/main/kotlin/net/corda/lifecycle/DependentComponents.kt).
 
 
 ## Using `LifecycleTest` to verify component lifecycle handling
@@ -39,7 +39,7 @@ For more detail, follow the API for `DependentComponents`.
 The `LifecycleTest` class is designed to be a helper class for testing lifecycle
 related behaviour for components.
 
-For more detail on the methods you can use for testing see the `LifecycleTest` API.
+For more detail on the methods you can use for testing see the [LifecycleTest API](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/libs/lifecycle/lifecycle-test-impl/src/main/kotlin/net/corda/lifecycle/test/impl/LifecycleTest.kt).
 
 There are some specific testing scenarios that should be considered when testing
 a component lifecycle:

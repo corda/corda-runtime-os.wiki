@@ -134,6 +134,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
 
    kafka:
      bootstrapServers: prereqs-kafka:9092
+     replicas: 1
      tls:
        enabled: true
        truststore:

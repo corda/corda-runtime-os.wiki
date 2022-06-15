@@ -124,28 +124,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
 
 # Install Corda
 
-1. Create a `values.yaml` file at the root of the `corda-runtime-os` repository to override the default values in the Corda Helm chart. These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart. For example:
-
-   ```
-   imagePullPolicy: IfNotPresent
-   image:
-     registry: corda-os-docker-dev.software.r3.com
-     tag: latest-local
-
-   kafka:
-     bootstrapServers: prereqs-kafka:9092
-     replicas: 1
-     tls:
-       enabled: true
-       truststore:
-         secretRef:
-           name: prereqs-kafka-0-tls
-
-   db:
-     cluster:
-       host: prereqs-postgresql.corda # NOTE: corda here is the current namespace, change in case you are deploying to a different 
-       existingSecret: prereqs-postgresql
-   ```
+1. There is a `values.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart. These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart.
 
 2. Install the chart as follows by running from the root of the `corda-runtime-os` repository:
 
@@ -278,7 +257,7 @@ This example shows how to connect the IntelliJ debugger to the `corda-rpc-worker
 
 By default, debug is not enabled for any of the pods. You must also configure Corda to only create a single replica of the worker to guarantee that work is handled by the pod you are attached to. 
 
-1. Create a `dev.yaml` file and copy the following configuration into it:
+1. There is a `dev.yaml` file in the root of the `corda-runtime-os` repository. Uncomment the lines to enable debugging for the worker you are interested in. For example:
 
    ```
    workers:

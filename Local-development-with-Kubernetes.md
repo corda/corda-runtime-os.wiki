@@ -497,11 +497,12 @@ The quickest route to clean up is to delete the entire Kubernetes namespace:
 kubectl delete ns corda
 ```
 
-Alternatively, you can clean up the Helm releases and the persistent volumes created by the pre-requisites as follows:
+Alternatively, you can clean up the Helm releases, pre-install jobs, and the persistent volumes created by the pre-requisites as follows:
 
 ```
 helm delete corda -n corda
-helm delete prereqs -n corda  
+helm delete prereqs -n corda
+kubectl delete job --all -n corda
 kubectl delete pvc --all -n corda
 ```
 
@@ -512,12 +513,6 @@ kubectl get pv
 You may have to delete some volumes explicitly.  Assuming that this is the only K8S cluster you are running, you can delete all persistent volumes with this command. Only run this command if you are sure you want to delete _all_ volumes.
 ```
 kubectl delete pv --all
-```
-
-If the pre-install job that creates the Kafka topics failed, also run this command to clean up:
-
-```
-kubectl delete job corda-create-topics -n corda
 ```
 
 # Other recommended Kubernetes tools

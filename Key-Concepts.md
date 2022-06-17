@@ -90,10 +90,10 @@ Workers power core elements of the Corda platform.
 ## What are they made of?
 Workers are Java Virtual Machine (JVM) processes that run in a cluster. This cluster of processes is what makes a virtual node work. Clusters are not always made from the same set of processes. That depends on the topology of a deployment—for example, if it consists of a single node or of multiple nodes. The cluster itself is made up of reusable components.
 
-Most clusters operate in a cloud environment or in containers, which can run on different operating systems and infrastructures (see the support matrix for supported operating systems). Containers create a secure instance of the operating system (OS kernel) and bundles it with other software that makes the cluster work. These environments are managed through an orchestration layer, such as Kubernetes or OpenShift. Operating clusters like this means that workers:
+Most clusters operate in a cloud environment or in containers, which can run on different operating systems and infrastructures (see the support matrix for supported operating systems). Containers package up code and all its dependencies so the application runs quickly and reliably from one computing environment to another. Containers sit above the kernel and share a single instance of the kernel between all containers on the system. These environments are managed through an orchestration layer, such as Kubernetes or OpenShift. Operating clusters like this means that workers:
 
-* Can be run in a hot/hot configuration, meaning that if one goes down, an identical one replaces it instantly.
-* Are self-healing, meaning they can recover from short outages of downstream systems.
+* Can be run in a hot/hot configuration. This enables multiple independent servers to receive traffic at all times. If one server becomes unavailable, it is quickly removed and clients retry. 
+* Are self-healing. They can recover from from hardware failures, some bugs, and short outages of downstream systems. Recovery from longer term outages is also possible, if there are enough systems available to the cluster to provide acceptable service during the failure.
 * Can easily be started from the orchestration layer using start-up parameters or environment variable in the event of a failover or scaling scenario.
 
 ## Components

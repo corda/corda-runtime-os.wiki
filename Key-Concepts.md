@@ -85,7 +85,7 @@ What are they used for?
 Workers power core elements of the Corda platform.
 * The **flow worker** lets peers communicate and transact.
 * The **database (DB) worker** handles the configuration of virtual nodes, CorDapps, the vault, membership group managers, HSM connections, and RPC.
-* The **all-in-one worker** contains flow, crypto, database, and RPC processors. This is the most cost-effective configuration.
+* The **all-in-one worker** contains flow, crypto, database, and RPC processors. This is the lowest-cost configuration for small scale work.
 
 ## What are they made of?
 Workers are Java Virtual Machine (JVM) processes that run in a cluster. This cluster of processes is what makes a virtual node work. Clusters are not always made from the same set of processes. That depends on the topology of a deployment—for example, if it consists of a single node or of multiple nodes. The cluster itself is made up of reusable components.

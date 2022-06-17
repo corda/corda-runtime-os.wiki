@@ -85,7 +85,6 @@ helm repo add bitnami https://charts.bitnami.com/bitnami
 helm dependency build charts/corda-dev
 helm upgrade --install prereqs -n corda \
   charts/corda-dev \
-  --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
   --render-subchart-notes \
   --timeout 10m \
   --wait 
@@ -98,7 +97,6 @@ helm repo add bitnami https://charts.bitnami.com/bitnami
 helm dependency build charts/corda-dev
 helm upgrade --install prereqs -n corda `
   charts/corda-dev `
-  --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
   --render-subchart-notes `
   --timeout 10m `
   --wait
@@ -106,7 +104,7 @@ helm upgrade --install prereqs -n corda `
 
 The `helm repo add` and `helm dependency build` commands pull the child Kafka and PostgreSQL charts provided by Bitnami.
 
-On the `helm install` command, the `--wait` option ensures all of the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. By default, the chart installs three Zookeeper nodes and three Kafka brokers. The `--set` option overrides this to use just one of each. The timeout is set to 10 minutes to allow time to pull the images. The process should take significantly less time than this on subsequent installs.
+On the `helm install` command, the `--wait` option ensures all of the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. The timeout is set to 10 minutes to allow time to pull the images. The process should take significantly less time than this on subsequent installs.
 
 # Build the Corda Docker images
 
@@ -427,7 +425,6 @@ telepresence quit
    ```
    helm upgrade --install prereqs -n corda \
         charts/corda-dev \
-        --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 \
         --values expose.yaml \
         --render-subchart-notes \
         --timeout 10m \
@@ -439,7 +436,6 @@ telepresence quit
    ```
    helm install prereqs -n corda `
      charts/corda-dev `
-     --set kafka.replicaCount=1,kafka.zookeeper.replicaCount=1 `
      --values expose.yaml `
      --render-subchart-notes `
      --timeout 10m `

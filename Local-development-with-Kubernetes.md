@@ -129,7 +129,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
    Bash:
 
    ```
-   helm upgrade --install corda -n corda \
+   helm install corda -n corda \
      charts/corda \
      --values values.yaml \
      --wait
@@ -138,7 +138,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
    PowerShell:
 
    ```
-   helm upgrade --install corda -n corda `
+   helm install corda -n corda `
      charts/corda `
      --values values.yaml `
      --wait

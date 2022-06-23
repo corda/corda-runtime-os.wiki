@@ -110,8 +110,14 @@ On the `helm install` command, the `--wait` option ensures all of the pods are r
 
 If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
 
+Bash:
 ```
 eval $(minikube docker-env)
+```
+
+PowerShell:
+```
+minikube docker-env --shell=powershell | Invoke-Expression
 ```
 
 Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, run the following command to rebuild all of the images:

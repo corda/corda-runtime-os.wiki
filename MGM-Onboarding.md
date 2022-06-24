@@ -57,6 +57,8 @@ curl --insecure -u admin:admin -d '{ "alias": "<holding identity ID>", "hsmCateg
 The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
 ## Build registration context
+> Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
+
 Replace `<key ID>` with the ID from the previous step. Use this block in the next step.
 ```
 {

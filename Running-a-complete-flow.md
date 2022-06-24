@@ -154,11 +154,8 @@ Works on Windows, and even Linux/MacOS
 ### Change this line!
 $CPI=<path-to-CPI-file>
 
-echo '{"groupId":"placeholder"}' > ~/GroupPolicy.json
-Compress-Archive -update ~/GroupPolicy.json $CPB
-
-# Upload the CPB
-$JSON = curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/
+# Upload the CPI
+$JSON = curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/
 $REQUEST_ID =(echo $JSON | ConvertFrom-Json).id
 
 echo "Request id = $REQUEST_ID"

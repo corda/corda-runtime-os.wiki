@@ -11,7 +11,7 @@ Please make sure you installed:
 * [Java 11](https://www.azul.com/java-setup-salesforce-dataloader/)
 * Optional - [OpenSSl](https://www.openssl.org/source/)
 
-Make sure you have a running Corda (for example, follow the guide in [here](Local-development-with-Kubernetes)).
+Make sure you have a running Corda cluster (for example, follow the guide in [here](Local-development-with-Kubernetes)).
 The following steps will assume that the RPC is running on `localhost:8888` with username and password `admin`.
 
 # Create a fake CA
@@ -83,7 +83,7 @@ To upload the certificate, run:
 curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=alias1 "https://localhost:8888/api/v1/certificates/$TLS_ENTITY"
 ````
 # Setup the network:
-Once the certificate has been uploaded, the network can be set up by using:
+Once the certificate has been uploaded, the network setup for the node can be completed by using:
 ```bash
 curl -k -u admin:admin -X PUT -d '{"certificateChainAlias": "alias1", "tlsTenantId": "p2p", "sessionKeyId": "'$SESSION_KEY_ID'"}' "https://localhost:8888/api/v1/network/setup/$HOLDING_ID"
 ```

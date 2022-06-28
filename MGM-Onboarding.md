@@ -50,7 +50,7 @@ The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for
 ## Assign HSM and generate key pair
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
-curl --insecure -u admin:admin https://localhost:8888/api/v1/<holding identity ID>/hsm/soft?category=SESSION_INIT
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/<holding identity ID>/hsm/soft?category=SESSION_INIT
 
 curl --insecure -u admin:admin -d '{ "alias": "<holding identity ID>", "hsmCategory": "SESSION_INIT", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
 ```
@@ -62,7 +62,7 @@ The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequen
 Replace `<key ID>` with the ID from the previous step. Use this block in the next step.
 ```
 {
-  "corda.party.session.key.id": "<key ID>",
+  "corda.session.key.id": "<key ID>",
   "corda.ecdh.key.id": "<key ID>",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.MemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.sync.dynamic.MemberSyncService",

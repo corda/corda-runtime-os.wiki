@@ -1,5 +1,51 @@
 # Membership Overview
+The membership functionality in the `corda-runtime-os` encapsulates the network management of Corda 5 and is built on top of the peer-to-peer layer. It is the successor to CENM from Corda 4.
 
+# Network types
+There are two available types of networks; a static network, and a dynamic network.
+
+## Static networks
+Static networks are intended for test purposes where the list of virtual nodes or members in the network are predetermined. This type of network is limited only to a single cluster due to the fact that there is no MGM running to distribute member data across clusters. 
+
+In order to run a static network, the following high level steps must be completed:
+* Start up a corda cluster
+* Define the members in the group in the `GroupPolicy.json` file
+* Package the `GroupPolicy.json` file into a CPI.
+* Upload the CPI to your cluster.
+* Create a virtual node in your cluster for each member defined in the group policy file.
+* Register each member in the group.
+
+The following wiki pages cover the above steps in more detail:
+* [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
+* [Group Policy](https://github.com/corda/corda-runtime-os/wiki/Group-Policy)
+* [Static network member registration](https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Static-Networks))
+
+## Dynamic networks
+Dynamic networks are for production networks, or for testing across multiple clusters or when the number of members are not predetermined in your test network. One of the main difference here to static networks is that there is a running MGM available which distributes the member list and which all members must register with before being able to transact among the group.
+
+In order to run a dynamic network, the following high level steps:
+* Start up a corda cluster
+* Create an MGM `GroupPolicy.json` file.
+* Package MGM `GroupPolicy.json` file into an MGM CPI.
+* Upload the CPI to your cluster.
+* Create a virtual node in your cluster for the MGM.
+* Assign required HSMs for the MGM.
+* Create required keys, and optionally import required certificates.
+* Use the register endpoint to finalise the MGM setup so that it is ready to accept members.
+* Export the `GroupPolicy.json` file that members require to join the group.
+* Package this `GroupPolicy.json` file into a member CPI.
+* Upload this CPI to the cluster.
+* Create the virtual node for the member.
+* Assign required HSMs for the MGM.
+* Create required keys, and optionally import required certificates.
+* Use the register endpoint to request membership from the MGM.
+
+The following wiki pages cover the above steps in more detail:
+* [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
+* [Group Policy](https://github.com/corda/corda-runtime-os/wiki/Group-Policy)
+* [Virtual node set up](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP))
+* [MGM onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding)
+* Dynamic network member registration (Pending wiki page creation)
 
 # Components
 ## Overview
@@ -13,6 +59,8 @@ Specific components in these modules are described below.
 ## `GroupPolicyProvider`
 ### Description
 The group policy provider supplies a holding identity's `GroupPolicy` object. It is delivered as a `GroupPolicy.json` file in a `.cpi`. CPI installation should include parsing this json as a string and publishing it to the message bus for this component to pick up.
+
+Refer to the [Group Policy](https://github.com/corda/corda-runtime-os/wiki/Group-Policy) wiki page for more information of this file.
 
 ### Implementation
 The `GroupPolicyProvider` module has only one implementation, which depends on the **virtual node read component**, and the **`.cpi` information read component**. 
@@ -58,16 +106,3 @@ The `MembershipGroupReader` service is closely connected to the `MembershipGroup
 `MembershipGroupReader` is created in the context of a holding ID. It is used to retrieve a specific members view on the group. It will primarily be used for member lookups, but can also provide access to the group parameters and CPI whitelist. 
 
 Instances of `MembershipGroupReader` do not implement `Lifecycle`. Instead, the `MembershipGroupReaderProvider` described previously has lifecycle and the reader services provide member views on the member group cache. The `MembershipGroupReaderProvider` can modify/clear cached data in response to lifecycle events and updated data, which is why references to the `MembershipGroupReader` instances should not be held.
-
----
-# Group Policy
-The group policy file is a definition of group protocols and protocol configurations. The group policy file is always packaged within the CPI file (the CPI is a combination of a CPB and a `GroupPolicy.json` file).
-
-There are two scenarios in which a group policy file will be generated; when we need the initial group definition to bootstrap a group, and when we need to export the configuration of a running group to allow new members to join.
-
-In the first scenario, bootstrapping a group, corda-cli is used to create a GroupPolicy file locally. This can be used as part of a CPI for an MGM, or to set up a static group. At the time of writing, the latter is more fleshed out while the former still requires some design work.
-
-In the second scenario, exporting group policy for joining members, a running MGM is required. A HTTP API endpoint is exposed on the MGM virtual node, which returns a group policy when called that can then be packaged into the CPI distributed to members. The corda-cli will expose functionality which calls that endpoint so that the group policy for an active group can be retrieved via the corda-cli also.
-
-Internally, we will expose this file to components as a parsed object from the component `GroupPolicyProvider`. We may decide to provide a schema for this in the future when the structure is less fluid during development.
-

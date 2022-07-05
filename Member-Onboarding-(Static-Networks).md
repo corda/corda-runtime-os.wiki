@@ -23,7 +23,7 @@ Follow the steps outlined in [MGM Onboarding](https://github.com/corda/corda-run
 
 To register a member, run the following command (replace `<holding identity ID>` with the ID obtained before):
 ```
-curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": "{ "corda.key.scheme": "CORDA.ECDSA.SECP256R1" }", "holdingIdentityId": "<holding identity ID>" } }' https://localhost:8888/api/v1/membership
+curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": { "corda.key.scheme": "CORDA.ECDSA.SECP256R1" }, "holdingIdentityId": "<holding identity ID>" } }' https://localhost:8888/api/v1/membership
 ```
 Run this command for each member defined in the `staticNetwork` section of your _GroupPolicy.json_. 
 Perform a lookup to ensure all members have registered successfully and are visible to each other:

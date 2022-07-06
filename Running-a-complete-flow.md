@@ -83,7 +83,19 @@ HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecks
 # Execute flow
 
 ```shell
-curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/$HOLDING_ID/r1/net.cordapp.testing.calculator.CalculatorFlow
+curl --insecure -u admin:admin \
+  -X 'POST' \
+  https://localhost:8888/api/v1/flow/$HOLDING_ID \
+  -H 'accept: application/json' \
+  -H 'Authorization: Basic YWRtaW46YWRtaW4=' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "httpStartFlow": {
+    "clientRequestId": "r1",
+    "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
+    "requestData": "{ \"a\":10, \"b\":20 }"
+  }
+}'
 ```
 
 ## Check flow status
@@ -103,7 +115,7 @@ We assume each step just works:
 $CPI=<path-to-CPI-file>
 
 #  Upload CPI
-read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPB https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
+read REQUEST_ID < <(echo $(curl --insecure -u admin:admin  -s -F upload=@$CPI https://localhost:8888/api/v1/cpi/ | jq -r '.id'))
 printf "\nRequest id = $REQUEST_ID  \n\n"
 
 #  Check status
@@ -123,7 +135,20 @@ sleep 5
 
 
 # Start a flow
-curl --insecure -u admin:admin -d '{ "requestBody": "{ \"a\":10, \"b\":20 }" }' https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1/net.cordapp.testing.calculator.CalculatorFlow
+curl --insecure -u admin:admin \
+  -X 'POST' \
+  https://localhost:8888/api/v1/flow/$HOLDING_ID \
+  -H 'accept: application/json' \
+  -H 'Authorization: Basic YWRtaW46YWRtaW4=' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "httpStartFlow": {
+    "clientRequestId": "r1",
+    "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
+    "requestData": "{ \"a\":10, \"b\":20 }"
+  }
+}'
+
 
 
 # Check status
@@ -137,7 +162,20 @@ HOLDING_ID_ALICE=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFile
 printf "\nHolding id = $HOLDING_ID_ALICE\n\n"
 
 
-curl --insecure -u admin:admin -X PUT -d '{ "requestBody": "{ \"a\":30, \"b\":40 }" }' https://localhost:8888/api/v1/flow/start/$HOLDING_ID_ALICE/r1/net.cordapp.testing.calculator.CalculatorFlow
+curl --insecure -u admin:admin \
+  -X 'POST' \
+  https://localhost:8888/api/v1/flow/$HOLDING_ID_ALICE \
+  -H 'accept: application/json' \
+  -H 'Authorization: Basic YWRtaW46YWRtaW4=' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "httpStartFlow": {
+    "clientRequestId": "r1",
+    "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
+    "requestData": "{ \"a\":10, \"b\":20 }"
+  }
+}'
+
 
 sleep 2
 curl --insecure -u admin:admin https://localhost:8888/api/v1/flow/$HOLDING_ID_ALICE/r1
@@ -176,11 +214,11 @@ echo "Holding id = $HOLDING_ID_BOB"
 #  WARNING - wait here for a bit for the cpk to arrive in the flow-worker
 sleep 5
 
-# Start Flow
-$PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }
-$JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1/net.cordapp.testing.calculator.CalculatorFlow
-echo $JSON
-echo ""
+# Start Flow - TODO needs to be the same as bash
+# $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }
+# $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1/net.cordapp.testing.calculator.CalculatorFlow
+#echo $JSON
+#echo ""
 sleep 1
 
 # Check flow status

@@ -87,7 +87,6 @@ curl --insecure -u admin:admin \
   -X 'POST' \
   https://localhost:8888/api/v1/flow/$HOLDING_ID \
   -H 'accept: application/json' \
-  -H 'Authorization: Basic YWRtaW46YWRtaW4=' \
   -H 'Content-Type: application/json' \
   -d '{
   "httpStartFlow": {
@@ -139,7 +138,6 @@ curl --insecure -u admin:admin \
   -X 'POST' \
   https://localhost:8888/api/v1/flow/$HOLDING_ID \
   -H 'accept: application/json' \
-  -H 'Authorization: Basic YWRtaW46YWRtaW4=' \
   -H 'Content-Type: application/json' \
   -d '{
   "httpStartFlow": {

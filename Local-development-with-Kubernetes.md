@@ -261,7 +261,7 @@ This example shows how to connect the IntelliJ debugger to the `corda-rpc-worker
 
 By default, debug is not enabled for any of the pods. You must also configure Corda to only create a single replica of the worker to guarantee that work is handled by the pod you are attached to. 
 
-1. There is a `dev.yaml` file in the root of the `corda-runtime-os` repository. Uncomment the lines to enable debugging for the worker you are interested in. For example:
+1. There is a `debug.yaml` file in the root of the `corda-runtime-os` repository. Uncomment the lines to enable debugging for the worker you are interested in. For example:
 
    ```
    workers:
@@ -271,7 +271,7 @@ By default, debug is not enabled for any of the pods. You must also configure Co
          enabled: true
    ```
 
-2. (Re)install the Helm chart specifying both the `values.yaml` and `dev.yaml` as follows:
+2. (Re)install the Helm chart specifying both the `values.yaml` and `debug.yaml` as follows:
 
    Bash:
 
@@ -279,7 +279,7 @@ By default, debug is not enabled for any of the pods. You must also configure Co
    helm upgrade --install corda -n corda \
      charts/corda \
      --values values.yaml \
-     --values dev.yaml \
+     --values debug.yaml \
      --wait
    ```
 
@@ -289,7 +289,7 @@ By default, debug is not enabled for any of the pods. You must also configure Co
    helm upgrade --install corda -n corda `
      charts/corda `
      --values values.yaml `
-     --values dev.yaml `
+     --values debug.yaml `
      --wait
    ```
 

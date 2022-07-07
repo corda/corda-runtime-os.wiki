@@ -325,7 +325,31 @@ By default, debug is not enabled for any of the pods. You must also configure Co
 
 IntelliJ users may also be interested in the [Cloud Code plugin](https://github.com/GoogleCloudPlatform/cloud-code-intellij), which enables you to interact with Kubernetes without leaving your IDE.
 
-# Connect to the cluster DB
+# Enable Quasar's @Suspendable verification in the Flow Worker
+
+Use the `debug.yaml` file in the root of the `corda-runtime-os` repository when installing the Helm chart:
+
+Bash:
+
+```
+helm upgrade --install corda -n corda \
+  charts/corda \
+  --values values.yaml \
+  --values debug.yaml \
+  --wait
+```
+
+PowerShell:
+
+```
+helm upgrade --install corda -n corda `
+  charts/corda `
+  --values values.yaml `
+  --values debug.yaml `
+  --wait
+```
+
+**Note:** The verification impacts performance and can be turned off, while still using the content of `debug.yaml` by setting the `flow.verifyInstrumentation` property to `false` or removing it entirely.
 
 To connect to the cluster DB from tooling on your local environment, do the following:
 

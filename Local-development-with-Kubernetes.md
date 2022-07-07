@@ -351,6 +351,8 @@ helm upgrade --install corda -n corda `
 
 **Note:** The verification impacts performance and can be turned off, while still using the content of `debug.yaml` by setting the `flow.verifyInstrumentation` property to `false` or removing it entirely.
 
+# Connect to the cluster DB
+
 To connect to the cluster DB from tooling on your local environment, do the following:
 
 1. Port forward the PostgreSQL pod. For example:

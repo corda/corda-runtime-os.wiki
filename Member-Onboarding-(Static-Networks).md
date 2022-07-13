@@ -6,13 +6,13 @@ To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for
 ## Create the group policy
 Create a directory to store your files.
 ```
-mkdir ~/Desktop/register-mgm/
+mkdir ~/Desktop/register-member/
 ```
 
 From the [corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host) repo run the following commands:
 ```
 ./gradlew build
-./build/generatedScripts/corda-cli.sh mgm groupPolicy --name="C=GB, L=London, O=Alice" --name="C=GB, L=London, O=Bob" --name="C=GB, L=London, O=Charlie" --endpoint-protocol=1 --endpoint="http://localhost:1080" >> ~/Desktop/test-static/GroupPolicy.json
+./build/generatedScripts/corda-cli.sh mgm groupPolicy --name="C=GB, L=London, O=Alice" --name="C=GB, L=London, O=Bob" --name="C=GB, L=London, O=Charlie" --endpoint-protocol=1 --endpoint="http://localhost:1080" >> ~/Desktop/register-member/GroupPolicy.json
 ```
 
 ## Create virtual nodes for the members

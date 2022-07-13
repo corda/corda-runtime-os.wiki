@@ -81,7 +81,7 @@ Replace `<key ID>` with the ID from the previous step. Use this block in the nex
 Replace `<registration context>` with the context block from the previous step.  
 Replace `<holding identity ID>` with the ID obtained before.
 ```
-curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": "<registration context>", "holdingIdentityId": "<holding identity ID>" } }' https://localhost:8888/api/v1/membership
+curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": "<registration context>" } }' https://localhost:8888/api/v1/membership/<holding identity ID>
 ```
 This should return a successful response with status `SUBMITTED`. You can check if your MGM was onboarded successfully by performing a lookup.  
 Replace `<holding identity ID>` with the ID obtained before. 

@@ -19,7 +19,8 @@ Create GroupPolicy.json in this directory.
 {
   "fileFormatVersion" : 1,
   "groupId" : "CREATE_ID",
-  "registrationProtocol" :"net.corda.membership.impl.registration.dynamic.mgm.MGMRegistrationService"
+  "registrationProtocol" :"net.corda.membership.impl.registration.dynamic.mgm.MGMRegistrationService",
+  "synchronisationProtocol": "net.corda.membership.impl.sync.dynamic.MemberSyncService"
 }
 ```
 

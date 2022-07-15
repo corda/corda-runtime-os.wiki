@@ -20,7 +20,7 @@ Replace `<holding identity ID>` with the ID from the previous step.
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/<holding identity ID>/hsm/soft?category=SESSION_INIT
 ```
 ```
-curl --insecure -u admin:admin -d '{ "alias": "<holding identity ID>", "hsmCategory": "SESSION_INIT", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
+curl --insecure -u admin:admin -d '{ "alias": "sessionAlias", "hsmCategory": "SESSION_INIT", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
 ```
 The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
@@ -28,7 +28,7 @@ The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in s
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/<holding identity ID>/hsm/soft?category=LEDGER
 ```
 ```
-curl --insecure -u admin:admin -d '{ "alias": "<holding identity ID>", "hsmCategory": "LEDGER", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
+curl --insecure -u admin:admin -d '{ "alias": "ledgerAlias", "hsmCategory": "LEDGER", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
 ```
 The result contains `ledger key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
@@ -52,4 +52,5 @@ To register a member, run the following command (replace `<holding identity ID>`
 ```
 curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": <registration context> } }' https://localhost:8888/api/v1/membership/<holding identity ID>
 ```
-This will send a join request to the MGM. If the request is sent successfully, you should get a `SUBMITTED` response. However, until group policy export from MGM is available, we are using a sample group policy in Step 2 and so this request will fail and return `NOT_SUBMITTED` as the registration service will not be able to find the MGM.
+This will send a join request to the MGM. If the request is sent successfully, you should get a `SUBMITTED` response. 
+> Note: Until group policy export from MGM is available, we are using a sample group policy in Step 2 and so this request will fail and return `NOT_SUBMITTED` as the registration service will not be able to find the MGM.

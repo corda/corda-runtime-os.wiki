@@ -94,7 +94,7 @@ The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for
 ## Assign HSM and generate key pairs
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
-curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/<holding identity ID>/hsm/soft?category=SESSION_INIT
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/SESSION_INIT
 ```
 ```
 curl --insecure -u admin:admin -d '{ "alias": "sessionAlias", "hsmCategory": "SESSION_INIT", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
@@ -102,7 +102,7 @@ curl --insecure -u admin:admin -d '{ "alias": "sessionAlias", "hsmCategory": "SE
 The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
 ```
-curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/<holding identity ID>/hsm/soft?category=LEDGER
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/LEDGER
 ```
 ```
 curl --insecure -u admin:admin -d '{ "alias": "ledgerAlias", "hsmCategory": "LEDGER", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>

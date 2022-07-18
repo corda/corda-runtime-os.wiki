@@ -45,7 +45,7 @@ HOLDING_ID=$(curl -k -u admin:admin  https://localhost:8888/api/v1/virtualnode |
 # Create Session key pair
 One can now create a session key pair for one of the identities and store its ID into the `SESSION_KEY_ID` environment variable:
 ```bash
-curl -k -u admin:admin -X POST "https://localhost:8888/api/v1/$HOLDING_ID/hsm/soft?category=SESSION_INIT"
+curl -k -u admin:admin -X POST "https://localhost:8888/api/v1/hsm/soft/$HOLDING_ID/SESSION_INIT"
 SESSION_KEY_ID=$(curl -k -u admin:admin -X POST -H "Content-Type: application/json" -d '{"alias":"'$(uuidgen)'","hsmCategory":"SESSION_INIT", "scheme": "CORDA.ECDSA.SECP256K1"}' "https://localhost:8888/api/v1/keys/$HOLDING_ID")
 ```
 
@@ -60,7 +60,7 @@ KEY_ID_TLS=$(curl -k -u admin:admin -X POST -H "Content-Type: application/json" 
 ## node level:
 Or alternatively, at the node level, using the command:
 ```bash
-curl -k -u admin:admin -X POST "https://localhost:8888/api/v1/$HOLDING_ID/hsm/soft?category=TLS"
+curl -k -u admin:admin -X POST "https://localhost:8888/api/v1/hsm/soft/$HOLDING_ID/TLS"
 TLS_ENTITY=$HOLDING_ID
 KEY_ID_TLS=$(curl -k -u admin:admin -X POST -H "Content-Type: application/json" -d '{"alias":"'$(uuidgen)'","hsmCategory":"TLS", "scheme": "CORDA.RSA"}' "https://localhost:8888/api/v1/keys/$HOLDING_ID")
 ```

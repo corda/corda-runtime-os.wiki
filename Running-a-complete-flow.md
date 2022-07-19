@@ -80,6 +80,15 @@ HOLDING_ID=$(curl --insecure -u admin:admin -s -d '{ "request": { "cpiFileChecks
 
 **Note:** Use quotes as `bash` treats everything as text inside single quotes.
 
+# Register Member to the network (if flow uses sessions)
+
+If a member wishes to send or receive a message as part of a flow they must be registered to the network. For static networks the member must also be included in the GroupPolicy file. This can be done via the [corda-cli tool].(https://github.com/corda/corda-cli-plugin-host/tree/release/version-1.0.0/plugins/package). 
+
+```shell
+#Register member to network
+curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin",  "context": { "corda.key.scheme" : "CORDA.ECDSA.SECP256R1" } } }' https://localhost:8888/api/v1/membership/$HOLDING_ID 
+```
+
 # Execute flow
 
 ```shell

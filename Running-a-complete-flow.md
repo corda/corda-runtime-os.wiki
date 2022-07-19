@@ -89,7 +89,7 @@ curl --insecure -u admin:admin \
   -H 'accept: application/json' \
   -H 'Content-Type: application/json' \
   -d '{
-  "httpStartFlow": {
+  "startFlow": {
     "clientRequestId": "r1",
     "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
     "requestData": "{ \"a\":10, \"b\":20 }"
@@ -140,7 +140,7 @@ curl --insecure -u admin:admin \
   -H 'accept: application/json' \
   -H 'Content-Type: application/json' \
   -d '{
-  "httpStartFlow": {
+  "startFlow": {
     "clientRequestId": "r1",
     "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
     "requestData": "{ \"a\":10, \"b\":20 }"
@@ -167,7 +167,7 @@ curl --insecure -u admin:admin \
   -H 'Authorization: Basic YWRtaW46YWRtaW4=' \
   -H 'Content-Type: application/json' \
   -d '{
-  "httpStartFlow": {
+  "startFlow": {
     "clientRequestId": "r1",
     "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
     "requestData": "{ \"a\":10, \"b\":20 }"

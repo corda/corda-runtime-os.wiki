@@ -6,8 +6,7 @@ To debug integration tests with jdb:
 
    ![gradle](./images/debugging-gradle.png)
 
-2. Edit the `integrationTest` configuration to run the `clean` task before launch,
-and append `-D-runjdb=5005`:
+2. Edit the `integrationTest` configuration to run the `clean` task before launch. Select `Modify options` then `Before Launch`, then hit '+" then select `Run gradle task`. Append `-D-runjdb=5005` to the run line:
 
    ![config1](./images/debugging-config1.png)
 

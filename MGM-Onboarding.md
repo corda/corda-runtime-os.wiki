@@ -92,6 +92,12 @@ curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<hol
 ```
 This will return the MGM's member info, indicating successful registration.
 
+## Export group policy for group
+Once the MGM is onboarded by following the above steps, the MGM can export a group policy file with the connection details of the MGM. The following endpoint outputs the full contents of the `GroupPolicy.json` file that should be packaged within the CPI for members.
+```
+curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/mgm/{holdingidentityshorthash}/info
+```
+
 
 
 

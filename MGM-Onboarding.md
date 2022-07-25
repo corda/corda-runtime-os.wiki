@@ -65,8 +65,8 @@ Replace `<key ID>` with the ID from the previous step. Use this block in the nex
 {
   "corda.session.key.id": "<key ID>",
   "corda.ecdh.key.id": "<key ID>",
-  "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.MemberRegistrationService",
-  "corda.group.protocol.synchronisation": "net.corda.membership.impl.sync.dynamic.MemberSyncService",
+  "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
+  "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "corda.group.protocol.p2p.mode": "AUTHENTICATED_ENCRYPTION",
   "corda.group.key.session.policy": "Combined",
   "corda.group.pki.session": "Standard",

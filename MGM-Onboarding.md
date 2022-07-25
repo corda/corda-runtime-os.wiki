@@ -3,6 +3,11 @@ This page describes the MGM onboarding process, through which a membership group
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
+## Create a fake CA
+We need a CA to create certificates. Initially this is just for P2P TLS certificates but in the future this can also be used for session certificates.
+See [Create a fake CA](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#create-a-fake-ca)
+This will create a fake CA under `/tmp/ca`. This root CA certificate in PEM format will need to be included later when onboarding the MGM.
+
 ## Build and upload a CPI
 Forward the RPC worker port to enable local RPC requests.
 ```
@@ -57,10 +62,17 @@ curl --insecure -u admin:admin -d '{ "alias": "<holding identity ID>", "hsmCateg
 ```
 The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
+## Set up the TLS key pair and certificate
+Follow the cluster level instructions for the TLS key pair here: [Create P2P TLS key pair](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#create-p2p-tls-key-pair)
+
+Next, we must create a certificate for the TLS key pair. First create a CSR by following these instructions: [Generating a CSR](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#generating-a-csr)
+Then use the fake CA created previously to sign the CSR and create a certificate by following these instructions: [Sign the CSR](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#sign-the-csr)
+Then upload this certificate to the Corda cluster: [Upload the certificate](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#upload-the-certificate)
+
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
 
-Replace `<key ID>` with the ID from the previous step. Use this block in the next step.
+Replace `<key ID>` with the ID from the previous step. Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier. Use this block in the next step.
 ```
 {
   "corda.session.key.id": "<key ID>",
@@ -69,15 +81,15 @@ Replace `<key ID>` with the ID from the previous step. Use this block in the nex
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "corda.group.protocol.p2p.mode": "AUTHENTICATED_ENCRYPTION",
   "corda.group.key.session.policy": "Combined",
-  "corda.group.pki.session": "Standard",
+  "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",
   "corda.group.tls.version": "1.3",
   "corda.endpoints.0.connectionURL": "localhost:1080",
   "corda.endpoints.0.protocolVersion": "1",
-  "corda.group.truststore.session.0" : "-----BEGIN CERTIFICATE-----\nMIIFHTCCBAWgAwIBAgISA3oME5BKdlKjaDetWNzchMLCMA0GCSqGSIb3DQEBCwUA\nMDIxCzAJBgNVBAYTAlVTMRYwFAYDVQQKEw1MZXQncyBFbmNyeXB0MQswCQYDVQQD\nEwJSMzAeFw0yMjAzMTIxNTA5NTBaFw0yMjA2MTAxNTA5NDlaMBExDzANBgNVBAMT\nBnIzLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMqmvfMOna/+\nr0V3d3hpGPz5hesAAJRZjJCjsQr5ly8LodIfcPRSz+p5N8ui6ct8lyOmGLmiVzKn\n6h+On4ilNnd2inIqBRcyFlU4YFyBqq9+FZdR64gEr2CVX8xDz5bMFymLZJoCDnKg\nzq6LAvhQv/2NIkSRuLI09phKhMwQkAzFaOx0Q1kkmNnJYSf81dF1lbTVAAEHsxMK\n+4dGECQCYFsfkrpk4wVBnaIdr7JLsrOHbbdLK8Ks/TxVNw20FOvuKZzR28lFZ2ro\nWY7S3s+x6mNZk4zhmTkBFXR747q7IVqj+Un3BU2G5/2TZ6LCJ+8m3WPD+9gzMHdf\nNwDftNqTuMkCAwEAAaOCAkwwggJIMA4GA1UdDwEB/wQEAwIFoDAdBgNVHSUEFjAU\nBggrBgEFBQcDAQYIKwYBBQUHAwIwDAYDVR0TAQH/BAIwADAdBgNVHQ4EFgQUtd2w\n7gkV6EYKUVTrXLPbKNpIc1UwHwYDVR0jBBgwFoAUFC6zF7dYVsuuUAlA5h+vnYsU\nwsYwVQYIKwYBBQUHAQEESTBHMCEGCCsGAQUFBzABhhVodHRwOi8vcjMuby5sZW5j\nci5vcmcwIgYIKwYBBQUHMAKGFmh0dHA6Ly9yMy5pLmxlbmNyLm9yZy8wHQYDVR0R\nBBYwFIIGcjMuY29tggp3d3cucjMuY29tMEwGA1UdIARFMEMwCAYGZ4EMAQIBMDcG\nCysGAQQBgt8TAQEBMCgwJgYIKwYBBQUHAgEWGmh0dHA6Ly9jcHMubGV0c2VuY3J5\ncHQub3JnMIIBAwYKKwYBBAHWeQIEAgSB9ASB8QDvAHYAQcjKsd8iRkoQxqE6CUKH\nXk4xixsD6+tLx2jwkGKWBvYAAAF/fuSxLwAABAMARzBFAiAIRlYnASUhCU7HHhnL\nvHeJ3wbSaJjlKyb+XA+uN1Q/NQIhALHf5oJtIV9rR8+E609k0tR8xyGH4B9SBz7g\nzSdv+qHlAHUARqVV63X6kSAwtaKJafTzfREsQXS+/Um4havy/HD+bUcAAAF/fuSx\ncAAABAMARjBEAiAKFkMCFKOo/b4FZ1BEX5czc52yavX7S+1d7BEcGfV0DgIgCOvQ\nC2DzbQTmC16xsYuhv8X+uylxRiD1M5f8dbkcwjwwDQYJKoZIhvcNAQELBQADggEB\nAJ0Jm/xPtGGY0SbSoNKHg7rd6dq+p21rDQS06QcCI4PxpyZy1ajTLm0Cru5akm95\nKcGooxTOysMUZ8o/91chFM8yyFOdVgGoeMAEm0qZz6Mbj3FOgwdeZtP9QQZGXpDy\nf/WDuYZnZPkTFAZwDE5mvGkF0gfCfEp/TV9INJ82OsvAIR6g23wFGPn0StgUDUfC\nfvjzohb01tAp1/2ds2w4sdyl7bB2TMOyfwgllvxBfDSZloL6df4E8wi7Y9Lobca7\nwKd75N1i8bNI4OAsACrs3nB8DIi4R9PKRITFtpsfFOdqLjnFWMKFL4sbcc3M4yea\nWHG8M+mH64sx3rTHzZmF65s=\n-----END CERTIFICATE-----",
-  "corda.group.truststore.tls.0" : "-----BEGIN CERTIFICATE-----\nMIIFHTCCBAWgAwIBAgISA3oME5BKdlKjaDetWNzchMLCMA0GCSqGSIb3DQEBCwUA\nMDIxCzAJBgNVBAYTAlVTMRYwFAYDVQQKEw1MZXQncyBFbmNyeXB0MQswCQYDVQQD\nEwJSMzAeFw0yMjAzMTIxNTA5NTBaFw0yMjA2MTAxNTA5NDlaMBExDzANBgNVBAMT\nBnIzLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMqmvfMOna/+\nr0V3d3hpGPz5hesAAJRZjJCjsQr5ly8LodIfcPRSz+p5N8ui6ct8lyOmGLmiVzKn\n6h+On4ilNnd2inIqBRcyFlU4YFyBqq9+FZdR64gEr2CVX8xDz5bMFymLZJoCDnKg\nzq6LAvhQv/2NIkSRuLI09phKhMwQkAzFaOx0Q1kkmNnJYSf81dF1lbTVAAEHsxMK\n+4dGECQCYFsfkrpk4wVBnaIdr7JLsrOHbbdLK8Ks/TxVNw20FOvuKZzR28lFZ2ro\nWY7S3s+x6mNZk4zhmTkBFXR747q7IVqj+Un3BU2G5/2TZ6LCJ+8m3WPD+9gzMHdf\nNwDftNqTuMkCAwEAAaOCAkwwggJIMA4GA1UdDwEB/wQEAwIFoDAdBgNVHSUEFjAU\nBggrBgEFBQcDAQYIKwYBBQUHAwIwDAYDVR0TAQH/BAIwADAdBgNVHQ4EFgQUtd2w\n7gkV6EYKUVTrXLPbKNpIc1UwHwYDVR0jBBgwFoAUFC6zF7dYVsuuUAlA5h+vnYsU\nwsYwVQYIKwYBBQUHAQEESTBHMCEGCCsGAQUFBzABhhVodHRwOi8vcjMuby5sZW5j\nci5vcmcwIgYIKwYBBQUHMAKGFmh0dHA6Ly9yMy5pLmxlbmNyLm9yZy8wHQYDVR0R\nBBYwFIIGcjMuY29tggp3d3cucjMuY29tMEwGA1UdIARFMEMwCAYGZ4EMAQIBMDcG\nCysGAQQBgt8TAQEBMCgwJgYIKwYBBQUHAgEWGmh0dHA6Ly9jcHMubGV0c2VuY3J5\ncHQub3JnMIIBAwYKKwYBBAHWeQIEAgSB9ASB8QDvAHYAQcjKsd8iRkoQxqE6CUKH\nXk4xixsD6+tLx2jwkGKWBvYAAAF/fuSxLwAABAMARzBFAiAIRlYnASUhCU7HHhnL\nvHeJ3wbSaJjlKyb+XA+uN1Q/NQIhALHf5oJtIV9rR8+E609k0tR8xyGH4B9SBz7g\nzSdv+qHlAHUARqVV63X6kSAwtaKJafTzfREsQXS+/Um4havy/HD+bUcAAAF/fuSx\ncAAABAMARjBEAiAKFkMCFKOo/b4FZ1BEX5czc52yavX7S+1d7BEcGfV0DgIgCOvQ\nC2DzbQTmC16xsYuhv8X+uylxRiD1M5f8dbkcwjwwDQYJKoZIhvcNAQELBQADggEB\nAJ0Jm/xPtGGY0SbSoNKHg7rd6dq+p21rDQS06QcCI4PxpyZy1ajTLm0Cru5akm95\nKcGooxTOysMUZ8o/91chFM8yyFOdVgGoeMAEm0qZz6Mbj3FOgwdeZtP9QQZGXpDy\nf/WDuYZnZPkTFAZwDE5mvGkF0gfCfEp/TV9INJ82OsvAIR6g23wFGPn0StgUDUfC\nfvjzohb01tAp1/2ds2w4sdyl7bB2TMOyfwgllvxBfDSZloL6df4E8wi7Y9Lobca7\nwKd75N1i8bNI4OAsACrs3nB8DIi4R9PKRITFtpsfFOdqLjnFWMKFL4sbcc3M4yea\nWHG8M+mH64sx3rTHzZmF65s=\n-----END CERTIFICATE-----"
+  "corda.group.truststore.tls.0" : "<TLS CA PEM Certificate>"
 }
 ```
+Optionally you can set the session certificate trustroot with the property `corda.group.truststore.session.0`, similar to `corda.group.truststore.tls.0`, however when `corda.group.pki.session` is set to `NoPKI` the session certificates are not validated against a session trustroot. At time of writing session certificates are not supported at the P2P level.
 
 ## Register MGM
 Replace `<registration context>` with the context block from the previous step.  
@@ -91,6 +103,13 @@ Replace `<holding identity ID>` with the ID obtained before.
 curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<holding identity ID>
 ```
 This will return the MGM's member info, indicating successful registration.
+
+## Configure virtual node as network participant
+At this point, the MGM virtual node must be configured with properties required for P2P messaging. This can be done by following this guide:
+https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)
+
+This will setup the locally hosted identity which is required in order for the P2P messaging to work.
+
 
 ## Export group policy for group
 Once the MGM is onboarded by following the above steps, the MGM can export a group policy file with the connection details of the MGM. The following endpoint outputs the full contents of the `GroupPolicy.json` file that should be packaged within the CPI for members.

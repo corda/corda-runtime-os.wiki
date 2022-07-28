@@ -128,7 +128,7 @@ Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, r
 
 # Install Corda
 
-1. There is a `values.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart. These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart.
+1. There is a `values.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart. These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart. They also set the initial admin user password to `admin` as currently required for the end-to-end tests to pass.
 
 2. Install the chart as follows by running from the root of the `corda-runtime-os` repository:
 

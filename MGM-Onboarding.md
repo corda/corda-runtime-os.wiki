@@ -79,7 +79,7 @@ Replace `<key ID>` with the ID from the previous step. Replace `<TLS CA PEM Cert
   "corda.ecdh.key.id": "<key ID>",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
-  "corda.group.protocol.p2p.mode": "AUTHENTICATED_ENCRYPTION",
+  "corda.group.protocol.p2p.mode": "AUTHENTICATION_ENCRYPTION",
   "corda.group.key.session.policy": "Combined",
   "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",

@@ -77,7 +77,7 @@ zip calculator-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 
 Upload the CPI.
 ```
-curl --insecure -u admin:admin -F upload=@./flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/
+curl --insecure -u admin:admin -F upload=@./calculator-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/
 ```
 The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
 ```

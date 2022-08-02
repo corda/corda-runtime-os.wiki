@@ -67,12 +67,12 @@ Create a GroupPolicy.json in this directory, a sample group policy is shown belo
 }
 ```
 
-Create a CPI by building the CPB and adding the group policy to it. From the [corda-runtime-os](https://github.com/corda/corda-runtime-os) repo run the following commands:
+Create a CPI by building the CPB and adding the group policy to it. Make sure you are using a different CPI for each member. From the [corda-runtime-os](https://github.com/corda/corda-runtime-os) repo run the following commands:
 ```
-./gradlew testing:cpbs:flow-worker-dev:build
-cp testing/cpbs/flow-worker-dev/build/libs/flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-member/
+./gradlew testing:cpbs:calculator:build
+cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-member/
 cd ~/Desktop/register-member/
-zip flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
+zip calculator-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 ```
 
 Upload the CPI.
@@ -119,7 +119,7 @@ Replace `<session key ID>` and `<ledger key ID>` with the IDs from the previous 
   "corda.ledger.keys.0.id": "<ledger key ID>",
   "corda.ledger.keys.0.signature.spec": "CORDA.ECDSA.SECP256R1",
   "corda.endpoints.0.connectionURL": "localhost:1080",
-  "corda.endpoints.0.protocolVersion": "1",
+  "corda.endpoints.0.protocolVersion": "1"
 }
 ```
 

@@ -45,7 +45,7 @@ The following wiki pages cover the above steps in more detail:
 * [Group Policy](https://github.com/corda/corda-runtime-os/wiki/Group-Policy)
 * [Virtual node set up](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP))
 * [MGM onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding)
-* Dynamic network member registration (Pending wiki page creation)
+* [Dynamic network member registration](https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Dynamic-Networks))
 
 # Components
 ## Overview

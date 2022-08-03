@@ -97,6 +97,17 @@ Replace `<holding identity ID>` with the ID obtained before.
 ```
 curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": "<registration context>" } }' https://localhost:8888/api/v1/membership/<holding identity ID>
 ```
+
+> Note: If you are using our Swagger UI, the Swagger example for registration context does not match expected. Please use this example:
+```
+{
+  "memberRegistrationRequest":{
+    "action":"requestJoin",
+    "context": <registration context>
+  }
+}
+```
+
 This should return a successful response with status `SUBMITTED`. You can check if your MGM was onboarded successfully by performing a lookup.  
 Replace `<holding identity ID>` with the ID obtained before. 
 ```

@@ -230,8 +230,21 @@ minikube dashboard --url
    ```
    Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
    ```
+2. A custom password may be assigned to the intial `admin` user. It can be retrieved as follows:
 
-2. From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:
+   Bash:
+   ```
+   kubectl get secret corda-initial-admin-user -n corda \
+     -o go-template='{{ index .data "password" | base64decode }}'
+   ```
+
+PowerShell:
+   ```
+   kubectl get secret corda-initial-admin-user -n corda `
+      -o go-template='{{ index .data \"password\" | base64decode }}'
+   ```
+
+3. From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:
 
    ```
    ./gradlew :applications:workers:release:rpc-worker:e2eTest

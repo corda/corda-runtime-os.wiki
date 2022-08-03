@@ -51,7 +51,7 @@ Replace `<holding identity ID>` with the ID from the previous step.
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/SESSION_INIT
 ```
 ```
-curl --insecure -u admin:admin -d '{ "alias": "sessionAlias", "hsmCategory": "SESSION_INIT", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/sessionAlias/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1
 ```
 The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
@@ -59,7 +59,7 @@ The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in s
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/LEDGER
 ```
 ```
-curl --insecure -u admin:admin -d '{ "alias": "ledgerAlias", "hsmCategory": "LEDGER", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/ledgerAlias/category/LEDGER/scheme/CORDA.ECDSA.SECP256R1
 ```
 The result contains `ledger key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 

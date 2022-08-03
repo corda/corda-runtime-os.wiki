@@ -106,7 +106,7 @@ This will return the MGM's member info, indicating successful registration.
 
 ## Configure virtual node as network participant
 At this point, the MGM virtual node must be configured with properties required for P2P messaging. This can be done by following this guide:
-https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)
+https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#setup-the-network
 
 This will setup the locally hosted identity which is required in order for the P2P messaging to work.
 

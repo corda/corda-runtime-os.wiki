@@ -58,7 +58,7 @@ Replace `<holding identity ID>` with the ID from the previous step.
 ```
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/SESSION_INIT
 
-curl --insecure -u admin:admin -d '{ "alias": "<holding identity ID>", "hsmCategory": "SESSION_INIT", "scheme": "CORDA.ECDSA.SECP256R1" }' https://localhost:8888/api/v1/keys/<holding identity ID>
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/<holding identity ID>/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1
 ```
 The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 

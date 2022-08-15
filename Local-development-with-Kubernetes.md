@@ -260,7 +260,7 @@ To make a change to a single worker image, you can redeploy the worker without r
    ./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
    ```
 
-2. List the pods (as described in [View worker logs](view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:
+2. List the pods (as described in [View worker logs](#view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:
 
    ```
    kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq

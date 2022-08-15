@@ -25,17 +25,27 @@ The CPI file contains the Corda application in CPB format and the network group 
 
 ## Signing
 
-The CPI is signed by the network operator, which means sign the group policy file and the cpb file contained within the CPI. Signing the CPI can be done with `jarsigner` or Corda cli `sign` command.
+The CPI is signed by the network operator, which means sign the group policy file and the cpb file contained within the CPI. Signing the CPI can be done via `jarsigner` or via Corda cli `sign` command.
 
-## Validation Checks
+## Verification Checks
 
-Install time is when we upload a CPI. The signature will be checked at install time.
+CPI's verification takes place when we upload it to Corda. CPI's verification process contains the following steps:
 
+* CPI's signature verification.
+* CPI's Manifest for required entries' existence.
+* Contained CPB verification ([details here](TODO_CPB_MD_LINK)).
+* Group policy file verification.
+
+TODO: Move the following line in other CPx file CPB or CPK? 
 We check the inner CPB contains all dependencies. It must be complete. We do not allow outside dependencies except the Corda platform. This check should be performed at install time to avoid running an application with missing components.
 
 We will check the signer summary hash and version number as part of the upgrade process. The signer summary hash must match, with a higher version number to allow the upgrade.
 
-The CPI exists to transport software as a single file. The contents will be extracted at install time. No CPI checks will be performed after the CPI is installed.
+## Installation
+
+The CPI exists to transport software as a single file. The contents will be extracted at install time.
+
+Once validation checks pass, then CPI's installation process takes place. Installation process includes CPI contents' extraction, parsing and storing further within the system (DB, Kafka, in memory). Once CPI gets installed, no more CPI verification checks will take place.
 
 ## Future work
 

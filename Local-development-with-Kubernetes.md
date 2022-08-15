@@ -169,7 +169,7 @@ If the pod is continually restarting, it is likely that Kubernetes is killing it
 ```
 kubectl logs -n corda corda-rpc-worker-8f9f5565-wkzgq
 ```
-For more information about these commands, see [View worker logs](view-worker-logs).
+For more information about these commands, see [View worker logs](#view-worker-logs).
 
 # View worker logs
 

@@ -1,5 +1,7 @@
 This page describes the onboarding process for static members.
 
+> Note: Static Networks does not require an MGM. If you will need to use an MGM then please follow the instructions for [Dynamic Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding).
+
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
@@ -31,19 +33,43 @@ To the `corda-cli-plugin-host` repo's `build/plugins` directory. Run the followi
 
 For more options to generate `GroupPolicy` file follow [this](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/mgm/README.md) readme.
 
-## Create virtual nodes for the members
-Follow the steps outlined in [MGM Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding) using the _GroupPolicy.json_ created in the previous step to upload a CPI and create virtual nodes for the members. Save the `holding identity ID`s obtained from this step.
+## Upload a CPI
+
+Create a CPI by building the CPB and adding the group policy to it.
+```
+./gradlew testing:cpbs:flow-worker-dev:build
+cp testing/cpbs/flow-worker-dev/build/libs/flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-member/
+cd ~/Desktop/register-member/
+zip flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
+```
+
+Upload the CPI:
+```
+curl --insecure -u admin:admin -F upload=@./flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/
+```
+
+The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
+```
+curl --insecure -u admin:admin https://localhost:8888/api/v1/cpi/status/<CPI ID>
+```
+The result contains the `CPI checksum`. Save this for the next step.
+
+## Create virtual nodes for each member
+Next is to create a virtual node for each members using the `CPI checksum`. Save the `holding identity ID short hash`s obtained from this step.
+```
+curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "<CPI checksum>", "x500Name": "<member's name>"  } }' https://localhost:8888/api/v1/virtualnode
+```
 
 ## Register members
 > The available key schemes are viewable through `KeysRpcOps`. One of them is used as an example in the command below.
 
-To register a member, run the following command (replace `<holding identity ID>` with the ID obtained before):
+To register a member, run the following command (replace `<holding identity ID short hash>` with the ID short hash obtained before):
 ```
-curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": { "corda.key.scheme": "CORDA.ECDSA.SECP256R1" } } }' https://localhost:8888/api/v1/membership/<holding identity ID>
+curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": { "corda.key.scheme": "CORDA.ECDSA.SECP256R1" } } }' https://localhost:8888/api/v1/membership/<holding identity ID short hash>
 ```
 Run this command for each member defined in the `staticNetwork` section of your _GroupPolicy.json_. 
 Perform a lookup to ensure all members have registered successfully and are visible to each other:
 ```
-curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<holding identity ID>
+curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<holding identity ID short hash>
 ```
-
+> Note: Only the members who has `ACTIVE` membership status should be visible.

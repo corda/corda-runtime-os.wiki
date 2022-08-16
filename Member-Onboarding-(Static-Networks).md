@@ -9,11 +9,27 @@ Create a directory to store your files.
 mkdir ~/Desktop/register-member/
 ```
 
-From the [corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host) repo run the following commands:
+Build the `mgm` plugin in the [corda-runtime-os](https://github.com/corda/corda-runtime-os) repo using the following command:
+```
+./gradlew :tools:plugins:mgm:build
+```
+
+Build the [corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host) repo:
 ```
 ./gradlew build
-./build/generatedScripts/corda-cli.sh mgm groupPolicy --name="C=GB, L=London, O=Alice" --name="C=GB, L=London, O=Bob" --name="C=GB, L=London, O=Charlie" --endpoint-protocol=1 --endpoint="http://localhost:1080" >> ~/Desktop/register-member/GroupPolicy.json
 ```
+
+Copy `mgm-5.0.0.0-SNAPSHOT.jar` from `corda-runtime-os`:
+```
+cd tools/plugins/mgm/build/libs
+```
+
+To the `corda-cli-plugin-host` repo's `build/plugins` directory. Run the following command to generate your `GroupPolicy` file:
+```
+./build/generatedScripts/corda-cli.sh mgm groupPolicy --name="C=GB, L=London, O=Alice" --name="C=GB, L=London, O=Bob" --name="C=GB, L=London, O=Charlie" --endpoint-protocol=1 --endpoint="http://localhost:1080" > ~/Desktop/register-member/GroupPolicy.json
+```
+
+For more options to generate `GroupPolicy` file follow [this](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/mgm/README.md) readme.
 
 ## Create virtual nodes for the members
 Follow the steps outlined in [MGM Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding) using the _GroupPolicy.json_ created in the previous step to upload a CPI and create virtual nodes for the members. Save the `holding identity ID`s obtained from this step.

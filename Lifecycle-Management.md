@@ -31,8 +31,39 @@ component.
 There is a helper utility provided for these classes called `DependentComponents`.  When specifying your dependencies
 via this utility you can more simply register/start and stop all dependencies.
 
+The preferable usage of this tool is to pass it to the `LifecycleCoordinator` upon construction.  The `LifecycleCoordinator` can then manage the component start/stop for you.  For example,
+
+```kotlin
+    private val dependentComponents = DependentComponents.of(
+        ::configurationReadService,
+    )
+    private val lifecycleCoordinator = coordinatorFactory.createCoordinator<FlowProcessorImpl>(dependentComponents, ::eventHandler)
+```
+
 For more detail, follow the API for [DependentComponents](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/libs/lifecycle/lifecycle/src/main/kotlin/net/corda/lifecycle/DependentComponents.kt).
 
+Also see the [LifecycleCoordinatorFactory API](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/libs/lifecycle/lifecycle/src/main/kotlin/net/corda/lifecycle/LifecycleCoordinatorFactory.kt).
+
+## Using Managed Resources to automate closing of resources
+
+When a component _owns_ a resource there will be times that the resource needs recreating.  It's important to note that resources, by design, aren't meant to be stopped and started again.  Rather resources are meant to be started, closed and the recreated when necessary.
+
+The `LifecycleCoordinator` can manage the close of these resources for you.  If you use the coordinator to create managed resources then it will automatically close any old resource before creating the new one.  It will also close the resources on `stop` or `close`.
+
+Here is an example of creating a managed resource:
+
+```kotlin
+coordinator.createManagedResource(CONFIG_HANDLE) {
+    configurationReadService.registerComponentForUpdates(
+        coordinator,
+        setOf(FLOW_CONFIG, MESSAGING_CONFIG)
+    )
+}
+```
+
+NOTE that it is still your responsibility to recreate resources when necessary.
+
+For reference see the [LifecycleCoordinatorFactory API](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/libs/lifecycle/lifecycle/src/main/kotlin/net/corda/lifecycle/LifecycleCoordinatorFactory.kt).
 
 ## Using `LifecycleTest` to verify component lifecycle handling
 

@@ -3,11 +3,13 @@ This page describes the onboarding process for dynamic members.
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
-## Build and upload a CPI
 Forward the RPC worker port to enable local RPC requests.
 ```
 kubectl port-forward --namespace corda deployment/corda-rpc-worker 8888
 ```
+
+## Build and upload a CPI
+A running MGM is required to onboard members. If you have already followed https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding you can skip the first two steps here to export a group policy file.
 
 Create a directory to store your files.
 ```
@@ -16,12 +18,12 @@ mkdir ~/Desktop/register-member/
 
 Create a GroupPolicy.json by exporting it using the MGM. Copy this file into the directory created in the previous step.
 ```
-curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/mgm/{mgmsHoldingidentityshorthash}/info > GroupPolicy.json
-
-cp GroupPolicy.json ~/Desktop/register-member/
+curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/mgm/{mgmsHoldingidentityshorthash}/info > ~/Desktop/register-member/GroupPolicy.json
 ```
 
-Create a CPI by building the CPB and adding the group policy to it. Make sure you are using a different CPI for each member to avoid getting `ValidationException` stating that the `CPI already uploaded with groupId`. From the [corda-runtime-os](https://github.com/corda/corda-runtime-os) repo run the following commands:
+Build the CPI using the corda-cli packaging plugin. See this README.md for more details: https://github.com/corda/corda-runtime-os/tree/release/os/5.0/tools/plugins/package
+
+Alternatively, for testing purposes the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
 ```
 ./gradlew testing:cpbs:calculator:build
 cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-member/

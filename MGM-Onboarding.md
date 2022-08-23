@@ -44,11 +44,12 @@ For an MGM, the CPK/CPB is currently unused so you can use any CPK as a placehol
 
 Upload the CPI.
 ```
-curl --insecure -u admin:admin -F upload=@./flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/
+curl --insecure -u admin:admin -F upload=@<PATH_TO_CPI> https://localhost:8888/api/v1/cpi/
 ```
+
 The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
 ```
-curl --insecure -u admin:admin https://localhost:8888/api/v1/cpi/status/<CPI ID>
+e11c425e-b30d-4c06-89cb-267b305f266f
 ```
 The result contains the `CPI checksum`. Save this for the next step.
 
@@ -58,7 +59,7 @@ curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "<CPI check
 ```
 The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for use in subsequent steps.
 
-## Assign HSM and generate key pair
+## Assign soft HSM and generate session initiation key pair
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/SESSION_INIT
@@ -68,11 +69,57 @@ curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holdi
 The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
 ## Set up the TLS key pair and certificate
-Follow the cluster level instructions for the TLS key pair here: [Create P2P TLS key pair](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#create-p2p-tls-key-pair)
+The following steps detail how to set up the TLS key pair and certificate for the cluster. There are a few important things to note here. These instructions will show how to set up P2P TLS at _cluster_ level meaning it's only possible to do this once for a cluster. If you have already set up a P2P TLS certificate for this cluster then skip this step as it only needs to be done once for a corda cluster if configuring at cluster level. It is also possible to set this at virtual node level, but we advise sticking with cluster level at the moment as it is the most commonly used approach.
 
-Next, we must create a certificate for the TLS key pair. First create a CSR by following these instructions: [Generating a CSR](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#generating-a-csr)
-Then use the fake CA created previously to sign the CSR and create a certificate by following these instructions: [Sign the CSR](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#sign-the-csr)
-Then upload this certificate to the Corda cluster: [Upload the certificate](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#upload-the-certificate)
+We can create a TLS key pair in the P2P cluster level using the command:
+```
+curl -k -u admin:admin -X POST -H "Content-Type: application/json" "https://localhost:8888/api/v1/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA"
+```
+The endpoint should return the TLS key ID.
+
+Next, we must create a certificate for the TLS key pair. 
+First create a CSR. To generate a certificate request, we can run:
+```bash
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=Alice C=Uk", "certificateRole": "TLS"}' "https://localhost:8888/api/v1/certificates/p2p/<TLS KEY ID>" > ~/Desktop/register-mgm/request1.csr
+```
+
+If you inspect the file `request1.csr` you should see something that resembles the following: 
+```
+-----BEGIN CERTIFICATE REQUEST-----
+MIIDkjCCAfwCAQAwLjELMAkGA1UEBhMCR0IxDzANBgNVBAcTBkxvbmRvbjEOMAwG
+A1UEAxMFQWxpY2UwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQChJ9CW
+9bpnlKOg0OkRRSEPuo2CBMY4r9hDqgLPiadHqBh+QcXqZv23ftHDgFl7CnidG9xc
+1t8oCcOYSd9SfLTuxINF+eUoBZ5n4Igj210z1kp20bGc31qi7chzNHiLgpDXrh0x
+5AItxnHV+/grD4y3FxOxA6M0rGjMHsVWrxytTchEVN1cCEwUXWG0sjO3y4loctln
+nBAQyjxo0au1K5r9jzjz8dorkgCALYuSpr4eyjRij+/DuStH9VHcz+XdFz9MlW/B
+k4c8VzpqGhXs8w5UagnB81ZOmm+xoQOrELeZ1RPAEqCV8kAOO0xjfpTUIzOqz5bC
+U0luWEM0Gw0BsNdrdaQtrpAs0mv3Rmq6pMD6jlXTqJ8NbravrAnP1DMqHZKKMWnU
+PEyAuDJB3ndukJfRA03UpRmonvus1UXvheUgRG2f0RIbefvBLUqt+MBucgkUNQmf
+qyPuD2XaCcOLfSZ+FTtMg2P2E4l2cAnhmzeGL3kHTvilm3ZWlWBUEfJ4BZ0CAwEA
+AaAhMB8GCSqGSIb3DQEJDjESMBAwDgYDVR0PAQH/BAQDAgeAMAsGCSqGSIb3DQEB
+DQOCAYEAYtt2Fpgelb81jAEDayLHKISuwRXThGQv3xuZtwxdiC3gWdJbV9H6IWzv
+cmlxXUrnaju30eQ/LkB8tzuy++p2fIctO8y8Hiw743hddy6dEd21PxQHsNTAS5Ko
+1yikmzzRwT5JwMY+EZDxDxXfYViq0xaZoHPbcr3LmwkipqRnZo4e2i5jUCQjFMYq
+ZThLbl1NKHR98O2/akekmlpuGgtLFOLlSHYkZvZY7K1IEkLZAdbo4fhimDDxQg7T
+v59nY3SSGbNirFlqz4UfAjKpPyV+UVgRNcFNxJyA6/eL/J8Wedb3zqat2utilLb7
+6nicgQ0S3Xb5gPsTUXcsHRuD+FVJG+eJ1qEvh2srIZ57Nnjr9FTy6mqqN4Ln3g31
+k9GLOv2kll+tFWjAZEDSRX2VqxkVOlEuKeGXcdrJ2EXz3G444A0wtiTgppwdy9Az
+YCOEnQMQQUE3gXBax1UsQwl7M71it1/QuhtsBccLfX6rB8BNldwRibADPD16Y6PY
+LwkiaZXc
+-----END CERTIFICATE REQUEST-----
+```
+
+Then use the fake CA created previously to sign the CSR and create a certificate:
+```bash
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr ~/Desktop/register-mgm/request1.csr
+````
+
+This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`
+
+Then upload this certificate to the Corda cluster. To upload the certificate, run:
+```bash
+curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-TLS "https://localhost:8888/api/v1/certificates/p2p"
+````
 
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  

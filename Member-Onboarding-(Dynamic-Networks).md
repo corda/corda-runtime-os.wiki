@@ -135,13 +135,16 @@ sessionKeyId refers to the session key ID previously generated in this guide.
 ## Build registration context
 > The available names for signature-spec are viewable through `KeysRpcOps`. One of them is used as an example below. 
 
-Replace `<session key ID>` and `<ledger key ID>` with the IDs from the previous step (`Assign HSM and generate key pairs`). Use this block in the next step.
+Replace `<session key ID>` and `<ledger key ID>` with the IDs from the previous step (`Assign HSM and generate key pairs`). 
+Replace <Endpoint URL> with the endpoint of the p2p gateway. If you are testing in a single cluster this value isn't important so you can set something like `https://localhost:8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway URL. For example, `https://corda-p2p-gateway-worker.corda-cluster-a:8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
+Use this block in the next step.
+Use this block in the next step.
 ```
 {
   "corda.session.key.id": "<session key ID>",
   "corda.ledger.keys.0.id": "<ledger key ID>",
   "corda.ledger.keys.0.signature.spec": "CORDA.ECDSA.SECP256R1",
-  "corda.endpoints.0.connectionURL": "localhost:1080",
+  "corda.endpoints.0.connectionURL": "<Endpoint URL>",
   "corda.endpoints.0.protocolVersion": "1"
 }
 ```

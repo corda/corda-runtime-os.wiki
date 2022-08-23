@@ -26,7 +26,7 @@ Create a directory to store your files.
 mkdir ~/Desktop/register-mgm/
 ```
 
-Create GroupPolicy.json in this directory.
+Create GroupPolicy.json in this directory. This is the group policy file specifically for the MGM. It's a bootstrapping policy file which essentially tells the vnode how it syncs and onboards, and that it should generate a new group ID when installed.
 ```
 {
   "fileFormatVersion" : 1,

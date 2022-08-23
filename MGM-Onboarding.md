@@ -126,7 +126,8 @@ curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem 
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
 
-Replace `<key ID>` with the ID from the previous step. Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier. 
+Replace `<key ID>` with the ID from the previous step. 
+Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier. When setting the certificate in the curl command, it should all be on one line, so replace new lines with `\n`.
 Replace <Endpoint URL> with the endpoint of the p2p gateway. If you are testing in a single cluster this value isn't important so you can set something like `https://localhost:8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway URL. For example, `https://corda-p2p-gateway-worker.corda-cluster-a:8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
 Use this block in the next step.
 ```

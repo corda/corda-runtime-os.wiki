@@ -43,7 +43,6 @@ In order to run a dynamic network, the following high level steps:
 The following wiki pages cover the above steps in more detail:
 * [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes)
 * [Group Policy](https://github.com/corda/corda-runtime-os/wiki/Group-Policy)
-* [Virtual node set up](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP))
 * [MGM onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding)
 * [Dynamic network member registration](https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Dynamic-Networks))
 

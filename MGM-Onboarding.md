@@ -3,6 +3,11 @@ This page describes the MGM onboarding process, through which a membership group
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
+Forward the RPC worker port to enable local RPC requests.
+```
+kubectl port-forward --namespace corda deployment/corda-rpc-worker 8888
+```
+
 ## Create a fake CA
 We need a CA to create certificates. Initially this is just for P2P TLS certificates but in the future this can also be used for session certificates. This root CA certificate in PEM format will need to be included later when onboarding the MGM.
 
@@ -15,11 +20,8 @@ java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-
 ```
 
 Output will be something like `Wrote CA root certificate to /tmp/ca/ca/root-certificate.pem`. You will need to use this again so take note of the file location.
+
 ## Build and upload a CPI
-Forward the RPC worker port to enable local RPC requests.
-```
-kubectl port-forward --namespace corda deployment/corda-rpc-worker 8888
-```
 
 Create a directory to store your files.
 ```
@@ -36,13 +38,8 @@ Create GroupPolicy.json in this directory. This is the group policy file specifi
 }
 ```
 
-Create a CPI by building the CPB and adding the group policy to it. From the [corda-runtime-os](https://github.com/corda/corda-runtime-os) repo run the following commands:
-```
-./gradlew testing:cpbs:flow-worker-dev:build
-cp testing/cpbs/flow-worker-dev/build/libs/flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-mgm/
-cd ~/Desktop/register-mgm/
-zip flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
-```
+Build the CPI using the corda-cli packaging plugin. See this `README.md` for more details: https://github.com/corda/corda-runtime-os/tree/release/os/5.0/tools/plugins/package
+For an MGM, the CPK/CPB is currently unused so you can use any CPK as a placeholder. The above `README.md` suggests piping the output of the group policy plugin into the CPI command. Currently this will result in a CPI for a static network member. Instead, use the MGM GroupPolicy previously saved.
 
 Upload the CPI.
 ```

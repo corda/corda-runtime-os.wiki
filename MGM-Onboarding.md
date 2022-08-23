@@ -48,9 +48,11 @@ curl --insecure -u admin:admin -F upload=@<PATH_TO_CPI> https://localhost:8888/a
 ```
 
 The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
+
 ```
-e11c425e-b30d-4c06-89cb-267b305f266f
+curl --insecure -u admin:admin https://localhost:8888/api/v1/cpi/status/<CPI ID>
 ```
+
 The result contains the `CPI checksum`. Save this for the next step.
 
 ## Create a virtual node for the MGM

@@ -190,7 +190,7 @@ Once the MGM is onboarded by following the above steps, the MGM can export a gro
 
 ```
 mkdir ~/Desktop/register-member
-curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/mgm/{holdingidentityshorthash}/info > ~/Desktop/register-member
+curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/mgm/{holdingidentityshorthash}/info > ~/Desktop/register-member/GroupPolicy.json
 ```
 
 

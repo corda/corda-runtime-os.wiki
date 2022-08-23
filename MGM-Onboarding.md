@@ -118,13 +118,15 @@ This should output the location of the signed certificate. For example, `Wrote c
 
 Then upload this certificate to the Corda cluster. To upload the certificate, run:
 ```bash
-curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-TLS "https://localhost:8888/api/v1/certificates/p2p"
+curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert "https://localhost:8888/api/v1/certificates/p2p"
 ````
 
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
 
-Replace `<key ID>` with the ID from the previous step. Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier. Use this block in the next step.
+Replace `<key ID>` with the ID from the previous step. Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier. 
+Replace <Endpoint URL> with the endpoint of the p2p gateway. If you are testing in a single cluster this value isn't important so you can set something like `https://localhost:8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway URL. For example, `https://corda-p2p-gateway-worker.corda-cluster-a:8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
+Use this block in the next step.
 ```
 {
   "corda.session.key.id": "<key ID>",
@@ -136,7 +138,7 @@ Replace `<key ID>` with the ID from the previous step. Replace `<TLS CA PEM Cert
   "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",
   "corda.group.tls.version": "1.3",
-  "corda.endpoints.0.connectionURL": "localhost:1080",
+  "corda.endpoints.0.connectionURL": "<Endpoint URL>",
   "corda.endpoints.0.protocolVersion": "1",
   "corda.group.truststore.tls.0" : "<TLS CA PEM Certificate>"
 }
@@ -147,7 +149,7 @@ Optionally you can set the session certificate trustroot with the property `cord
 Replace `<registration context>` with the context block from the previous step.  
 Replace `<holding identity ID>` with the ID obtained before.
 ```
-curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": "<registration context>" } }' https://localhost:8888/api/v1/membership/<holding identity ID>
+curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": <registration context> } }' https://localhost:8888/api/v1/membership/<holding identity ID>
 ```
 
 > Note: If you are using our Swagger UI, the Swagger example for registration context does not match expected. Please use this example:
@@ -168,10 +170,16 @@ curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<hol
 This will return the MGM's member info, indicating successful registration.
 
 ## Configure virtual node as network participant
-At this point, the MGM virtual node must be configured with properties required for P2P messaging. This can be done by following this guide:
-https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#setup-the-network
+At this point, the MGM virtual node must be configured with properties required for P2P messaging. 
+
+```bash
+curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "p2pTlsTenantId": "p2p", "sessionKeyId": "<SESSION KEY ID>"}' "https://localhost:8888/api/v1/network/setup/<holding identity ID>"
+```
 
 This will setup the locally hosted identity which is required in order for the P2P messaging to work.
+p2pTlsCertificateChainAlias refers to the alias used when importing the TLS certificate.
+p2pTlsTenantId refers to the tenant ID under which the TLS cert was stored ("p2p" for cluster level)
+sessionKeyId refers to the session key ID previously generated in this guide.
 
 
 ## Export group policy for group

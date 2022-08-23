@@ -14,6 +14,7 @@ To create a fake CA under `/tmp/ca`, we can use these commands:
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca ca
 ```
 
+Output will be something like `Wrote CA root certificate to /tmp/ca/ca/root-certificate.pem`. You will need to use this again so take note of the file location.
 ## Build and upload a CPI
 Forward the RPC worker port to enable local RPC requests.
 ```

@@ -33,7 +33,7 @@ zip calculator-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 
 Upload the CPI.
 ```
-curl --insecure -u admin:admin -F upload=@./calculator-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/
+curl --insecure -u admin:admin -F upload=@<PATH TO CPI> https://localhost:8888/api/v1/cpi/
 ```
 The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
 ```
@@ -53,7 +53,7 @@ Replace `<holding identity ID>` with the ID from the previous step.
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/SESSION_INIT
 ```
 ```
-curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/sessionAlias/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/<session key alias>/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1
 ```
 The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
@@ -61,20 +61,76 @@ The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in s
 curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/LEDGER
 ```
 ```
-curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/ledgerAlias/category/LEDGER/scheme/CORDA.ECDSA.SECP256R1
+curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/<ledger key alias>/category/LEDGER/scheme/CORDA.ECDSA.SECP256R1
 ```
 The result contains `ledger key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 
 ## Set up the TLS key pair and certificate
+NOTE: This is only necessary if setting up a member on a new cluster. If you are using the same cluster as the MGM, then it's likely you've already set up the TLS key/certificate for the cluster and it is not necessary to do so again. When using cluster level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.
+
 We have to take the same steps that we already did for setting up our MGM to have our locally hosted identities ready for P2P communication. We can re-use the same fake CA that we had created during [MGM Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding#create-a-fake-ca).
 
-Follow the cluster level instructions for the TLS key pair here: [Create P2P TLS key pair](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#create-p2p-tls-key-pair)
+We can create a TLS key pair in the P2P cluster level using the command:
+```
+curl -k -u admin:admin -X POST -H "Content-Type: application/json" "https://localhost:8888/api/v1/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA"
+```
+The endpoint should return the TLS key ID.
 
-Next, we must create a certificate for the TLS key pair. First create a CSR by following these instructions: [Generating a CSR](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#generating-a-csr)
-Then use the fake CA created previously to sign the CSR and create a certificate by following these instructions: [Sign the CSR](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#sign-the-csr)
-Then upload this certificate to the Corda cluster: [Upload the certificate](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#upload-the-certificate)
+Next, we must create a certificate for the TLS key pair. 
+First create a CSR. To generate a certificate request, we can run:
+```bash
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=CA, C=GB, L=London", "certificateRole": "TLS"}' "https://localhost:8888/api/v1/certificates/p2p/<TLS KEY ID>" > ~/Desktop/register-member/request1.csr
+```
 
-Final step is to configure our virtual node as network participant by following this: [Setup the network](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#setup-the-network)
+If you inspect the file `request1.csr` you should see something that resembles the following: 
+```
+-----BEGIN CERTIFICATE REQUEST-----
+MIIDkjCCAfwCAQAwLjELMAkGA1UEBhMCR0IxDzANBgNVBAcTBkxvbmRvbjEOMAwG
+A1UEAxMFQWxpY2UwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQChJ9CW
+9bpnlKOg0OkRRSEPuo2CBMY4r9hDqgLPiadHqBh+QcXqZv23ftHDgFl7CnidG9xc
+1t8oCcOYSd9SfLTuxINF+eUoBZ5n4Igj210z1kp20bGc31qi7chzNHiLgpDXrh0x
+5AItxnHV+/grD4y3FxOxA6M0rGjMHsVWrxytTchEVN1cCEwUXWG0sjO3y4loctln
+nBAQyjxo0au1K5r9jzjz8dorkgCALYuSpr4eyjRij+/DuStH9VHcz+XdFz9MlW/B
+k4c8VzpqGhXs8w5UagnB81ZOmm+xoQOrELeZ1RPAEqCV8kAOO0xjfpTUIzOqz5bC
+U0luWEM0Gw0BsNdrdaQtrpAs0mv3Rmq6pMD6jlXTqJ8NbravrAnP1DMqHZKKMWnU
+PEyAuDJB3ndukJfRA03UpRmonvus1UXvheUgRG2f0RIbefvBLUqt+MBucgkUNQmf
+qyPuD2XaCcOLfSZ+FTtMg2P2E4l2cAnhmzeGL3kHTvilm3ZWlWBUEfJ4BZ0CAwEA
+AaAhMB8GCSqGSIb3DQEJDjESMBAwDgYDVR0PAQH/BAQDAgeAMAsGCSqGSIb3DQEB
+DQOCAYEAYtt2Fpgelb81jAEDayLHKISuwRXThGQv3xuZtwxdiC3gWdJbV9H6IWzv
+cmlxXUrnaju30eQ/LkB8tzuy++p2fIctO8y8Hiw743hddy6dEd21PxQHsNTAS5Ko
+1yikmzzRwT5JwMY+EZDxDxXfYViq0xaZoHPbcr3LmwkipqRnZo4e2i5jUCQjFMYq
+ZThLbl1NKHR98O2/akekmlpuGgtLFOLlSHYkZvZY7K1IEkLZAdbo4fhimDDxQg7T
+v59nY3SSGbNirFlqz4UfAjKpPyV+UVgRNcFNxJyA6/eL/J8Wedb3zqat2utilLb7
+6nicgQ0S3Xb5gPsTUXcsHRuD+FVJG+eJ1qEvh2srIZ57Nnjr9FTy6mqqN4Ln3g31
+k9GLOv2kll+tFWjAZEDSRX2VqxkVOlEuKeGXcdrJ2EXz3G444A0wtiTgppwdy9Az
+YCOEnQMQQUE3gXBax1UsQwl7M71it1/QuhtsBccLfX6rB8BNldwRibADPD16Y6PY
+LwkiaZXc
+-----END CERTIFICATE REQUEST-----
+```
+
+Then use the fake CA created previously to sign the CSR and create a certificate:
+```bash
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr ~/Desktop/register-member/request1.csr
+````
+
+This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`
+
+Then upload this certificate to the Corda cluster. To upload the certificate, run:
+```bash
+curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert "https://localhost:8888/api/v1/certificates/p2p"
+````
+
+## Configure virtual node as network participant
+At this point, the member virtual node must be configured with properties required for P2P messaging. The order is slightly different to MGM onboarding in that for members, we must do this before registering and for MGMs it is the opposite.
+
+```bash
+curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "p2pTlsTenantId": "p2p", "sessionKeyId": "<SESSION KEY ID>"}' "https://localhost:8888/api/v1/network/setup/<holding identity ID>"
+```
+
+This will setup the locally hosted identity which is required in order for the P2P messaging to work.
+p2pTlsCertificateChainAlias refers to the alias used when importing the TLS certificate.
+p2pTlsTenantId refers to the tenant ID under which the TLS cert was stored ("p2p" for cluster level)
+sessionKeyId refers to the session key ID previously generated in this guide.
 
 ## Build registration context
 > The available names for signature-spec are viewable through `KeysRpcOps`. One of them is used as an example below. 

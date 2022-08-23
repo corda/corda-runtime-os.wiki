@@ -193,6 +193,7 @@ mkdir ~/Desktop/register-member
 curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/mgm/{holdingidentityshorthash}/info > ~/Desktop/register-member/GroupPolicy.json
 ```
 
+From here, you can continue to https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Dynamic-Networks) to see how to use that group policy file to set up members in your network.
 
 
 

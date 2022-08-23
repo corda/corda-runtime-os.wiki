@@ -4,9 +4,15 @@ This page describes the MGM onboarding process, through which a membership group
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
 ## Create a fake CA
-We need a CA to create certificates. Initially this is just for P2P TLS certificates but in the future this can also be used for session certificates.
-See [Create a fake CA](https://github.com/corda/corda-runtime-os/wiki/Virtual-node-setup-(WIP)#create-a-fake-ca)
-This will create a fake CA under `/tmp/ca`. This root CA certificate in PEM format will need to be included later when onboarding the MGM.
+We need a CA to create certificates. Initially this is just for P2P TLS certificates but in the future this can also be used for session certificates. This root CA certificate in PEM format will need to be included later when onboarding the MGM.
+
+If you have previously done this, there is no need to regenerate. The existing CA is fine to reuse.
+
+To create a fake CA under `/tmp/ca`, we can use these commands:
+```bash
+./gradlew :applications:tools:p2p-test:fake-ca:appJar
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca ca
+```
 
 ## Build and upload a CPI
 Forward the RPC worker port to enable local RPC requests.

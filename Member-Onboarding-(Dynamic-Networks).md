@@ -76,11 +76,13 @@ curl -k -u admin:admin -X POST -H "Content-Type: application/json" "https://loca
 ```
 The endpoint should return the TLS key ID.
 
+
 Next, we must create a certificate for the TLS key pair. 
 First create a CSR. To generate a certificate request, we can run:
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=CordaOperator, C=GB, L=London", "certificateRole": "TLS"}' "https://localhost:8888/api/v1/certificates/p2p/<TLS KEY ID>" > ~/Desktop/register-member/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=CordaOperator, C=GB, L=London", "certificateRole": "TLS", "subjectAlternativeNames": ["<p2p gateway host>"]}' "https://localhost:8888/api/v1/certificates/p2p/<TLS KEY ID>" > ~/Desktop/register-member/request1.csr
 ```
+Where `<p2p gateway host>` is the host name of the cluster's p2p gateway.
 
 If you inspect the file `request1.csr` you should see something that resembles the following: 
 ```

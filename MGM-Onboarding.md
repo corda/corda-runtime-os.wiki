@@ -34,7 +34,7 @@ Create GroupPolicy.json in this directory. This is the group policy file specifi
   "fileFormatVersion" : 1,
   "groupId" : "CREATE_ID",
   "registrationProtocol" :"net.corda.membership.impl.registration.dynamic.mgm.MGMRegistrationService",
-  "synchronisationProtocol": "net.corda.membership.impl.sync.dynamic.MemberSyncService"
+  "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MgmSynchronisationServiceImpl"
 }
 ```
 

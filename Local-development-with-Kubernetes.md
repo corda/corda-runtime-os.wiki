@@ -235,13 +235,13 @@ minikube dashboard --url
    Bash:
    ```
    kubectl get secret corda-initial-admin-user -n corda \
-     -o go-template='{{ index .data "password" | base64decode }}'
+     -o go-template='{{ .data.password | base64decode }}'
    ```
 
    PowerShell:
     ```
     kubectl get secret corda-initial-admin-user -n corda `
-       -o go-template='{{ index .data \"password\" | base64decode }}'
+       -o go-template='{{ .data.password | base64decode }}'
     ```
 
 3. From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:

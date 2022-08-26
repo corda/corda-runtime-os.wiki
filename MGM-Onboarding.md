@@ -30,6 +30,12 @@ Create a directory to store your files.
 mkdir ~/Desktop/register-mgm/
 ```
 
+For an MGM, the CPI only needs the `GroupPolicy` file so only an empty CPB is necessary. For this you can use the MGM test CPB.
+``` bash
+./gradlew testing:cpbs:mgm:build
+cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-mgm/
+```
+
 Create GroupPolicy.json in this directory. This is the group policy file specifically for the MGM. It's a bootstrapping policy file which essentially tells the vnode how it syncs and onboards, and that it should generate a new group ID when installed.
 ```
 {
@@ -40,9 +46,9 @@ Create GroupPolicy.json in this directory. This is the group policy file specifi
 }
 ```
 
-Build the CPI using the corda-cli packaging plugin. See this `README.md` for more details: https://github.com/corda/corda-runtime-os/tree/release/os/5.0/tools/plugins/package
+Build the CPI using the corda-cli packaging plugin, and pass in the MGM CPB, and group policy. See this `README.md` for more details: https://github.com/corda/corda-runtime-os/tree/release/os/5.0/tools/plugins/package
 
-For an MGM, the CPK/CPB is currently unused so you can use any CPK as a placeholder. The above `README.md` suggests piping the output of the group policy plugin into the CPI command. Currently this will result in a CPI for a static network member. Instead, use the MGM GroupPolicy previously saved.
+The above `README.md` suggests piping the output of the group policy plugin into the CPI command. Currently this will result in a CPI for a static network member. Instead, use the MGM GroupPolicy previously saved.
 
 Upload the CPI.
 ```

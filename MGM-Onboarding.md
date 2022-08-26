@@ -21,6 +21,8 @@ java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-
 
 Output will be something like `Wrote CA root certificate to /tmp/ca/ca/root-certificate.pem`. You will need to use this again so take note of the file location.
 
+If you have created the CA previously there is no need to repeat this each time. 
+
 ## Build and upload a CPI
 
 Create a directory to store your files.
@@ -156,14 +158,22 @@ Replace `<holding identity ID>` with the ID obtained before.
 curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": <registration context> } }' https://localhost:8888/api/v1/membership/<holding identity ID>
 ```
 
-> Note: If you are using our Swagger UI, the Swagger example for registration context does not match expected. Please use this example:
-```
-{
-  "memberRegistrationRequest":{
-    "action":"requestJoin",
-    "context": <registration context>
-  }
-}
+For example, this command would look something like this:
+``` shell
+curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": {
+  "corda.session.key.id": "D2FAF709052F",
+  "corda.ecdh.key.id": "D2FAF709052F",
+  "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
+  "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
+  "corda.group.protocol.p2p.mode": "AUTHENTICATION_ENCRYPTION",
+  "corda.group.key.session.policy": "Combined",
+  "corda.group.pki.session": "NoPKI",
+  "corda.group.pki.tls": "Standard",
+  "corda.group.tls.version": "1.3",
+  "corda.endpoints.0.connectionURL": "https://localhost:8080",
+  "corda.endpoints.0.protocolVersion": "1",
+  "corda.group.truststore.tls.0" : "-----BEGIN CERTIFICATE-----\nMIIBLjCB1aADAgECAgECMAoGCCqGSM49BAMCMBAxDjAMBgNVBAYTBVVLIENOMB4X\nDTIyMDgyMzA4MDUzN1oXDTIyMDkyMjA4MDUzN1owEDEOMAwGA1UEBhMFVUsgQ04w\nWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASG6ijAvbmaIaIwKpZZqTeKmMKfoOPb\ncCK/BqdtKXVTt5AjJtiP/Uoq+481UEQyaUZYXGf5rC1owjT40U2B71qdoyAwHjAP\nBgNVHRMBAf8EBTADAQH/MAsGA1UdDwQEAwIBrjAKBggqhkjOPQQDAgNIADBFAiEA\n1h6WEfdWUXSjBcenf5ycXPkYQQzI92I54q2WaVVjQHwCIEBk1ov/hYp9RCCDPnJx\nk8WgCZIyhFe0pEmow7MuI/Zk\n-----END CERTIFICATE-----"
+} } }' https://localhost:8888/api/v1/membership/EF19BF67E77C
 ```
 
 This should return a successful response with status `SUBMITTED`. You can check if your MGM was onboarded successfully by performing a lookup.  

@@ -3,9 +3,29 @@ This page describes the MGM onboarding process, through which a membership group
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
-Forward the RPC worker port to enable local RPC requests.
+## Set variables to be used in later commands
+Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
 ```
-kubectl port-forward --namespace corda deployment/corda-rpc-worker 8888
+```
+export RPC_HOST=localhost
+export RPC_PORT=8888
+export P2P_GATEWAY_HOST=localhost
+export P2P_GATEWAY_PORT=8080
+```
+
+Set the RPC API URL. This may vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
+```
+export API_URL='https://'$RPC_HOST':'$RPC_PORT'/api/v1'
+```
+
+Set the working directory for storing temporary files.
+```
+export WORK_DIR=~/Desktop/register-mgm.
+```
+
+Set the path to your local clone of `corda-runtime-os`
+```
+export RUNTIME_OS=~/dev/corda-runtime-os
 ```
 
 ## Create a fake CA
@@ -15,6 +35,7 @@ If you have previously done this, there is no need to regenerate. The existing C
 
 To create a fake CA under `/tmp/ca`, we can use these commands:
 ```bash
+cd $RUNTIME_OS
 ./gradlew :applications:tools:p2p-test:fake-ca:appJar
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca ca
 ```
@@ -27,13 +48,14 @@ If you have created the CA previously there is no need to repeat this each time.
 
 Create a directory to store your files.
 ```
-mkdir ~/Desktop/register-mgm/
+mkdir $WORK_DIR
 ```
 
 For an MGM, the CPI only needs the `GroupPolicy` file so only an empty CPB is necessary. For this you can use the MGM test CPB.
 ``` bash
+cd $RUNTIME_OS
 ./gradlew testing:cpbs:mgm:build
-cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-mgm/
+cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
 ```
 
 Create GroupPolicy.json in this directory. This is the group policy file specifically for the MGM. It's a bootstrapping policy file which essentially tells the vnode how it syncs and onboards, and that it should generate a new group ID when installed.
@@ -50,49 +72,68 @@ Build the CPI using the corda-cli packaging plugin, and pass in the MGM CPB, and
 
 The above `README.md` suggests piping the output of the group policy plugin into the CPI command. Currently this will result in a CPI for a static network member. Instead, use the MGM GroupPolicy previously saved.
 
+Alternatively, for testing purposes the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
+```
+cd $RUNTIME_OS
+./gradlew testing:cpbs:calculator:build
+cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
+cd $WORK_DIR
+zip calculator-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
+```
+
 Upload the CPI.
 ```
-curl --insecure -u admin:admin -F upload=@<PATH_TO_CPI> https://localhost:8888/api/v1/cpi/
+export CPI_PATH=<CPI PATH>
+curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 ```
 
 The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
 
 ```
-curl --insecure -u admin:admin https://localhost:8888/api/v1/cpi/status/<CPI ID>
+export CPI_ID=<CPI ID>
+curl --insecure -u admin:admin $API_URL/cpi/status/$CPI_ID
 ```
 
 The result contains the `CPI checksum`. Save this for the next step.
 
 ## Create a virtual node for the MGM
 ```
-curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "<CPI checksum>", "x500Name": "C=GB, L=London, O=MGM"  } }' https://localhost:8888/api/v1/virtualnode
+export CPI_CHECKSUM=<CPI checksum>
+curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "C=GB, L=London, O=Alice"  } }' $API_URL/virtualnode
 ```
 The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for use in subsequent steps.
 
 ## Assign soft HSM and generate session initiation key pair
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
-curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/hsm/soft/<holding identity ID>/SESSION_INIT
-
-curl --insecure -u admin:admin -X POST https://localhost:8888/api/v1/keys/<holding identity ID>/alias/<holding identity ID>/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1
+export MGM_HOLDING_ID=<holding identity ID>
+curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/SESSION_INIT
+curl --insecure -u admin:admin -X POST $API_URL'/keys/'$MGM_HOLDING_ID'/alias/'$HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
 ```
 The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
+```
+export SESSION_KEY_ID=<session key ID>
+```
 
 ## Set up the TLS key pair and certificate
+NOTE: This is only necessary if setting up on a new cluster. When using cluster level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.
+
 The following steps detail how to set up the TLS key pair and certificate for the cluster. There are a few important things to note here. These instructions will show how to set up P2P TLS at _cluster_ level meaning it's only possible to do this once for a cluster. If you have already set up a P2P TLS certificate for this cluster then skip this step as it only needs to be done once for a corda cluster if configuring at cluster level. It is also possible to set this at virtual node level, but we advise sticking with cluster level at the moment as it is the most commonly used approach.
 
 We can create a TLS key pair in the P2P cluster level using the command:
 ```
-curl -k -u admin:admin -X POST -H "Content-Type: application/json" "https://localhost:8888/api/v1/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA"
+curl -k -u admin:admin -X POST -H "Content-Type: application/json" $API_URL"/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA"
 ```
 The endpoint should return the TLS key ID.
+```
+export TLS_KEY_ID=<TLS Key ID>
+```
 
 Next, we must create a certificate for the TLS key pair. 
 First create a CSR. To generate a certificate request, we can run:
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=CordaOperator, C=GB, L=London", "certificateRole": "TLS", "subjectAlternativeNames": ["<p2p gateway host>"]}' "https://localhost:8888/api/v1/certificates/p2p/<TLS KEY ID>" > ~/Desktop/register-mgm/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=CordaOperator, C=GB, L=London", "certificateRole": "TLS", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
 ```
-Where `<p2p gateway host>` is the host name of the cluster's p2p gateway.
 
 If you inspect the file `request1.csr` you should see something that resembles the following: 
 ```
@@ -122,27 +163,27 @@ LwkiaZXc
 
 Then use the fake CA created previously to sign the CSR and create a certificate:
 ```bash
-java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr ~/Desktop/register-mgm/request1.csr
+cd $RUNTIME_OS
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
 ````
 
 This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`
 
 Then upload this certificate to the Corda cluster. To upload the certificate, run:
 ```bash
-curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert "https://localhost:8888/api/v1/certificates/p2p"
+curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL"/certificates/p2p"
 ````
 
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
 
-Replace `<key ID>` with the ID from the previous step. 
+
 Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier. When setting the certificate in the curl command, it should all be on one line, so replace new lines with `\n`.
-Replace <Endpoint URL> with the endpoint of the p2p gateway. If you are testing in a single cluster this value isn't important so you can set something like `https://localhost:8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway URL. For example, `https://corda-p2p-gateway-worker.corda-cluster-a:8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
-Use this block in the next step.
 ```
-{
-  "corda.session.key.id": "<key ID>",
-  "corda.ecdh.key.id": "<key ID>",
+export TLS_CA_CERT=<TLS CA PEM Certificate>
+export REGISTRATION_CONTEXT='{
+  "corda.session.key.id": "'$SESSION_KEY_ID'",
+  "corda.ecdh.key.id": "'$SESSION_KEY_ID'",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "corda.group.protocol.p2p.mode": "AUTHENTICATION_ENCRYPTION",
@@ -150,18 +191,16 @@ Use this block in the next step.
   "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",
   "corda.group.tls.version": "1.3",
-  "corda.endpoints.0.connectionURL": "<Endpoint URL>",
+  "corda.endpoints.0.connectionURL": "https://'$P2P_GATEWAY_HOST':'$P2P_GATEWAY_PORT'",
   "corda.endpoints.0.protocolVersion": "1",
-  "corda.group.truststore.tls.0" : "<TLS CA PEM Certificate>"
+  "corda.group.truststore.tls.0" : "'$TLS_CA_CERT'"
 }
 ```
 Optionally you can set the session certificate trustroot with the property `corda.group.truststore.session.0`, similar to `corda.group.truststore.tls.0`, however when `corda.group.pki.session` is set to `NoPKI` the session certificates are not validated against a session trustroot. At time of writing session certificates are not supported at the P2P level.
 
 ## Register MGM
-Replace `<registration context>` with the context block from the previous step.  
-Replace `<holding identity ID>` with the ID obtained before.
 ```
-curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": <registration context> } }' https://localhost:8888/api/v1/membership/<holding identity ID>
+curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": '$REGISTRATION_CONTEXT' } }' $API_URL/membership/$MGM_HOLDING_ID
 ```
 
 For example, this command would look something like this:
@@ -185,7 +224,7 @@ curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "r
 This should return a successful response with status `SUBMITTED`. You can check if your MGM was onboarded successfully by performing a lookup.  
 Replace `<holding identity ID>` with the ID obtained before. 
 ```
-curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<holding identity ID>
+curl --insecure -u admin:admin -X GET $API_URL/members/$MGM_HOLDING_ID
 ```
 This will return the MGM's member info, indicating successful registration.
 
@@ -193,7 +232,7 @@ This will return the MGM's member info, indicating successful registration.
 At this point, the MGM virtual node must be configured with properties required for P2P messaging. 
 
 ```bash
-curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "p2pTlsTenantId": "p2p", "sessionKeyId": "<SESSION KEY ID>"}' "https://localhost:8888/api/v1/network/setup/<holding identity ID>"
+curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "p2pTlsTenantId": "p2p", "sessionKeyId": "'$SESSION_KEY_ID'"}' $API_URL"/network/setup/"$MGM_HOLDING_ID
 ```
 
 This will setup the locally hosted identity which is required in order for the P2P messaging to work.
@@ -207,7 +246,7 @@ Once the MGM is onboarded by following the above steps, the MGM can export a gro
 
 ```
 mkdir ~/Desktop/register-member
-curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/mgm/{holdingidentityshorthash}/info > ~/Desktop/register-member/GroupPolicy.json
+curl --insecure -u admin:admin -X GET $API_URL'/mgm/'$MGM_HOLDING_ID'/info' > ~/Desktop/register-member/GroupPolicy.json
 ```
 
 From here, you can continue to https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Dynamic-Networks) to see how to use that group policy file to set up members in your network.

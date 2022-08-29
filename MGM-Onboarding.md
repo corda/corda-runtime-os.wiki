@@ -173,6 +173,20 @@ Then upload this certificate to the Corda cluster. To upload the certificate, ru
 curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL"/certificates/p2p"
 ````
 
+When using the test CA, we should disable the CRL checks. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
+```
+curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
+```
+Stores the version number from the response
+```
+export CONFIG_VERSION=<configuration version>
+```
+
+Using that config version, send the following request which disables CRL checks for the gateway worker.
+```
+curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"revocationCheck\": { \"mode\": \"OFF\" }  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
+```
+
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
 

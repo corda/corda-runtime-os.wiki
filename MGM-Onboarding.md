@@ -239,7 +239,7 @@ This should return a successful response with status `SUBMITTED`. You can check 
 export REGISTRATION_ID=<registration ID>
 curl --insecure -u admin:admin -X GET $API_URL/membership/$MGM_HOLDING_ID/$REGISTRATION_ID
 ```
-This will return the MGM's member info, indicating successful registration.
+Within here you should see registration status as `APPROVED` if all went ok.
 
 ## Configure virtual node as network participant
 At this point, the MGM virtual node must be configured with properties required for P2P messaging. 

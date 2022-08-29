@@ -166,6 +166,7 @@ Then use the fake CA created previously to sign the CSR and create a certificate
 ```bash
 cd $RUNTIME_OS
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
+cd $WORK_DIR
 ````
 
 This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`

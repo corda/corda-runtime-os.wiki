@@ -35,8 +35,8 @@ If you have previously done this, there is no need to regenerate. The existing C
 To create a fake CA under `/tmp/ca`, we can use these commands:
 ```bash
 cd $RUNTIME_OS
-./gradlew :applications:tools:p2p-test:fake-ca:appJar
-java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca ca
+./gradlew :applications:tools:p2p-test:fake-ca:clean :applications:tools:p2p-test:fake-ca:appJar
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca -a RSA -s 3072 ca
 ```
 
 Output will be something like `Wrote CA root certificate to /tmp/ca/ca/root-certificate.pem`. You will need to use this again so take note of the file location.

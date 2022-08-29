@@ -19,7 +19,7 @@ export API_URL='https://'$RPC_HOST':'$RPC_PORT'/api/v1'
 
 Set the working directory for storing temporary files.
 ```
-export WORK_DIR=~/Desktop/register-member.
+export WORK_DIR=~/Desktop/register-member
 ```
 
 Set the MGM properties (this is only necessary if you need to export the group policy file if you haven't already done so)

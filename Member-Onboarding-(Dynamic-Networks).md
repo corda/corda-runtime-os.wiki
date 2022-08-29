@@ -68,7 +68,7 @@ The result contains the `CPI checksum`. Save this for the next step.
 
 ## Create a virtual node for the member
 ```
-export CPI_CHECKSUM=9961EEA8E62E
+export CPI_CHECKSUM=<CPI checksum>
 curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "C=GB, L=London, O=Alice"  } }' $API_URL/virtualnode
 ```
 The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for use in subsequent steps.

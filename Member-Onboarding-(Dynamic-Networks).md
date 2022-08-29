@@ -28,6 +28,11 @@ export MGM_API_URL="https://localhost:8888/api/v1"
 export MGM_HOLDING_ID=<MGM Holding ID>
 ```
 
+Set the path to your local clone of `corda-runtime-os`
+```
+export RUNTIME_OS=~/dev/corda-runtime-os
+```
+
 ## Build and upload a CPI
 A running MGM is required to onboard members. If you have already followed https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding you can skip the first two steps here to export a group policy file.
 
@@ -45,6 +50,7 @@ Build the CPI using the corda-cli packaging plugin. See this README.md for more 
 
 Alternatively, for testing purposes the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
 ```
+cd $RUNTIME_OS
 ./gradlew testing:cpbs:calculator:build
 cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
 cd $WORK_DIR
@@ -140,7 +146,9 @@ LwkiaZXc
 
 Then use the fake CA created previously to sign the CSR and create a certificate:
 ```bash
+cd $RUNTIME_OS
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
+cd $WORK_DIR
 ````
 
 This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`

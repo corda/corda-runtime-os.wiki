@@ -107,7 +107,7 @@ Replace `<holding identity ID>` with the ID from the previous step.
 ```
 export MGM_HOLDING_ID=<holding identity ID>
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/SESSION_INIT
-curl --insecure -u admin:admin -X POST $API_URL'/keys/'$MGM_HOLDING_ID'/alias/'$HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
+curl --insecure -u admin:admin -X POST $API_URL'/keys/'$MGM_HOLDING_ID'/alias/'$MGM_HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
 ```
 The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 ```

@@ -219,6 +219,15 @@ This will send a join request to the MGM, the response should be `SUBMITTED`.
 }
 ```
 
+This should return a successful response with status SUBMITTED. You can check if your MGM was onboarded successfully by check the status of the registration request.
+
+```
+export REGISTRATION_ID=<registration ID>
+curl --insecure -u admin:admin -X GET $API_URL/membership/$MGM_HOLDING_ID/$REGISTRATION_ID
+```
+
+Within here you should see registration status as APPROVED if all went ok.
+
 After the registration, you can use the look up functions provided by the `MemberLookupRpcOps` to make sure that your member can see other members and has `ACTIVE` membership status.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/members/$HOLDING_ID

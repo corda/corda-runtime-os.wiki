@@ -100,12 +100,14 @@ The result contains the `CPI checksum`. Save this for the next step.
 export CPI_CHECKSUM=<CPI checksum>
 curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "C=GB, L=London, O=MGM"  } }' $API_URL/virtualnode
 ```
-The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for use in subsequent steps.
-
-## Assign soft HSM and generate session initiation key pair
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
 export MGM_HOLDING_ID=<holding identity ID>
+```
+The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for use in subsequent steps.
+
+## Assign soft HSM and generate session initiation key pair
+```
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/SESSION_INIT
 curl --insecure -u admin:admin -X POST $API_URL'/keys/'$MGM_HOLDING_ID'/alias/'$MGM_HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
 ```

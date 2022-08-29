@@ -172,16 +172,13 @@ sessionKeyId refers to the session key ID previously generated in this guide.
 
 
 Configure the endpoint URL by replacing <Endpoint URL> with the endpoint of the p2p gateway. 
-```
-export ENDPOINT_URL=<Endpoint URL>
-```
 If you are testing in a single cluster this value isn't important so you can set something like `https://localhost:8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway URL. For example, `https://corda-p2p-gateway-worker.corda-cluster-a:8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
 ```
 export REGISTRATION_CONTEXT='{
   "corda.session.key.id": "'$SESSION_KEY_ID'",
   "corda.ledger.keys.0.id": "'$LEDGER_KEY_ID'",
   "corda.ledger.keys.0.signature.spec": "CORDA.ECDSA.SECP256R1",
-  "corda.endpoints.0.connectionURL": "'$ENDPOINT_URL'",
+  "corda.endpoints.0.connectionURL": "https://'$P2P_GATEWAY_HOST':'$P2P_GATEWAY_PORT'",
   "corda.endpoints.0.protocolVersion": "1"
 }'
 ```

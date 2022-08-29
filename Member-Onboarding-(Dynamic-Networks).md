@@ -77,11 +77,12 @@ export X500_NAME="C=GB, L=London, O=Alice"
 curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "'$X500_NAME'"  } }' $API_URL/virtualnode
 ```
 The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for use in subsequent steps.
-
-## Assign HSM and generate key pairs
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
 export HOLDING_ID=<holding identity ID>
+```
+## Assign HSM and generate key pairs
+```
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$HOLDING_ID/SESSION_INIT
 curl --insecure -u admin:admin -X POST $API_URL'/keys/'$HOLDING_ID'/alias/'$HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
 ```

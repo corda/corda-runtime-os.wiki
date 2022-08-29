@@ -6,7 +6,6 @@ To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for
 ## Set variables to be used in later commands
 Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
 ```
-```
 export RPC_HOST=localhost
 export RPC_PORT=8888
 export P2P_GATEWAY_HOST=localhost

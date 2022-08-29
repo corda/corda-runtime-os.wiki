@@ -237,7 +237,7 @@ curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "r
 This should return a successful response with status `SUBMITTED`. You can check if your MGM was onboarded successfully by check the status of the registration request.  
 ```
 export REGISTRATION_ID=<registration ID>
-curl --insecure -u admin:admin -X GET $API_URL/membership/$HOLDING_ID/$REGISTRATION_ID
+curl --insecure -u admin:admin -X GET $API_URL/membership/$MGM_HOLDING_ID/$REGISTRATION_ID
 ```
 This will return the MGM's member info, indicating successful registration.
 

@@ -3,21 +3,19 @@ This page describes the onboarding process for dynamic members.
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
-Forward the RPC worker port to enable local RPC requests.
-```
-kubectl port-forward --namespace corda deployment/corda-rpc-worker 8888
-```
-
 ## Set variables to be used in later commands
-Set the RPC API URL. This may vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
+Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
 ```
-export API_URL="https://localhost:8888/api/v1"
 ```
-
-Set the P2P Gateway host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
-```
+export RPC_HOST=localhost
+export RPC_PORT=8888
 export P2P_GATEWAY_HOST=localhost
 export P2P_GATEWAY_PORT=8080
+```
+
+Set the RPC API URL. This may vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
+```
+export API_URL='https://'$RPC_HOST':'$RPC_PORT'/api/v1'
 ```
 
 Set the working directory for storing temporary files.
@@ -77,8 +75,6 @@ The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
 export HOLDING_ID=<holding identity ID>
-```
-```
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$HOLDING_ID/SESSION_INIT
 curl --insecure -u admin:admin -X POST $API_URL'/keys/'$HOLDING_ID'/alias/'$HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
 ```
@@ -185,7 +181,7 @@ export REGISTRATION_CONTEXT='{
 
 ## Register members
 
-To register a member, run the following command. Replace `<registration context>` with the context block from the previous step.  
+To register a member, run the following command.  
 ```
 curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": '$REGISTRATION_CONTEXT' } }' $API_URL/membership/$HOLDING_ID
 ```

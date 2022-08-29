@@ -19,7 +19,7 @@ export API_URL='https://'$RPC_HOST':'$RPC_PORT'/api/v1'
 
 Set the working directory for storing temporary files.
 ```
-export WORK_DIR=~/Desktop/register-mgm.
+export WORK_DIR=~/Desktop/register-mgm
 ```
 
 Set the path to your local clone of `corda-runtime-os`

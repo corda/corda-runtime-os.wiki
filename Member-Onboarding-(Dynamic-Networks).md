@@ -223,7 +223,7 @@ This should return a successful response with status SUBMITTED. You can check if
 
 ```
 export REGISTRATION_ID=<registration ID>
-curl --insecure -u admin:admin -X GET $API_URL/membership/$MGM_HOLDING_ID/$REGISTRATION_ID
+curl --insecure -u admin:admin -X GET $API_URL/membership/$HOLDING_ID/$REGISTRATION_ID
 ```
 
 Within here you should see registration status as APPROVED if all went ok.

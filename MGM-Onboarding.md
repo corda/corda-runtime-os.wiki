@@ -74,10 +74,10 @@ The above `README.md` suggests piping the output of the group policy plugin into
 Alternatively, for testing purposes the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
 ```
 cd $RUNTIME_OS
-./gradlew testing:cpbs:calculator:build
-cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
+./gradlew testing:cpbs:mgm:build
+cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
 cd $WORK_DIR
-zip calculator-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
+zip mgm-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 ```
 
 Upload the CPI.

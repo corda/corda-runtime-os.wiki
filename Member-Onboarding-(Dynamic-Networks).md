@@ -196,8 +196,9 @@ If you are testing in a single cluster this value isn't important so you can set
 ```
 export REGISTRATION_CONTEXT='{
   "corda.session.key.id": "'$SESSION_KEY_ID'",
+  "corda.session.key.signature.spec": "SHA256withECDSA",
   "corda.ledger.keys.0.id": "'$LEDGER_KEY_ID'",
-  "corda.ledger.keys.0.signature.spec": "CORDA.ECDSA.SECP256R1",
+  "corda.ledger.keys.0.signature.spec": "SHA256withECDSA",
   "corda.endpoints.0.connectionURL": "https://'$P2P_GATEWAY_HOST':'$P2P_GATEWAY_PORT'",
   "corda.endpoints.0.protocolVersion": "1"
 }'

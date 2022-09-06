@@ -58,7 +58,7 @@ Below are samples of group policy files for each of the three scenarios describe
   "fileFormatVersion": 1,
   "groupId": "CREATE_ID",
   "registrationProtocol": "net.corda.membership.impl.registration.mgm.MGMOnboardService",
-  "synchronisationProtocol": "net.corda.membership.synchronisation.MgmSynchronisationService"
+  "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MgmSynchronisationServiceImpl"
 }
 ```
 
@@ -68,7 +68,7 @@ Or with optional parameters:
   "fileFormatVersion": 1,
   "groupId": "CREATE_ID",
   "registrationProtocol": "net.corda.membership.impl.registration.mgm.MGMOnboardService",
-  "synchronisationProtocol": "net.corda.membership.synchronisation.MgmSynchronisationService",
+  "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MgmSynchronisationServiceImpl",
   "protocolParameters": {
     "foo": "bar"
   }
@@ -84,7 +84,7 @@ Note: Certificates and keys are edited for readability. A full sample can be see
   "fileFormatVersion": 1,
   "groupId": "f3676687-ab69-4ca1-a17b-ab20b7bc6d03",
   "registrationProtocol": "net.corda.membership.impl.registration.dynamic.MemberRegistrationService",
-  "synchronisationProtocol": "net.corda.membership.synchronisation.MemberSynchronisationService",
+  "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "protocolParameters": {
     "sessionKeyPolicy": "Combined"
   },
@@ -140,7 +140,7 @@ Note: Certificates and keys are editted for readability. A full sample can be se
   "fileFormatVersion": 1,
   "groupId": "7c5d6948-e17b-44e7-9d1c-fa4a3f667cad",
   "registrationProtocol": "net.corda.membership.impl.registration.staticnetwork.StaticMemberRegistrationService",
-  "synchronisationProtocol": "net.corda.membership.impl.sync.staticnetwork.StaticMemberSyncService",
+  "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "protocolParameters": {
     "sessionKeyPolicy": "Combined",
     "staticNetwork": {

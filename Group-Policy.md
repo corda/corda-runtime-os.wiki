@@ -84,7 +84,7 @@ Note: Certificates and keys are edited for readability. A full sample can be see
   "fileFormatVersion": 1,
   "groupId": "f3676687-ab69-4ca1-a17b-ab20b7bc6d03",
   "registrationProtocol": "net.corda.membership.impl.registration.dynamic.MemberRegistrationService",
-  "synchronisationProtocol": "net.corda.membership.impl.sync.dynamic.MemberSyncService",
+  "synchronisationProtocol": "net.corda.membership.synchronisation.MemberSynchronisationService",
   "protocolParameters": {
     "sessionKeyPolicy": "Combined"
   },
@@ -199,7 +199,7 @@ Note: Certificates and keys are editted for readability. A full sample can be se
   "fileFormatVersion": 1,
   "groupId": "2a7bbd3a-1230-4525-9857-0b2cda113580",
   "registrationProtocol": "net.corda.membership.impl.registration.dynamic.MemberRegistrationService",
-  "synchronisationProtocol": "net.corda.membership.impl.sync.dynamic.MemberSyncService",
+  "synchronisationProtocol": "net.corda.membership.synchronisation.MemberSynchronisationService",
   "protocolParameters": {
     "sessionKeyPolicy": "Combined"
   },

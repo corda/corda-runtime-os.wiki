@@ -58,7 +58,7 @@ Below are samples of group policy files for each of the three scenarios describe
   "fileFormatVersion": 1,
   "groupId": "CREATE_ID",
   "registrationProtocol": "net.corda.membership.impl.registration.mgm.MGMOnboardService",
-  "synchronisationProtocol": "net.corda.membership.impl.sync.mgm.MGMSyncService"
+  "synchronisationProtocol": "net.corda.membership.synchronisation.MgmSynchronisationService"
 }
 ```
 
@@ -68,7 +68,7 @@ Or with optional parameters:
   "fileFormatVersion": 1,
   "groupId": "CREATE_ID",
   "registrationProtocol": "net.corda.membership.impl.registration.mgm.MGMOnboardService",
-  "synchronisationProtocol": "net.corda.membership.impl.sync.mgm.MGMSyncService",
+  "synchronisationProtocol": "net.corda.membership.synchronisation.MgmSynchronisationService",
   "protocolParameters": {
     "foo": "bar"
   }

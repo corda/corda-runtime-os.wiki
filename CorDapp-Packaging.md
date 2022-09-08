@@ -45,7 +45,7 @@ We need to generate a code signing key for signing the CPI. This key can be gene
     ```shell
     keytool -genkeypair -alias "signing key 1" -keystore signingkeys.pfx -storepass "keystore password" -dname "cn=CPI Plugin Example - Signing Key 1, o=R3, L=London, c=GB" -keyalg RSA -storetype pkcs12 -validity 4000
     ```
-1. If we are using the gradle plugin default signing key, we need to improt it into our key store. Save the following text into a file named `gradle-plugin-default-key.pem`
+1. If we are using the gradle plugin default signing key, we need to import it into our key store. Save the following text into a file named `gradle-plugin-default-key.pem`
     ```text
     -----BEGIN CERTIFICATE-----
     MIIB7zCCAZOgAwIBAgIEFyV7dzAMBggqhkjOPQQDAgUAMFsxCzAJBgNVBAYTAkdC

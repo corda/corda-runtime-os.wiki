@@ -133,7 +133,7 @@ export TLS_KEY_ID=<TLS Key ID>
 Next, we must create a certificate for the TLS key pair. 
 First create a CSR. To generate a certificate request, we can run:
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=CordaOperator, C=GB, L=London", "certificateRole": "TLS", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "certificateRole": "TLS", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
 ```
 
 If you inspect the file `request1.csr` you should see something that resembles the following: 

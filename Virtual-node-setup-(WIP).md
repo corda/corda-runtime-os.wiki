@@ -68,7 +68,7 @@ KEY_ID_TLS=$(curl -k -u admin:admin -X POST -H "Content-Type: application/json" 
 # Generating a CSR
 To generate a certificate request, we can run:
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=Alice C=Uk", "certificateRole": "TLS"}' "https://localhost:8888/api/v1/certificates/$TLS_ENTITY/$KEY_ID_TLS" > /tmp/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500name": "CN=Alice C=Uk"}' "https://localhost:8888/api/v1/certificates/$TLS_ENTITY/$KEY_ID_TLS" > /tmp/request1.csr
 ```
 
 # Sign the CSR

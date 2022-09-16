@@ -226,7 +226,7 @@ curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "r
   "corda.ecdh.key.id": "D2FAF709052F",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
-  "corda.group.protocol.p2p.mode": "AUTHENTICATION_ENCRYPTION",
+  "corda.group.protocol.p2p.mode": "Authenticated_Encryption",
   "corda.group.key.session.policy": "Distinct",
   "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",

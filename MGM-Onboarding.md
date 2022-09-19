@@ -202,7 +202,7 @@ export REGISTRATION_CONTEXT='{
   "corda.ecdh.key.id": "'$SESSION_KEY_ID'",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
-  "corda.group.protocol.p2p.mode": "AUTHENTICATION_ENCRYPTION",
+  "corda.group.protocol.p2p.mode": "Authenticated_Encryption",
   "corda.group.key.session.policy": "Combined",
   "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",

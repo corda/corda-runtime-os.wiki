@@ -10,6 +10,82 @@ providing a single threaded response for event handling.  Such events can be (bu
 By providing this simple state machine components can expect all incoming events to be provided from 
 within a single thread.  This removes the need for some concurrency handling.
 
+## Lifecycle vs Resource
+
+In the library there are two distinct types which are provided: `Lifecycle` and `Resource`.  Each type
+has different semantics and different expectations around usage.
+
+### Lifecycle
+
+The `Lifecycle` is primarily designed for long-lived objects, for example, system components (OSGi singletons).
+
+These objects will likely be started and primarily run the lifetime of the application.  They should, however, be
+capable of stopping and then starting again, if necessary.  It is not expected that they would ever be "closed" as
+the only time a `Lifecycle` object should be "done" is at application exit.
+
+For the most recent updates see the [Lifecycle API](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/libs/lifecycle/lifecycle/src/main/kotlin/net/corda/lifecycle/Lifecycle.kt)
+
+```
+/**
+ * This interface defines a component it can [start] and [stop] and be used as a try-with-resource as
+ *
+ * ```kotlin
+ * object: Lifecycle { ... }.use { lifecycle -> ... }
+ * ```
+ *
+ * When the component goes out of scope, [close] is automatically called, hence [stop].
+ */
+interface Lifecycle {
+    /**
+     * Override to define how the component starts.
+     *
+     * It should be safe to call start multiple times without side effects.
+     */
+    fun start()
+
+    /**
+     * Override to define how the component stops: close and release resources in this method.
+     *
+     * It should be safe to call stop multiple times without side effects.
+     */
+    fun stop()
+}
+```
+
+### Resource
+
+By contrast, a `Resource` is designed to be created, used, then closed. And, if necessary, created again.
+An example of resources would be subscriptions, which need to be recreated when relevant configuration changes 
+or when restarting a component.
+
+Note that resources don't have `start`/`stop` semantics.  They are expected to be running upon creation and 
+will continue running until `close` is called, at which point they cannot be started again.
+
+For the most recent updates see the [Resource API](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/libs/lifecycle/lifecycle/src/main/kotlin/net/corda/lifecycle/Resource.kt)
+
+```
+/**
+ * This interface defines a resource owned and controlled by a component.
+ * It can [start] and [close] and be used as a try-with-resource as
+ *
+ * ```kotlin
+ * object: Lifecycle { ... }.use { lifecycle -> ... }
+ * ```
+ *
+ * When the resource goes out of scope, [close] is automatically called
+ */
+interface Resource : AutoCloseable {
+    /**
+     * Automatically called when this resource is out of try-with-resource scope.
+     *
+     * Further, it is not expected that a closed object should be restarted.
+     *
+     * See [AutoCloseable.close]
+     */
+    override fun close()
+}
+```
+
 ## Configuration management using lifecycles
 
 Configuration management is one of the most common use cases of the lifecycle updates that a component

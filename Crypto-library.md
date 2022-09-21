@@ -117,10 +117,11 @@ The CorDapp and RPC API don't have direct access to the lower implementations as
 
 Public API:
 
-| Module             | Description                                                  |
-| ------------------ | ------------------------------------------------------------ |
-| corda-crypto       | contains basic crypto primitives available for CorDapps and services targeting CorDapps directly as well as definitions for the `DigestService` and `SignatureVerificationService`. |
-| corda-cipher-suite | contains low level definitions that are required in order to implement integrations with various HSMs or extend capabilities of the Crypto Library. These definitions _must not be made available_ for CorDapp level APIs |
+| Module                  | Description                                                  |
+| ----------------------- | ------------------------------------------------------------ |
+| corda-crypto            | The module defines  basic crypto primitives (mostly used as return values or function arguments) available for CorDapps and services targeting CorDapps directly as well as definitions for the `DigestService` and `SignatureVerificationService`. |
+| corda-cipher-suite      | The module defines  low level definitions that are required in order to implement integrations with various HSMs or extend capabilities of the Crypto Library. These definitions _must not be made available_ for CorDapp level APIs |
+| corda-crypto-extensions | The module defines low-level services that can be used to extend functionality of the Corda Crypto Library by implementing them in a CPK. |
 
 
 

@@ -221,7 +221,7 @@ This will send a join request to the MGM, the response should be `SUBMITTED`.
 }
 ```
 
-This should return a successful response with status SUBMITTED. You can check if your MGM was onboarded successfully by check the status of the registration request.
+This should return a successful response with status SUBMITTED. You can check if your member was onboarded successfully by checking the status of the registration request.
 
 ```
 export REGISTRATION_ID=<registration ID>

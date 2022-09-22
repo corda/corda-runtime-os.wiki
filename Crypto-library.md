@@ -28,7 +28,7 @@ By default we'll ship only one crypto worker set with the SOFT HSM configured in
 
 ### Key Security Levels
 
-As many HSM require additional setup steps or allow access only to a songle device of the same make from the same host there will be three levels of the key security:
+As many HSM require additional setup steps or allow access only to a single device of the same make from the same host there will be three levels of the key security:
 
 1. **Standard** which will use a AES wrapping keys per each tenant persisted in the database, those wrapping keys will be encrypted in turn using master AES key. provided as a Corda configuration secret. The encrypted private keys are persisted in the database.
 2. **High** which will double encrypt the private keys using the wrapping keys as defined in the Standard level plus using an HSM for the second encryption pass. The encrypted private keys are still persisted in the database. _This level is for the majority of customers which want have high level protection but don't want the complexity of managing multiple crypto worker sets_.

@@ -22,7 +22,7 @@ Corda 5 is a multi-tenanted system where the tenant is defined in terms of a mem
 
 ### Crypto Worker Sets
 
-To avoid configuring too many diffrent variant of crypto worker (for each possible combination of HSM which is not possible) there will be a concept of a crypto worker set (where each differently configured crypto worker will be defined as a set) plus each set will handle ONLY one implementation of HSM be it the SOFT or any other hardware HSM.
+To avoid configuring too many different variant of crypto worker (for each possible combination of HSM which is not possible) there will be a concept of a crypto worker set (where each differently configured crypto worker will be defined as a set) plus each set will handle ONLY one implementation of HSM be it the SOFT or any other hardware HSM.
 
 By default we'll ship only one crypto worker set with the SOFT HSM configured in the "Standard" security level, see bellow for the details.
 

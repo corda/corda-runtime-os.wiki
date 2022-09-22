@@ -22,7 +22,7 @@ Corda 5 is a multi-tenanted system where the tenant is defined in terms of a mem
 
 ### Crypto Worker Sets
 
-To avoid configuring too many diffrent variant of crypto worker (for each possible combination of HSM which is not possible) there will be a concep of a crypto worker set (where each differently configured crypto worker will be defined as a set) plus each set will handle ONLY one implementation of HSM be it the SOFT or any other hardware HSM.
+To avoid configuring too many diffrent variant of crypto worker (for each possible combination of HSM which is not possible) there will be a concept of a crypto worker set (where each differently configured crypto worker will be defined as a set) plus each set will handle ONLY one implementation of HSM be it the SOFT or any other hardware HSM.
 
 By default we'll ship only one crypto worker set with the SOFT HSM configured in the "Standard" security level, see bellow for the details.
 
@@ -40,7 +40,7 @@ The security and loss of service risks are defined only for the new High level o
 
 ### Security Risks
 
-The risks for the "**Highg**" level are that the JAVA key implemntations don't allow for their easy destruction and JVM in general doesn't prevent the process memory being swapped to the disk.
+The risks for the "**High**" level are that the JAVA key implemntations don't allow for their easy destruction and JVM in general doesn't prevent the process memory being swapped to the disk.
 
 The **mitigation** is that the operations which expose the private keys in memory are done in dedicated worker which doesn't have any user code and can be secured on infrastructure level.
 

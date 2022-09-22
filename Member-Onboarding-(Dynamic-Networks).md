@@ -1,4 +1,4 @@
-This page describes the onboarding process for dynamic members.
+This page describes the onboarding process for dynamic members. To understand the basic concept behind the dynamic network, see the  [Membership](../Membership) wiki.
 
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
@@ -34,7 +34,7 @@ export RUNTIME_OS=~/dev/corda-runtime-os
 ```
 
 ## Build and upload a CPI
-A running MGM is required to onboard members. If you have already followed https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding you can skip the first two steps here to export a group policy file.
+A running MGM is required to onboard members. You can find the instruction on how to do so in the [MGM Onboarding](../MGM-Onboarding). If you followed those steps and saved the Group Policy file, you can skip the first two steps to export a group policy file.
 
 Create a directory to store your files.
 ```
@@ -46,7 +46,7 @@ Create a GroupPolicy.json by exporting it using the MGM. Copy this file into the
 curl --insecure -u admin:admin -X GET $MGM_API_URL/mgm/$MGM_HOLDING_ID/info > $WORK_DIR/GroupPolicy.json
 ```
 
-Build the CPI using the corda-cli packaging plugin. See this README.md for more details: https://github.com/corda/corda-runtime-os/tree/release/os/5.0/tools/plugins/package
+Build the CPI using the `corda-cli` packaging plugin. See this [README.md](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/package/README.md) for more details.
 
 Alternatively, for testing purposes the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
 ```

@@ -2,43 +2,48 @@ This page describes how to build and deploy Corda 5 to a local Kubernetes cluste
 
 # Create a Kubernetes cluster
 
-To create a cluster, do one of the following:
-* macOS and Windows users — [follow the installation for Docker Desktop](#install-and-configure-Docker-Desktop-macOS-and-Windows). 
-* Linux users — [follow the installation for minikube](#install-minikube-linux). 
+The following instructions assume that you have a single-node Kubernetes cluster running with a Docker daemon.
+Two options that meet these requirements and have been tested with these instructions are:
 
-## Install and configure Docker Desktop (macOS and Windows)
+* [Docker Desktop](#install-and-configure-docker-desktop)
+* [minikube](#install-minikube)
+
+Docker Desktop provides a simpler user experience but commercial use in larger enterprises requires a paid subscription.
+See [Do I need to pay to use Docker Desktop?](https://docs.docker.com/desktop/faqs/general/#do-i-need-to-pay-to-use-docker-desktop) for more details.
+
+## Install and configure Docker Desktop
 
 1. Install Docker Desktop.
    * [macOS](https://docs.docker.com/desktop/mac/install/)
    * [Windows](https://docs.docker.com/desktop/windows/install/)
+   * [Linux](https://docs.docker.com/desktop/install/linux-install/)
 2. [Enable Kubernetes](https://docs.docker.com/desktop/kubernetes/#enable-kubernetes) in Preferences.
 3. Configure your Kubernetes cluster with at least 6 CPU and 8 GB RAM.
-   * For macOS, configure the [resources](https://docs.docker.com/desktop/mac/#resources) in the Docker Desktop Preferences.
-   * For Windows, configure the WSL settings in the [.wslconfig](https://docs.microsoft.com/en-us/windows/wsl/wsl-config#example-wslconfig-file) file.
+   * For macOS, configure the [resources](https://docs.docker.com/desktop/settings/mac/#resources) in the Docker Desktop Preferences.
+   * For Linux, configure the [resources](https://docs.docker.com/desktop/settings/linux/#resources) in the Docker Desktop Preferences.
+   * For Windows, configure the WSL settings in the [.wslconfig](https://docs.microsoft.com/en-us/windows/wsl/wsl-config#configuration-setting-for-wslconfig) file.
 
-## Install minikube (Linux)
+## Install minikube
 
 1. Install [minikube](https://minikube.sigs.k8s.io/docs/start/).
-2. Start minikube with 8 GB memory and 6 CPUs:
-    ```bash
+2. Start minikube with at least 8 GB memory and 6 CPUs:
+
+    ```sh
     minikube start --memory 8000 --cpus 6
     ```
-3. You may additionally want to add (and/or check you haven’t already aliased kubectl):
-    ```
+
+3. If you don't already have the `kubectl` CLI installed, set up the following alias:
+
+    ```sh
     alias kubectl="minikube kubectl --"
     ```
-4. Activate CLI completion
-    ```bash
-    # kubectl completion --help
-    source <(kubectl completion bash)
-    ```
-
 # Setup for Helm installation
 
 ## Install Helm
 
 1. [Install the Helm CLI](https://helm.sh/docs/intro/install/).
 2. Activate CLI completion
+
     ```bash
     # helm completion --help
     source <(helm completion bash)
@@ -46,25 +51,28 @@ To create a cluster, do one of the following:
 
 ## Create a Kubernetes namespace
 
-If you have multiple Kubernetes clusters, ensure that you are targeting the correct context. You can list contexts you have defined with:
+1. If you have multiple Kubernetes clusters, ensure that you are targeting the `kubectl` context for the correct cluster.
+    You can list contexts you have defined with:
 
-```
-kubectl config get-contexts
-```
+    ```sh
+    kubectl config get-contexts
+    ```
 
-The current context is marked with an asterisk. You can switch context, for example:
+    The current context is marked with an asterisk.
+    You can switch context, for example:
 
-```
-kubectl config use-context docker-desktop
-```
+    ```sh
+    kubectl config use-context docker-desktop
+    ```
 
-If you are using Docker Desktop, you can also switch context via the Kubernetes sub-menu.
+    If you are using Docker Desktop, you can also switch context via the Kubernetes sub-menu.
 
-To create a namespace to contain your Corda deployment:
+2. Create a namespace to contain your Corda deployment.
+    For example, to create a namespace called `corda` run the command:
 
-```
-kubectl create namespace corda
-```
+    ```sh
+    kubectl create namespace corda
+    ```
 
 The commands that follow all explicitly specify the namespace to use. However, you can reduce the length of your commands by switching the Kubernetes context to use the newly created namespace:
 
@@ -76,79 +84,90 @@ Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an
 
 # Install Corda pre-requisites
 
-Corda requires a PostgreSQL and Kafka instance as pre-requisites. One option to obtain these in a non-production environment is via the umbrella Helm chart in the `corda/corda-dev-helm` GitHub repository. [Clone the repository](https://github.com/corda/corda-dev-helm), change to that directory, and execute the following commands:
+Corda requires a PostgreSQL and Kafka instance as pre-requisites.
+One option to obtain these in a local development environment is via the umbrella Helm chart in the [corda/corda-dev-helm](https://github.com/corda/corda-dev-helm) GitHub repository.
 
-Bash:
+1. Clone the GitHub repository:
 
-```
-helm repo add bitnami https://charts.bitnami.com/bitnami
-helm dependency build charts/corda-dev
-helm upgrade --install prereqs -n corda \
-  charts/corda-dev \
-  --render-subchart-notes \
-  --timeout 10m \
-  --wait 
-```
+    ```sh
+    git clone https://github.com/corda/corda-dev-helm.git
+    cd corda-dev-helm
+    ```
 
-PowerShell:
+2. Pull the child Kafka and PostgreSQL charts provided by Bitnami:
 
-```
-helm repo add bitnami https://charts.bitnami.com/bitnami
-helm dependency build charts/corda-dev
-helm upgrade --install prereqs -n corda `
-  charts/corda-dev `
-  --render-subchart-notes `
-  --timeout 10m `
-  --wait
-```
+    ```sh
+    helm repo add bitnami https://charts.bitnami.com/bitnami
+    helm dependency build charts/corda-dev
+    ```
 
-The `helm repo add` and `helm dependency build` commands pull the child Kafka and PostgreSQL charts provided by Bitnami.
+3. Install the Helm chart:
 
-On the `helm install` command, the `--wait` option ensures all of the pods are ready before returning and the `--render-subchart-notes` option gives you a brief overview of the connection details. The timeout is set to 10 minutes to allow time to pull the images. The process should take significantly less time than this on subsequent installs.
+    ```sh
+    helm install prereqs -n corda charts/corda-dev --render-subchart-notes --timeout 10m --wait
+    ```
+
+    The `--wait` option ensures all of the pods are ready before returning. The `--render-subchart-notes` option gives you a brief overview of the connection details.
+    The timeout is set to 10 minutes to allow time to pull the images from Docker Hub.
+    The process should take significantly less time than this on subsequent installs.
 
 # Build the Corda Docker images
 
-If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
+1. If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
 
-Bash:
-```
-eval $(minikube docker-env)
-```
+    Bash:
 
-PowerShell:
-```
-minikube docker-env --shell=powershell | Invoke-Expression
-```
+    ```bash
+    eval $(minikube docker-env)
+    ```
 
-Assuming you are in the top level of the cloned repo `corda/corda-runtime-os`, run the following command to rebuild all of the images:
+    PowerShell:
 
-```
-./gradlew publishOSGiImage
-```
+    ```pwsh
+    minikube docker-env --shell=powershell | Invoke-Expression
+    ```
+
+2. Clone the [corda/corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host) repository:
+
+    ```sh
+    git clone https://github.com/corda/corda-cli-plugin-host.git
+    git -C corda-cli-plugin-host checkout release/version-1.0.0-DevPreview2
+    ```
+
+3. Clone the [corda/corda-api](https://github.com/corda/corda-api) repository:
+
+    ```sh
+    git clone https://github.com/corda/corda-api.git
+    git -C corda-api checkout release/os/5.0-DevPreview2
+    ```
+
+4. Clone the [corda/corda-runtime-os](https://github.com/corda/corda-runtime-os) repository:
+
+    ```sh
+    git clone https://github.com/corda/corda-runtime-os.git
+    git -C corda-runtime-os checkout release/os/5.0-DevPreview2
+    ```
+
+5. Build all of the Corda Docker images with Gradle in the `corda-runtime-os` repository:
+
+    ```sh
+    cd corda-runtime-os
+    ./gradlew clean publishOSGiImage -PcompositeBuild=true
+    ```
 
 # Install Corda
 
-1. There is a `values.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart. These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart. They also set the initial admin user password to `admin` as currently required for the end-to-end tests to pass.
+There is a `values.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart.
+These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart.
+They also set the initial admin user password to `admin`.
 
-2. Install the chart as follows by running from the root of the `corda-runtime-os` repository:
+1. Install the chart as follows by running from the root of the `corda-runtime-os` repository:
 
-   Bash:
-
-   ```
-   helm install corda -n corda \
-     charts/corda \
-     --values values.yaml \
-     --wait
+   ```sh
+   helm install corda -n corda charts/corda --values values.yaml --wait
    ```
 
-   PowerShell:
-
-   ```
-   helm install corda -n corda `
-     charts/corda `
-     --values values.yaml `
-     --wait
-   ```
+When the command completes, the RPC endpoint should be ready to access.
 
 ## Troubleshooting
 
@@ -230,7 +249,7 @@ minikube dashboard --url
    ```
    Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
    ```
-2. A custom password may be assigned to the intial `admin` user. It can be retrieved as follows:
+2. A custom password may be assigned to the initial `admin` user. It can be retrieved as follows:
 
    Bash:
    ```

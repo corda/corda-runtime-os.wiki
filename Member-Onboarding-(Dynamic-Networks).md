@@ -14,18 +14,13 @@ export P2P_GATEWAY_PORT=8080
 
 Set the RPC API URL. This may vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
 ```
-export API_URL='https://'$RPC_HOST':'$RPC_PORT'/api/v1'
+export API_URL="https://$RPC_HOST:$RPC_PORT/api/v1"
 ```
 
 Set the working directory for storing temporary files.
 ```
 export WORK_DIR=~/Desktop/register-member
-```
-
-Set the MGM properties (this is only necessary if you need to export the group policy file if you haven't already done so)
-```
-export MGM_API_URL="https://localhost:8888/api/v1"
-export MGM_HOLDING_ID=<MGM Holding ID>
+mkdir -p $WORK_DIR
 ```
 
 Set the path to your local clone of `corda-runtime-os`
@@ -36,9 +31,12 @@ export RUNTIME_OS=~/dev/corda-runtime-os
 ## Build and upload a CPI
 A running MGM is required to onboard members. You can find the instruction on how to do so in the [MGM Onboarding](../MGM-Onboarding). If you followed those steps and saved the Group Policy file, you can skip the first two steps to export a group policy file.
 
-Create a directory to store your files.
+Set the MGM properties.
 ```
-mkdir $WORK_DIR
+export MGM_RPC_HOST=localhost
+export MGM_RPC_PORT=8888
+export MGM_API_URL="https://$MGM_RPC_HOST:MGM_RPC_PORT/api/v1"
+export MGM_HOLDING_ID=<MGM Holding ID>
 ```
 
 Create a GroupPolicy.json by exporting it using the MGM. Copy this file into the directory created in the previous step.
@@ -48,35 +46,36 @@ curl --insecure -u admin:admin -X GET $MGM_API_URL/mgm/$MGM_HOLDING_ID/info > $W
 
 Build the CPI using the `corda-cli` packaging plugin. See this [README.md](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/package/README.md) for more details.
 
-Alternatively, for testing purposes the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
+Alternatively, for testing purposes, the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
 ```
 cd $RUNTIME_OS
-./gradlew testing:cpbs:calculator:build
+./gradlew testing:cpbs:calculator:cpb
 cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
 cd $WORK_DIR
 zip calculator-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 ```
 
-Upload the CPI. CPI PATH below is the path the the CPI.
+Upload the CPI.
 ```
-export CPI_PATH=<CPI PATH>
+export CPI_PATH=$WORK_DIR/calculator-5.0.0.0-SNAPSHOT-package.cpb
 curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 ```
-The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
+
+The returned identifier (e.g. the return will look like `{"id":"f0a0f381-e0d6-49d2-abba-6094992cef02"}` and the identifier is the id, or, using jq,, one can run `CPI_ID=$(curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi | jq -r '.id')`) ) is the `CPI ID`, use it below to get the checksum of the CPI.
 ```
 export CPI_ID=<CPI ID>
 curl --insecure -u admin:admin $API_URL/cpi/status/$CPI_ID
 ```
-The result contains the `CPI checksum`. Save this for the next step.
+The result contains the `cpiFileChecksum`. Save this for the next step.
 
 ## Create a virtual node for the member
 Change the X500 name here for your case.
 ```
 export CPI_CHECKSUM=<CPI checksum>
 export X500_NAME="C=GB, L=London, O=Alice"
-curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "'$X500_NAME'"  } }' $API_URL/virtualnode
+curl --insecure -u admin:admin -d '{"request": {"cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "'$X500_NAME'"}}' $API_URL/virtualnode
 ```
-The result contains the `holding identity ID` (e.g. 58B6030FABDD), save this for use in subsequent steps.
+The result contains the `holdingIdentity.shortHash` (e.g. 58B6030FABDD), save this for use in subsequent steps.
 Replace `<holding identity ID>` with the ID from the previous step.
 ```
 export HOLDING_ID=<holding identity ID>
@@ -86,42 +85,42 @@ export HOLDING_ID=<holding identity ID>
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$HOLDING_ID/SESSION_INIT
 curl --insecure -u admin:admin -X POST $API_URL'/keys/'$HOLDING_ID'/alias/'$HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
 ```
-The result contains `session key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
+The result contains `session key ID` (e.g. `id` - 3B9A266F96E2); save this for use in subsequent steps.
 ```
 export SESSION_KEY_ID=<session key ID>
 ```
 
 ```
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$HOLDING_ID/LEDGER
-curl --insecure -u admin:admin -X POST $API_URL'/keys/'$HOLDING_ID'/alias/'$HOLDING_ID'-ledger/category/LEDGER/scheme/CORDA.ECDSA.SECP256R1'
+curl --insecure -u admin:admin -X POST $API_URL/keys/$HOLDING_ID/alias/$HOLDING_ID-ledger/category/LEDGER/scheme/CORDA.ECDSA.SECP256R1
 ```
-The result contains `ledger key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
+The result contains `ledger key ID` (e.g. `id` for example 3B9A266F96E2); save this for subsequent steps.
 ```
 export LEDGER_KEY_ID=<ledger key ID>
 ```
 
 ## Set up the TLS key pair and certificate
-NOTE: This is only necessary if setting up a member on a new cluster. If you are using the same cluster as the MGM, then it's likely you've already set up the TLS key/certificate for the cluster and it is not necessary to do so again. When using cluster level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.
+NOTE: This is only necessary if setting up a member on a new cluster. If you are using the same cluster as the MGM, then it's likely you've already set up the TLS key/certificate for the cluster, and it is not necessary to do so again. When using cluster-level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.
 
-We have to take the same steps that we already did for setting up our MGM to have our locally hosted identities ready for P2P communication. We can re-use the same fake CA that we had created during [MGM Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding#create-a-fake-ca).
+We have to take the same steps that we already did for setting up our MGM to have our locally hosted identities ready for P2P communication. We can re-use the same fake CA we had created during [MGM Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding#create-a-fake-ca).
 
-We can create a TLS key pair in the P2P cluster level using the command:
+We can create a TLS key pair at the P2P cluster level using the command:
 ```
-curl -k -u admin:admin -X POST -H "Content-Type: application/json" $API_URL"/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA"
+curl -k -u admin:admin -X POST -H "Content-Type: application/json" $API_URL/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA
 ```
-The endpoint should return the TLS key ID. Store this key ID.
+The endpoint should return the TLS key ID (`id`). Store this key ID.
 ```
 export TLS_KEY_ID=<TLS Key ID>
 ```
 
 
 Next, we must create a certificate for the TLS key pair. 
-First create a CSR. To generate a certificate request, we can run:
+First, create a CSR. To generate a certificate request, we can run:
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL/certificates/p2p/$TLS_KEY_ID > $WORK_DIR/request1.csr
 ```
 
-If you inspect the file `request1.csr` you should see something that resembles the following: 
+If you inspect the file `request1.csr`, you should see something that resembles the following: 
 ```
 -----BEGIN CERTIFICATE REQUEST-----
 MIIDkjCCAfwCAQAwLjELMAkGA1UEBhMCR0IxDzANBgNVBAcTBkxvbmRvbjEOMAwG
@@ -158,34 +157,34 @@ This should output the location of the signed certificate. For example, `Wrote c
 
 Then upload this certificate to the Corda cluster. To upload the certificate, run:
 ```bash
-curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL"/certificates/p2p"
+curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/p2p
 ````
 
-When using the test CA, we should disable the CRL checks. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
+When using the test CA, we should disable the CRL checks. Again, this only needs to be done once per cluster. First, we need to get the current gateway configuration version.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
 ```
-Stores the version number from the response
+Stores the version number (`version`) from the response
 ```
 export CONFIG_VERSION=<configuration version>
 ```
 
-Using that config version, send the following request which disables CRL checks for the gateway worker.
+Using that config version, send the following request, which disables CRL checks for the gateway worker.
 ```
-curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"revocationCheck\": { \"mode\": \"OFF\" }  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
+curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"revocationCheck\": { \"mode\": \"OFF\" }  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL/config
 ```
 
 ## Configure virtual node as network participant
-At this point, the member virtual node must be configured with properties required for P2P messaging. The order is slightly different to MGM onboarding in that for members, we must do this before registering and for MGMs it is the opposite.
+At this point, the member virtual node must be configured with properties required for P2P messaging. The order is slightly different to MGM onboarding in that for members, we must do this before registering and for MGMs, it is the opposite.
 
 ```bash
-curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "p2pTlsTenantId": "p2p", "sessionKeyId": "'$SESSION_KEY_ID'"}' $API_URL"/network/setup/"$HOLDING_ID
+curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "p2pTlsTenantId": "p2p", "sessionKeyId": "'$SESSION_KEY_ID'"}' $API_URL/network/setup/$HOLDING_ID
 ```
 
-This will setup the locally hosted identity which is required in order for the P2P messaging to work.
-p2pTlsCertificateChainAlias refers to the alias used when importing the TLS certificate.
-p2pTlsTenantId refers to the tenant ID under which the TLS cert was stored ("p2p" for cluster level)
-sessionKeyId refers to the session key ID previously generated in this guide.
+This will set up the locally hosted identity required for the P2P messaging to work.
+`p2pTlsCertificateChainAlias` refers to the alias used when importing the TLS certificate.
+`p2pTlsTenantId` refers to the tenant ID under which the TLS cert was stored ("p2p" for cluster level)
+`sessionKeyId` refers to the session key ID previously generated in this guide.
 
 ## Build registration context
 > The available names for signature-spec are viewable through `KeysRpcOps`. One of them is used as an example below. 
@@ -228,9 +227,9 @@ export REGISTRATION_ID=<registration ID>
 curl --insecure -u admin:admin -X GET $API_URL/membership/$HOLDING_ID/$REGISTRATION_ID
 ```
 
-Within here you should see registration status as APPROVED if all went ok.
+Within here, you should see registration status as APPROVED if all went ok.
 
-After the registration, you can use the look up functions provided by the `MemberLookupRpcOps` to make sure that your member can see other members and has `ACTIVE` membership status.
+After the registration, you can use the look-up functions provided by the `MemberLookupRpcOps` to make sure that your member can see other members and has `ACTIVE` membership status.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/members/$HOLDING_ID
 ```

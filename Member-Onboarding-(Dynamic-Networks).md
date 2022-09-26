@@ -61,7 +61,7 @@ export CPI_PATH=$WORK_DIR/calculator-5.0.0.0-SNAPSHOT-package.cpb
 curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 ```
 
-The returned identifier (e.g. the return will look like `{"id":"f0a0f381-e0d6-49d2-abba-6094992cef02"}` and the identifier is the id, or, using jq,, one can run `CPI_ID=$(curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi | jq -r '.id')`) ) is the `CPI ID`, use it below to get the checksum of the CPI.
+The returned identifier (e.g. the return will look like `{"id":"f0a0f381-e0d6-49d2-abba-6094992cef02"}` and the identifier is the id, or, using jq, one can run `CPI_ID=$(curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi | jq -r '.id')`) ) is the `CPI ID`, use it below to get the checksum of the CPI.
 ```
 export CPI_ID=<CPI ID>
 curl --insecure -u admin:admin $API_URL/cpi/status/$CPI_ID

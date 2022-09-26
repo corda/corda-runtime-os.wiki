@@ -1,4 +1,4 @@
-This page describes the onboarding process for static members.
+This page describes the onboarding process for static members. To understand the basic concept behind the static network, see the  [Membership](../Membership) wiki.
 
 > Note: Static Networks does not require an MGM. If you will need to use an MGM then please follow the instructions for [Dynamic Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding).
 
@@ -8,7 +8,7 @@ To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for
 ## Create the group policy
 Create a directory to store your files.
 ```
-mkdir ~/Desktop/register-member/
+mkdir -p ~/Desktop/register-member/
 ```
 
 Build the `mgm` plugin in the [corda-runtime-os](https://github.com/corda/corda-runtime-os) repo using the following command:
@@ -48,14 +48,14 @@ Upload the CPI:
 curl --insecure -u admin:admin -F upload=@./flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/
 ```
 
-The returned identifier (e.g. f0a0f381-e0d6-49d2-abba-6094992cef02) is the `CPI ID`, use it below to get the checksum of the CPI.
+The returned identifier (e.g. the return will look like `{"id":"f0a0f381-e0d6-49d2-abba-6094992cef02"}` and the identifier is the id, or, using jq, one can run `CPI_ID=$(curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi | jq -r '.id')`) ) is the `CPI ID`, use it below to get the checksum of the CPI
 ```
 curl --insecure -u admin:admin https://localhost:8888/api/v1/cpi/status/<CPI ID>
 ```
 The result contains the `CPI checksum`. Save this for the next step.
 
 ## Create virtual nodes for each member
-Next is to create a virtual node for each members using the `CPI checksum`. Save the `holding identity ID short hash`s obtained from this step.
+Next is to create a virtual node for each member using the `CPI checksum`. Save the `holding identity ID short hash`s obtained from this step.
 ```
 curl --insecure -u admin:admin -d '{ "request": { "cpiFileChecksum": "<CPI checksum>", "x500Name": "<member's name>"  } }' https://localhost:8888/api/v1/virtualnode
 ```

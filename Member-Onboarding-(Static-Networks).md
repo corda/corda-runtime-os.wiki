@@ -1,4 +1,4 @@
-This page describes the onboarding process for static members. To understand the basic concept behind the static network, see the  [Membership](../Membership) wiki.
+This page describes the onboarding process for static members. To understand the basic concept behind the static network, see the  [Membership](../wiki/Membership) wiki.
 
 > Note: Static Networks does not require an MGM. If you will need to use an MGM then please follow the instructions for [Dynamic Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding).
 

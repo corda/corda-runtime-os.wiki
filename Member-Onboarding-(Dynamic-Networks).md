@@ -46,18 +46,22 @@ curl --insecure -u admin:admin -X GET $MGM_API_URL/mgm/$MGM_HOLDING_ID/info > $W
 
 Build the CPI using the `corda-cli` packaging plugin. See this [README.md](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/package/README.md) for more details.
 
-Alternatively, for testing purposes, the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
+Alternatively, for testing purposes, the following commands can be used to build a simple CPI (like the `calculator`). It's better to use the plugin described above though.
+Build the CPB (the calculator in this example) and copy it to the `WORK_DIR`:
 ```
+export CPI_PATH=$WORK_DIR/cpi.cpi
 cd $RUNTIME_OS
 ./gradlew testing:cpbs:calculator:cpb
-cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
+cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $CPI_PATH
+```
+Add the group policy to the cpi file.
+```
 cd $WORK_DIR
-zip calculator-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
+zip $CPI_PATH -j ./GroupPolicy.json
 ```
 
 Upload the CPI.
 ```
-export CPI_PATH=$WORK_DIR/calculator-5.0.0.0-SNAPSHOT-package.cpb
 curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 ```
 

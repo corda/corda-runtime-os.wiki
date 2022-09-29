@@ -1,4 +1,4 @@
-This page describes the onboarding process for dynamic members. To understand the basic concept behind the dynamic network, see the  [Membership](../Membership) wiki.
+This page describes the onboarding process for dynamic members. To understand the basic concept behind the dynamic network, see the  [Membership](../wiki/Membership) wiki.
 
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).

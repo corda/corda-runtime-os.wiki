@@ -196,7 +196,7 @@ Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root C
 export TLS_CA_CERT=<TLS CA PEM Certificate>
 export REGISTRATION_CONTEXT='{
   "corda.session.key.id": "'$SESSION_KEY_ID'",
-  "corda.session.key.id": "'$SESSION_KEY_ID'",
+  "corda.ecdh.key.id": "'$SESSION_KEY_ID'",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "corda.group.protocol.p2p.mode": "Authenticated_Encryption",

@@ -28,13 +28,14 @@ Set the path to your local clone of `corda-runtime-os`
 export RUNTIME_OS=~/dev/corda-runtime-os
 ```
 
-## Select a Certificate Authority
-A certificate authority will be required to generate certificates for keys generated within Corda. This CA will be external to Corda. For the purposes of testing in a development environment, this page will describe the use of a fake CA which is a development tool within `corda-runtime-os`. If using a real CA for testing, sections relating to the fake CA can be skipped. Where relevant, this page will call out alternative steps to take if using a real CA rather than a fake CA.  
+
+## Select a Certificate Authority
+We need a CA to create certificates for keys generated within Corda. This CA will be external to Corda. Initially, this is just for P2P TLS certificates, but in the future, this can also be used for session certificates. This root CA certificate in PEM format will need to be included later when onboarding the MGM. 
+
+For the purposes of testing in a development environment, this page will describe the use of a fake CA which is a development tool within `corda-runtime-os`. If using a real CA for testing, sections relating to the fake CA can be skipped. Where relevant, this page will call out alternative steps to take if using a real CA rather than a fake CA.  
 
 ### Create a fake CA
 _Note: Skip this step if using a real CA._
-
-We need a CA to create certificates. Initially, this is just for P2P TLS certificates, but in the future, this can also be used for session certificates. This root CA certificate in PEM format will need to be included later when onboarding the MGM.
 
 If you have previously done this, there is no need to regenerate. The existing CA is fine to reuse.
 
@@ -176,6 +177,7 @@ At this point you should now have a certificate created based on the CSR exporte
 curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/p2p
 ````
 
+### Optional: Disable CRL checks for fake CA tool
 When using the fake CA dev tool, we should disable the CRL checks. If using a real CA you can skip forward to the next section. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway

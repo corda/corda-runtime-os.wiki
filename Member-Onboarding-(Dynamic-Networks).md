@@ -106,7 +106,7 @@ export LEDGER_KEY_ID=<ledger key ID>
 ## Set up the TLS key pair and certificate
 NOTE: This is only necessary if setting up a member on a new cluster. If you are using the same cluster as the MGM, then it's likely you've already set up the TLS key/certificate for the cluster, and it is not necessary to do so again. When using cluster-level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.
 
-We have to take the same steps that we already did for setting up our MGM to have our locally hosted identities ready for P2P communication. We can re-use the same fake CA we had created during [MGM Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding#create-a-fake-ca).
+We have to take the same steps that we already did for setting up our MGM to have our locally hosted identities ready for P2P communication. If the fake CA tool was used when onboarding the MGM, it should be re-used for members. If a real CA was used for the MGM onboarding, then the same CA should be used for members. ([MGM Onboarding](https://github.com/corda/corda-runtime-os/wiki/MGM-Onboarding#create-a-fake-ca))
 
 We can create a TLS key pair at the P2P cluster level using the command:
 ```
@@ -118,8 +118,7 @@ export TLS_KEY_ID=<TLS Key ID>
 ```
 
 
-Next, we must create a certificate for the TLS key pair. 
-First, create a CSR. To generate a certificate request, we can run:
+Next, we must create a certificate for the TLS key pair. First, create a CSR. This needs to be done regardless of whether you are using a real or fake CA. To generate a certificate request, we can run:
 ```bash
 curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL/certificates/p2p/$TLS_KEY_ID > $WORK_DIR/request1.csr
 ```
@@ -150,21 +149,23 @@ LwkiaZXc
 -----END CERTIFICATE REQUEST-----
 ```
 
-Then use the fake CA created previously to sign the CSR and create a certificate:
+If using the fake CA tool, use that tool to sign the CSR and create a certificate:
 ```bash
 cd $RUNTIME_OS
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
 cd $WORK_DIR
 ````
-
 This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`
 
-Then upload this certificate to the Corda cluster. To upload the certificate, run:
+If using a real CA, take the CSR to the CA so that they can issue a certificate for that CSR.
+
+Once you have a certificate, either from the fake or real CA, upload this certificate to the Corda cluster. To upload the certificate, run:
 ```bash
 curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/p2p
 ````
 
-When using the test CA, we should disable the CRL checks. Again, this only needs to be done once per cluster. First, we need to get the current gateway configuration version.
+### Optional: Disable CRL checks for fake CA tool
+When using the test CA, we should disable the CRL checks. If using a real CA, skip to the next section. Again, this only needs to be done once per cluster. First, we need to get the current gateway configuration version.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
 ```

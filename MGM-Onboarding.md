@@ -28,7 +28,12 @@ Set the path to your local clone of `corda-runtime-os`
 export RUNTIME_OS=~/dev/corda-runtime-os
 ```
 
-## Create a fake CA
+## Select a Certificate Authority
+A certificate authority will be required to generate certificates for keys generated within Corda. This CA will be external to Corda. For the purposes of testing in a development environment, this page will describe the use of a fake CA which is a development tool within `corda-runtime-os`. If using a real CA for testing, sections relating to the fake CA can be skipped. Where relevant, this page will call out alternative steps to take if using a real CA rather than a fake CA.  
+
+### Create a fake CA
+_Note: Skip this step if using a real CA._
+
 We need a CA to create certificates. Initially, this is just for P2P TLS certificates, but in the future, this can also be used for session certificates. This root CA certificate in PEM format will need to be included later when onboarding the MGM.
 
 If you have previously done this, there is no need to regenerate. The existing CA is fine to reuse.
@@ -125,8 +130,7 @@ The endpoint should return the TLS key ID.
 export TLS_KEY_ID=<TLS Key ID>
 ```
 
-Next, we must create a certificate for the TLS key pair. 
-First create a CSR. To generate a certificate request, we can run:
+Next, we must create a certificate for the TLS key pair. Regardless of whether you are using the fake development tool as a CA, or using a real CA, you must first create a CSR. To generate a certificate request, we can run:
 ```bash
 curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
 ```
@@ -159,21 +163,20 @@ LwkiaZXc
 
 (You can view the details of the CSR using the `openssl req -text -noout -verify -in ./request1.csr` command)
 
-Then use the fake CA created previously to sign the CSR and create a certificate:
+At this point, if you are using a real CA, you should take this CSR to the CA in order to request a certificate to be issued. If using the fake CA dev tool, then use the fake CA created previously to sign the CSR and create a certificate:
 ```bash
 cd $RUNTIME_OS
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
 cd $WORK_DIR
 ````
-
 This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`
 
-Then upload this certificate to the Corda cluster. To upload the certificate, run:
+At this point you should now have a certificate created based on the CSR exported from Corda either from a real CA or from the fake CA tool. Upload this certificate to the Corda cluster. To upload the certificate, run:
 ```bash
 curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/p2p
 ````
 
-When using the test CA, we should disable the CRL checks. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
+When using the fake CA dev tool, we should disable the CRL checks. If using a real CA you can skip forward to the next section. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
 ```

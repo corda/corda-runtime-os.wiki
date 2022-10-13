@@ -196,7 +196,7 @@ curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$C
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
 
 
-Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier. When setting the certificate in the curl command, it should all be on one line, so replace new lines with `\n`.
+Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier or the root certificate of the real CA in use for certificate issuance. When setting the certificate in the curl command, it should all be on one line, so replace new lines with `\n`.
 ```
 export TLS_CA_CERT=<TLS CA PEM Certificate>
 export REGISTRATION_CONTEXT='{

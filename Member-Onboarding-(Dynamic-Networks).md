@@ -44,10 +44,9 @@ Create a GroupPolicy.json by exporting it using the MGM. Copy this file into the
 curl --insecure -u admin:admin -X GET $MGM_API_URL/mgm/$MGM_HOLDING_ID/info > $WORK_DIR/GroupPolicy.json
 ```
 
-Build the CPI using the `corda-cli` packaging plugin. See this [README.md](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/package/README.md) for more details.
+Build the CPI using the corda-cli packaging plugin, and pass in the Member CPB, and group policy. See this [CorDapp Packaging](https://github.com/corda/corda-runtime-os/wiki/CorDapp-Packaging) for more details. Be sure to use the above group policy and the CPB you require when following that wiki instructions.
 
-Alternatively, for testing purposes, the following commands can be used to build a simple CPI (like the `calculator`). It's better to use the plugin described above though.
-Build the CPB (the calculator in this example) and copy it to the `WORK_DIR`:
+Previously, the following commands were used to generate a V1 CPI (like the `calculator`). Corda will prevent V1 CPIs from being uploaded soon so these steps are no longer advised and are only here while we are still transitioning to V2 only CPIs. These instructions will be removed from this wiki page in the coming days. Build the CPB (the calculator in this example) and copy it to the `WORK_DIR`:
 ```
 export CPI_PATH=$WORK_DIR/cpi.cpi
 cd $RUNTIME_OS

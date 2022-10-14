@@ -67,11 +67,17 @@ We need to generate a code signing key for signing the CPI. This key can be gene
     ```
 
 ## Prepare a group policy file
- 
-Run this command to generate a group policy file:
+
+Please refer to the group policy wiki page to learn more about the `GroupPolicy.json` file included in CPIs: [Group Policy](../wiki/Group-Policy)
+
+If you intend to run a basic static network setup, you can use the corda-cli mgm plugin to generate a group policy file. For example, you could run this command to generate a group policy file:
 ```shell
 ./corda-cli.sh mgm groupPolicy > TestGroupPolicy.json
 ```
+Refer to the plugin `README.md` for more information on this plugin: [README.md](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/mgm/README.md)
+
+If running a dynamic network, you will need to export the group policy file from the MGM using the HTTP API. Information on how to do this can be found on the [MGM Onboarding](../wiki/MGM-Onboarding#export-group-policy-for-group) wiki page.
+
  
 ## Build a version 2 CPI
  

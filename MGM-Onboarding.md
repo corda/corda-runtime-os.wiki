@@ -69,11 +69,9 @@ echo '{
 }' > $WORK_DIR/GroupPolicy.json
 ```
 
-Build the CPI using the `corda-cli` packaging plugin, and pass in the MGM CPB, and group policy. See this [`README.md`](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/package/README.md) for more details.
+Build the CPI using the `corda-cli` packaging plugin, and pass in the MGM CPB, and group policy. See this [CorDapp Packaging](../wiki/CorDapp-Packaging) for more details. Be sure to use the above group policy and the MGM CPB when following that wiki instructions.
 
-The above `README.md` suggests piping the output of the group policy plugin into the CPI command. Currently this will result in a CPI for a static network member. Instead, use the MGM GroupPolicy previously saved.
-
-Alternatively, for testing purposes, the following commands can be used to build a simple CPI. It's better to use the plugin described above though.
+Previously, the following commands were used to generate a V1 CPI. Corda will prevent V1 CPIs from being uploaded soon so these steps are no longer advised and are only here while we are still transitioning to V2 only CPIs. These instructions will be removed from this wiki page in the coming days.
 ```
 cd $RUNTIME_OS
 ./gradlew testing:cpbs:mgm:build

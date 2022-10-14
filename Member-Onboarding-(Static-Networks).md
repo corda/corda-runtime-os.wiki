@@ -39,7 +39,7 @@ Create a CPI by following the steps outlined here: [CorDapp Packaging](../wiki/C
 When following these steps, be sure to use the group policy file generated previously.
 
 ### CPI V1
-The previously mentioned wiki page creates a V2 CPI. Soon, Corda will validate against V1 CPIs. It is recommended to switch to V2 CPIs at this point, but while we are transitioning to V2 the V1 steps previously used are listed here. These steps will be removed from this doc in the coming days.
+The previously mentioned wiki page creates a V2 CPI. Soon, Corda will validate against V1 CPIs. It is recommended to switch to V2 CPIs at this point, but while we are transitioning fully to V2, the V1 steps previously used are listed here. These steps will be removed from this doc in the coming days.
 
 ```
 ./gradlew testing:cpbs:flow-worker-dev:build

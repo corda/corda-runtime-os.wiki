@@ -33,9 +33,14 @@ To the `corda-cli-plugin-host` repo's `build/plugins` directory. Run the followi
 
 For more options to generate `GroupPolicy` file follow [this](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/tools/plugins/mgm/README.md) readme.
 
-## Upload a CPI
+## Create a CPI
 
-Create a CPI by building the CPB and adding the group policy to it.
+Create a CPI by following the steps outlined here: [CorDapp Packaging](../wiki/CorDapp-Packaging)
+When following these steps, be sure to use the group policy file generated previously.
+
+### CPI V1
+The previously mentioned wiki page creates a V2 CPI. Soon, Corda will validate against V1 CPIs. It is recommended to switch to V2 CPIs at this point, but while we are transitioning to V2 the V1 steps previously used are listed here. These steps will be removed from this doc in the coming days.
+
 ```
 ./gradlew testing:cpbs:flow-worker-dev:build
 cp testing/cpbs/flow-worker-dev/build/libs/flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-member/
@@ -43,9 +48,11 @@ cd ~/Desktop/register-member/
 zip flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 ```
 
-Upload the CPI:
+## Upload the CPI
+The name of the CPI generate will vary depending on your setup. The doc will now continue under the assumption that the CPI is call `myCpi.cpi`, so please replace this with the name of your CPI.
 ```
-curl --insecure -u admin:admin -F upload=@./flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb https://localhost:8888/api/v1/cpi/
+export CPI_PATH=./myCpi.cpi
+curl --insecure -u admin:admin -F upload=@./$CPI_PATH https://localhost:8888/api/v1/cpi/
 ```
 
 The returned identifier (e.g. the return will look like `{"id":"f0a0f381-e0d6-49d2-abba-6094992cef02"}` and the identifier is the id, or, using jq, one can run `CPI_ID=$(curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi | jq -r '.id')`) ) is the `CPI ID`, use it below to get the checksum of the CPI

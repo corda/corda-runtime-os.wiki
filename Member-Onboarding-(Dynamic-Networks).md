@@ -162,9 +162,8 @@ Once you have a certificate, either from the fake or real CA, upload this certif
 ```bash
 curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/p2p
 ````
-
-### Optional: Disable CRL checks for fake CA tool
-When using the test CA, we should disable the CRL checks. If using a real CA, skip to the next section. Again, this only needs to be done once per cluster. First, we need to get the current gateway configuration version.
+### Optional: Disable CRL checks
+When using the fake CA dev tool or if revocation checks are unavailable from the chosen CA, we should disable the CRL checks. If CRL checks are available then this section can be skipped. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
 ```

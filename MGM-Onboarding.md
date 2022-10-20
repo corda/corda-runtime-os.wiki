@@ -175,8 +175,8 @@ At this point you should now have a certificate created based on the CSR exporte
 curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/p2p
 ````
 
-### Optional: Disable CRL checks
-When using the fake CA dev tool or if revocation checks are unavailable from the chosen CA, we should disable the CRL checks. If CRL checks are available then this section can be skipped. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
+### Optional: Disable revocation checks
+If the used CA has not been configured with revocation (e.g. via CRL or OCSP), you can disable revocation checks. By default, revocation checks are enabled. Note that the fake CA dev tool does not support revocation, so if you are using that you will need to disable revocation checks. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
 ```
 curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
 ```
@@ -185,7 +185,7 @@ Stores the version number (in the `version` field) from the response
 export CONFIG_VERSION=<configuration version>
 ```
 
-Using that config version, send the following request, which disables CRL checks for the gateway worker.
+Using that config version, send the following request, which disables revocation checks for the gateway worker.
 ```
 curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"revocationCheck\": { \"mode\": \"OFF\" }  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
 ```

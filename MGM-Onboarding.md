@@ -105,7 +105,7 @@ Replace `<holding identity ID>` with the ID from the previous step (in `holdingI
 export MGM_HOLDING_ID=<holding identity ID>
 ```
 
-## Assign soft HSM and generate session initiation key pair
+## Assign soft HSM, generate session initiation and ecdh key pair
 ```
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/SESSION_INIT
 curl --insecure -u admin:admin -X POST $API_URL/keys/$MGM_HOLDING_ID/alias/$MGM_HOLDING_ID-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1
@@ -113,6 +113,15 @@ curl --insecure -u admin:admin -X POST $API_URL/keys/$MGM_HOLDING_ID/alias/$MGM_
 The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
 ```
 export SESSION_KEY_ID=<session key ID>
+```
+
+```
+curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/PRE_AUTH
+curl --insecure -u admin:admin -X POST $API_URL/keys/$MGM_HOLDING_ID/alias/$MGM_HOLDING_ID-auth/category/PRE_AUTH/scheme/CORDA.ECDSA.SECP256R1
+```
+The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequent steps.
+```
+export ECDH_KEY_ID=<ecdh key ID>
 ```
 
 ## Set up the TLS key pair and certificate
@@ -201,7 +210,7 @@ Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root C
 export TLS_CA_CERT=<TLS CA PEM Certificate>
 export REGISTRATION_CONTEXT='{
   "corda.session.key.id": "'$SESSION_KEY_ID'",
-  "corda.ecdh.key.id": "'$SESSION_KEY_ID'",
+  "corda.ecdh.key.id": "'$ECDH_KEY_ID'",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "corda.group.protocol.p2p.mode": "Authenticated_Encryption",

@@ -124,6 +124,8 @@ The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequen
 export ECDH_KEY_ID=<ecdh key ID>
 ```
 
+The schemes that can be used for ECDH key derivation are the following: ECDSA_SECP256R1, ECDSA_SECP256K1, X25519 and SM2
+
 ## Set up the TLS key pair and certificate
 NOTE: This is only necessary if setting up on a new cluster. When using cluster level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.
 

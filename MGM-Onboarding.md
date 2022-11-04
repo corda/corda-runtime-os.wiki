@@ -114,6 +114,7 @@ The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequen
 ```
 export SESSION_KEY_ID=<session key ID>
 ```
+Note it is possible to use a certifcate in addition to the session initiation key pair (see ../wiki/Session-Certificates.md).
 
 ```
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/PRE_AUTH
@@ -225,7 +226,7 @@ export REGISTRATION_CONTEXT='{
   "corda.group.truststore.tls.0" : "'$TLS_CA_CERT'"
 }'
 ```
-Optionally you can set the session certificate trustroot with the property `corda.group.truststore.session.0`, similar to `corda.group.truststore.tls.0`, however when `corda.group.pki.session` is set to `NoPKI` the session certificates are not validated against a session trustroot. At time of writing session certificates are not supported at the P2P level.
+Optionally you can set the session certificate trustroot with the property `corda.group.truststore.session.0`, similar to `corda.group.truststore.tls.0`, however when `corda.group.pki.session` is set to `NoPKI` the session certificates are not validated against a session trustroot.
 
 ## Register MGM
 ```

@@ -131,7 +131,7 @@ One option to obtain these in a local development environment is via the umbrell
 
     ```sh
     git clone https://github.com/corda/corda-cli-plugin-host.git
-    git -C corda-cli-plugin-host checkout release/version-1.0.0-DevPreview2
+    git -C corda-cli-plugin-host checkout release/version-5.0.0-DevPreview2
     ```
 
 3. Clone the [corda/corda-api](https://github.com/corda/corda-api) repository:

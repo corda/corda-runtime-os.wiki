@@ -281,7 +281,7 @@ Within here you should see registration status as `APPROVED` if all went ok.
 At this point, the MGM virtual node must be configured with properties required for P2P messaging. 
 
 ```bash
-curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "p2pTlsTenantId": "p2p", "sessionKeyId": "'$SESSION_KEY_ID'"}' $API_URL/network/setup/$MGM_HOLDING_ID
+curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "useClusterLevelTlsCertificateAndKey": true, "sessionKeyId": "'$SESSION_KEY_ID'"}' $API_URL/network/setup/$MGM_HOLDING_ID
 ```
 
 This will setup the locally hosted identity, which is required in order for the P2P messaging to work.

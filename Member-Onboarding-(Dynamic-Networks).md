@@ -90,7 +90,7 @@ curl --insecure -u admin:admin -X POST $API_URL'/keys/'$HOLDING_ID'/alias/'$HOLD
 ```
 The result contains `session key ID` (e.g. `id` - 3B9A266F96E2); save this for use in subsequent steps.
 
-Note it is possible to use a certificate in addition to the session initiation key pair (see [Session-Certificates](./Session-Certificates.md)).
+Note it is possible to use a certificate in addition to the session initiation key pair (see [Session-Certificates](../wiki/Session-Certificates.md)).
 ```
 export SESSION_KEY_ID=<session key ID>
 ```

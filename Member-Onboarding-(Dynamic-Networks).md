@@ -89,7 +89,8 @@ curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$HOLDING_ID/SESSION_INI
 curl --insecure -u admin:admin -X POST $API_URL'/keys/'$HOLDING_ID'/alias/'$HOLDING_ID'-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1'
 ```
 The result contains `session key ID` (e.g. `id` - 3B9A266F96E2); save this for use in subsequent steps.
-Note it is possible to use a certificate in addition to the session initiation key pair see [Session-Certificates](./Session-Certificates.md).
+
+Note it is possible to use a certificate in addition to the session initiation key pair (see [Session-Certificates](./Session-Certificates.md)).
 ```
 export SESSION_KEY_ID=<session key ID>
 ```

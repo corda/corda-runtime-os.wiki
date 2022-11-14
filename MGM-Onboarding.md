@@ -5,29 +5,80 @@ To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for
 
 ## Set variables to be used in later commands
 Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 export RPC_HOST=localhost
 export RPC_PORT=8888
 export P2P_GATEWAY_HOST=localhost
 export P2P_GATEWAY_PORT=8080
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+(Using [PowerShell version 7](https://learn.microsoft.com/en-gb/powershell/scripting/install/installing-powershell-on-windows?view=powershell-7.3#msi))
+
+```PowerShell
+$RPC_HOST = "localhost"
+$RPC_PORT = 8888
+$P2P_GATEWAY_HOST = "localhost"
+$P2P_GATEWAY_PORT = 8080
+$AUTH_INFO = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(("admin:admin" -f $username,$password)))
+```
+</details>
+
 
 Set the RPC API URL. This may vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 export API_URL="https://$RPC_HOST:$RPC_PORT/api/v1"
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$API_URL="https://$RPC_HOST`:$RPC_PORT/api/v1"
+```
+</details>
 
 Set the working directory for storing temporary files.
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 export WORK_DIR=~/Desktop/register-mgm
 mkdir -p $WORK_DIR
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$WORK_DIR = "$HOME/register-mgm"
+md $WORK_DIR -Force
+```
+</details>
 
 Set the path to your local clone of `corda-runtime-os`
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 export RUNTIME_OS=~/dev/corda-runtime-os
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
 
+```PowerShell
+$RUNTIME_OS = "~/dev/corda-runtime-os"
+```
+</details>
 
 ## Select a Certificate Authority
 We need a CA to create certificates for keys generated within Corda. This CA will be external to Corda. Initially, this is just for P2P TLS certificates, but in the future, this can also be used for session certificates. This root CA certificate in PEM format will need to be included later when onboarding the MGM. 
@@ -40,11 +91,24 @@ _Note: Skip this step if using a real CA._
 If you have previously done this, there is no need to regenerate. The existing CA is fine to reuse.
 
 To create a fake CA under `/tmp/ca` (note that this will create the CA in a temporary location), we can use these commands:
+<details>
+<summary>Bash</summary>
+
 ```bash
 cd $RUNTIME_OS
 ./gradlew :applications:tools:p2p-test:fake-ca:clean :applications:tools:p2p-test:fake-ca:appJar
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca -a RSA -s 3072 ca
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+cd $RUNTIME_OS
+./gradlew :applications:tools:p2p-test:fake-ca:clean :applications:tools:p2p-test:fake-ca:appJar
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m $env:TEMP\tmp\ca -a RSA -s 3072 ca
+```
+</details>
 
 Output will be something like `Wrote CA root certificate to /tmp/ca/ca/root-certificate.pem`. You will need to use this again, so take note of the file location.
 
@@ -60,7 +124,10 @@ cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
 ```
 
 Create GroupPolicy.json in this directory. This is the group policy file specifically for the MGM. It's a bootstrapping policy file that tells the virtual node how it syncs and is on board and that it should generate a new group ID when installed.
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 echo '{
   "fileFormatVersion" : 1,
   "groupId" : "CREATE_ID",
@@ -68,35 +135,90 @@ echo '{
   "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MgmSynchronisationServiceImpl"
 }' > $WORK_DIR/GroupPolicy.json
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+Add-Content $WORK_DIR/GroupPolicy.json @"
+{
+  "fileFormatVersion" : 1,
+  "groupId" : "CREATE_ID",
+  "registrationProtocol" :"net.corda.membership.impl.registration.dynamic.mgm.MGMRegistrationService",
+  "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MgmSynchronisationServiceImpl"
+}
+"@
+```
+</details>
 
 Build the CPI using the `corda-cli` packaging plugin, and pass in the MGM CPB, and group policy. See this [CorDapp Packaging](../wiki/CorDapp-Packaging) for more details. Be sure to use the above group policy and the MGM CPB when following that wiki instructions.
 
 Previously, the following commands were used to generate a V1 CPI. Corda will prevent V1 CPIs from being uploaded soon so these steps are no longer advised and are only here while we are still transitioning to V2 only CPIs. These instructions will be removed from this wiki page in the coming days.
-```
-cd $RUNTIME_OS
-./gradlew testing:cpbs:mgm:build
-cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
+<details>
+<summary>Bash</summary>
+
+```bash
 cd $WORK_DIR
 zip mgm-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+cd $WORK_DIR
+mv mgm-5.0.0.0-SNAPSHOT-package.cpb mgm-5.0.0.0-SNAPSHOT-package.zip
+Compress-Archive -update GroupPolicy.json mgm-5.0.0.0-SNAPSHOT-package.zip
+mv mgm-5.0.0.0-SNAPSHOT-package.zip mgm-5.0.0.0-SNAPSHOT-package.cpb
+```
+</details>
 
 Upload the CPI.
-```
-export CPI_PATH=<CPI PATH>
+<details>
+<summary>Bash</summary>
+
+```bash
+export CPI_PATH = "<CPI PATH>"
 curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$CPI_PATH = "$WORK_DIR\mgm-5.0.0.0-SNAPSHOT-package.cpb"
+$CPI_UPLOAD_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/cpi/" -Method Post -Form @{
+    upload = Get-Item -Path $CPI_PATH
+}
+```
+</details>
 
 The returned identifier (for example `f0a0f381-e0d6-49d2-abba-6094992cef02`) is the `CPI ID`, use it below to get the checksum of the CPI.
 
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 export CPI_ID=<CPI ID>
 curl --insecure -u admin:admin $API_URL/cpi/status/$CPI_ID
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$CPI_ID = $CPI_UPLOAD_RESPONSE.id
+$CPI_STATUS_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/cpi/status/$CPI_ID"
+```
+</details>
 
 The result contains the `cpiFileChecksum`. Save this for the next step.
 
 ## Create a virtual node for the MGM
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 export CPI_CHECKSUM=<CPI checksum>
 curl --insecure -u admin:admin -d '{ "request": {"cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "C=GB, L=London, O=MGM"}}' $API_URL/virtualnode
 ```
@@ -104,9 +226,27 @@ Replace `<holding identity ID>` with the ID from the previous step (in `holdingI
 ```
 export MGM_HOLDING_ID=<holding identity ID>
 ```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$VIRTUAL_NODE_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/virtualnode" -Method Post -Body (ConvertTo-Json @{
+    request = @{
+       cpiFileChecksum = $CPI_STATUS_RESPONSE.cpiFileChecksum
+       x500Name = "C=GB, L=London, O=MGM"
+    }
+})
+
+$MGM_HOLDING_ID = $VIRTUAL_NODE_RESPONSE.holdingIdentity.shortHash
+```
+</details>
 
 ## Assign soft HSM, generate session initiation and ecdh key pair
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/SESSION_INIT
 curl --insecure -u admin:admin -X POST $API_URL/keys/$MGM_HOLDING_ID/alias/$MGM_HOLDING_ID-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1
 ```
@@ -114,9 +254,24 @@ The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequen
 ```
 export SESSION_KEY_ID=<session key ID>
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/hsm/soft/$MGM_HOLDING_ID/SESSION_INIT"
+$SESSION_KEY_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/keys/$MGM_HOLDING_ID/alias/$MGM_HOLDING_ID-session/category/SESSION_INIT/scheme/CORDA.ECDSA.SECP256R1"
+$SESSION_KEY_ID = $SESSION_KEY_RESPONSE.id
+```
+</details>
+
 Note it is possible to use a certificate in addition to the session initiation key pair see [Session-Certificates](https://github.com/corda/corda-runtime-os/wiki/Session-Certificates).
 
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$MGM_HOLDING_ID/PRE_AUTH
 curl --insecure -u admin:admin -X POST $API_URL/keys/$MGM_HOLDING_ID/alias/$MGM_HOLDING_ID-auth/category/PRE_AUTH/scheme/CORDA.ECDSA.SECP256R1
 ```
@@ -124,6 +279,17 @@ The result contains `key ID` (e.g. 3B9A266F96E2), save this for use in subsequen
 ```
 export ECDH_KEY_ID=<ecdh key ID>
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/hsm/soft/$MGM_HOLDING_ID/PRE_AUTH"
+$ECDH_KEY_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/keys/$MGM_HOLDING_ID/alias/$MGM_HOLDING_ID-auth/category/PRE_AUTH/scheme/CORDA.ECDSA.SECP256R1"
+$ECDH_KEY_ID = $ECDH_KEY_RESPONSE.id
+```
+</details>
 
 The schemes that can be used for ECDH key derivation are the following: ECDSA_SECP256R1, ECDSA_SECP256K1, X25519 and SM2
 
@@ -133,18 +299,47 @@ NOTE: This is only necessary if setting up on a new cluster. When using cluster 
 The following steps detail how to set up the TLS key pair and certificate for the cluster. There are a few important things to note here. These instructions will show how to set up P2P TLS at _cluster_ level meaning it's only possible to do this once for a cluster. If you have already set up a P2P TLS certificate for this cluster then skip this step as it only needs to be done once for a corda cluster if configuring at cluster level. It is also possible to set this at virtual node level, but we advise sticking with cluster level at the moment as it is the most commonly used approach.
 
 We can create a TLS key pair in the P2P cluster level using the command:
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 curl -k -u admin:admin -X POST -H "Content-Type: application/json" $API_URL/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA
 ```
 The endpoint should return the TLS key ID.
-```
+```bash
 export TLS_KEY_ID=<TLS Key ID>
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$TLS_KEY_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/keys/p2p/alias/p2p-TLS/category/TLS/scheme/CORDA.RSA"
+$TLS_KEY_ID = $TLS_KEY_RESPONSE.id
+```
+</details>
 
 Next, we must create a certificate for the TLS key pair. Regardless of whether you are using the fake development tool as a CA, or using a real CA, you must first create a CSR. To generate a certificate request, we can run:
+<details>
+<summary>Bash</summary>
+
 ```bash
 curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/certificates/p2p/$TLS_KEY_ID" -Body (ConvertTo-Json @{
+    x500Name = "CN=CordaOperator, C=GB, L=London"
+    subjectAlternativeNames = @($P2P_GATEWAY_HOST)
+}) > $WORK_DIR/request1.csr
+```
+</details>
 
 If you inspect the file `request1.csr` you should see something that resembles the following: 
 ```
@@ -175,22 +370,55 @@ LwkiaZXc
 (You can view the details of the CSR using the `openssl req -text -noout -verify -in ./request1.csr` command)
 
 At this point, if you are using a real CA, you should take this CSR to the CA in order to request a certificate to be issued. If using the fake CA dev tool, then use the fake CA created previously to sign the CSR and create a certificate:
+<details>
+<summary>Bash</summary>
+
 ```bash
 cd $RUNTIME_OS
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
 cd $WORK_DIR
 ````
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+cd $RUNTIME_OS
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m $env:TEMP\tmp\ca csr $WORK_DIR/request1.csr
+cd $WORK_DIR
+````
+</details>
+
 This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`
 
 At this point, you should now have a certificate based on the CSR exported from Corda issued either by a real CA or by the fake CA tool. You need to upload the certificate chain to the Corda cluster. You can optionally omit the root certificate. To upload the certificate chain, run:
+<details>
+<summary>Bash</summary>
+
 ```bash
-curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert -F usage=p2p $API_URL/certificates/cluster
+curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/cluster/p2p-tls
 ````
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/certificates/cluster/p2p-tls"  -Form @{
+    certificate = Get-Item -Path $env:TEMP\tmp\ca\request1\certificate.pem
+    alias = "p2p-tls-cert"
+}
+
+````
+</details>
 
 Note: If you upload a certificate chain consisting of more than one certificates, you need to ensure that `-----END CERTIFICATE-----` and `-----BEGIN CERTIFICATE-----` from the next certificate are separated by a new line and no empty spaces in between.
 
 ### Optional: Disable revocation checks
 If the used CA has not been configured with revocation (e.g. via CRL or OCSP), you can disable revocation checks. By default, revocation checks are enabled. Note that the fake CA dev tool does not support revocation, so if you are using that you will need to disable revocation checks. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
+
+<details>
+<summary>Bash</summary>
+
 ```
 curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
 ```
@@ -204,9 +432,36 @@ Using that config version, send the following request, which disables revocation
 curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"revocationCheck\": { \"mode\": \"OFF\" }  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
 ```
 
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$CONFIG_VERSION = (Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/config/corda.p2p.gateway").version
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/config" -Body (ConvertTo-Json -Depth 4 @{
+    section = "corda.p2p.gateway"
+    version = $CONFIG_VERSION
+    config = @{
+        sslConfig = @{
+            revocationCheck = @{
+                mode = "OFF"
+            }
+        }
+    }
+    schemaVersion = @{
+        major = 1
+        minor = 0
+    }
+})
+
+```
+</details>
+
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
 
+<details>
+<summary>Bash</summary>
 
 Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier or the root certificate of the real CA in use for certificate issuance. When setting the certificate in the curl command, it should all be on one line, so replace new lines with `\n`.
 ```
@@ -226,9 +481,36 @@ export REGISTRATION_CONTEXT='{
   "corda.group.truststore.tls.0" : "'$TLS_CA_CERT'"
 }'
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+Replace the `TLS_CA_CERT_PATH` with the certificate path
+```PowerShell
+$TLS_CA_CERT_PATH = "$env:TEMP\tmp\ca\ca\root-certificate.pem"
+$REGISTRATION_CONTEXT = @{
+  'corda.session.key.id' =  $SESSION_KEY_ID
+  'corda.ecdh.key.id' = $ECDH_KEY_ID
+  'corda.group.protocol.registration' = "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService"
+  'corda.group.protocol.synchronisation' = "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl"
+  'corda.group.protocol.p2p.mode' = "Authenticated_Encryption"
+  'corda.group.key.session.policy' = "Combined"
+  'corda.group.pki.session' = "NoPKI"
+  'corda.group.pki.tls' = "Standard"
+  'corda.group.tls.version' = "1.3"
+  'corda.endpoints.0.connectionURL' = "https://$P2P_GATEWAY_HOST`:$P2P_GATEWAY_PORT"
+  'corda.endpoints.0.protocolVersion' = "1"
+  'corda.group.truststore.tls.0'  =  [IO.File]::ReadAllText($TLS_CA_CERT_PATH)
+}
+```
+</details>
 
 ## Register MGM
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 curl --insecure -u admin:admin -d '{"memberRegistrationRequest":{"action": "requestJoin", "context": '$REGISTRATION_CONTEXT'}}' $API_URL/membership/$MGM_HOLDING_ID
 ```
 
@@ -269,20 +551,60 @@ jq -n '.memberRegistrationRequest.action="requestJoin"' | \
   jq --rawfile root_certicicate /tmp/ca/ca/root-certificate.pem '.memberRegistrationRequest.context."corda.group.truststore.tls.0"=$root_certicicate' \
 ) $API_URL/membership/$MGM_HOLDING_ID
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$RESGISTER_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/membership/$MGM_HOLDING_ID" -Body (ConvertTo-Json -Depth 4 @{
+    memberRegistrationRequest = @{
+        action = "requestJoin"
+        context = $REGISTRATION_CONTEXT
+    }
+})
+$RESGISTER_RESPONSE.registrationStatus
+```
+</details>
 
 This should return a successful response with the status `SUBMITTED`. You can check if your MGM was onboarded successfully by checking the status of the registration request.  
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 export REGISTRATION_ID=<registration ID>
 curl --insecure -u admin:admin -X GET $API_URL/membership/$MGM_HOLDING_ID/$REGISTRATION_ID
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/membership/$MGM_HOLDING_ID/${RESGISTER_RESPONSE.registrationId}"
+```
+</details>
 Within here you should see registration status as `APPROVED` if all went ok.
 
 ## Configure virtual node as network participant
 At this point, the MGM virtual node must be configured with properties required for P2P messaging. 
+<details>
+<summary>Bash</summary>
 
 ```bash
 curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "useClusterLevelTlsCertificateAndKey": true, "sessionKeyId": "'$SESSION_KEY_ID'"}' $API_URL/network/setup/$MGM_HOLDING_ID
 ```
+</details>
+<summary>PowerShell</summary>
+
+```PowerShell
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/network/setup/$MGM_HOLDING_ID" -Method Put -Body (ConvertTo-Json @{
+    p2pTlsCertificateChainAlias = "p2p-tls-cert"
+    useClusterLevelTlsCertificateAndKey = $true
+    sessionKeyId = $SESSION_KEY_ID
+})
+```
+</details>
 
 This will setup the locally hosted identity, which is required in order for the P2P messaging to work.
 p2pTlsCertificateChainAlias refers to the alias used when importing the TLS certificate.
@@ -293,10 +615,23 @@ sessionKeyId refers to the session key ID previously generated in this guide.
 ## Export group policy for group
 Once the MGM is onboarded by following the above steps, the MGM can export a group policy file with the connection details of the MGM. The following endpoint outputs the full contents of the `GroupPolicy.json` file that should be packaged within the CPI for members.
 
-```
+<details>
+<summary>Bash</summary>
+
+```bash
 mkdir -p ~/Desktop/register-member
 curl --insecure -u admin:admin -X GET $API_URL/mgm/$MGM_HOLDING_ID/info > ~/Desktop/register-member/GroupPolicy.json
 ```
+</details>
+
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+md ~/register-member -Force
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/mgm/$MGM_HOLDING_ID/info" | ConvertTo-Json -Depth 4 > ~/register-member/GroupPolicy.json
+```
+</details>
 
 From here, you can continue to the [Member onboarding](https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Dynamic-Networks)) to see how to use that group policy file to set up members in your network.
 

@@ -100,7 +100,7 @@ Corda will validate that uploaded CPIs are signed with a trusted key. To trust y
 
 1. Import the gradle plugin default key into Corda
     ```shell
-    curl --insecure -u admin:admin -X PUT -F alias="gradle-plugin-default-key" -F certificate=@gradle-plugin-default-key.pem https://localhost:8888/api/v1/certificates/cluster/codesigner
+    curl --insecure -u admin:admin -X PUT -F alias="gradle-plugin-default-key" -F certificate=@gradle-plugin-default-key.pem https://localhost:8888/api/v1/certificates/cluster/code-signer
     ```
 1. Export the signing key certificate from the key store
     ```shell
@@ -108,6 +108,6 @@ Corda will validate that uploaded CPIs are signed with a trusted key. To trust y
     ```
 1. Import the signing key into Corda
     ```shell
-    curl --insecure -u admin:admin -X PUT -F alias="signingkey1-2022" -F certificate=@signingkey1.pem https://localhost:8888/api/v1/certificates/cluster/codesigner
+    curl --insecure -u admin:admin -X PUT -F alias="signingkey1-2022" -F certificate=@signingkey1.pem https://localhost:8888/api/v1/certificates/cluster/code-signer
     ```
     _Use an alias that will be unique over time. Consider how certificate expiry will require new certificates with the same x500 name as existing certificates and define a naming convention that covers that use case._

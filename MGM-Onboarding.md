@@ -606,10 +606,10 @@ Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -
 ```
 </details>
 
-This will setup the locally hosted identity, which is required in order for the P2P messaging to work.
-p2pTlsCertificateChainAlias refers to the alias used when importing the TLS certificate.
-p2pTlsTenantId refers to the tenant ID under which the TLS cert was stored ("p2p" for cluster level)
-sessionKeyId refers to the session key ID previously generated in this guide.
+This will set up the locally hosted identity, which is required in order for the P2P messaging to work.
+`p2pTlsCertificateChainAlias` refers to the alias used when importing the TLS certificate.
+`useClusterLevelTlsCertificateAndKey` is true if the TLS certificate and key are cluster-level certificates and keys.
+`sessionKeyId` refers to the session key ID previously generated in this guide.
 
 
 ## Export group policy for group

@@ -73,6 +73,20 @@ cordaApiLocation=../corda-api
 cordaCliHostLocation=../corda-cli-plugin-host
 ```
 
+If you are intending to deploy using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
+
+Bash:
+
+```bash
+eval $(minikube docker-env)
+```
+
+PowerShell:
+
+```pwsh
+minikube docker-env --shell=powershell | Invoke-Expression
+```
+
 From the ```<parent-dir>/corda-runtime-os``` directory run the following command:
 
 ```./gradlew publishOSGiImage```

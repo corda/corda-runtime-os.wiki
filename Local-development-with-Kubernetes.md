@@ -121,7 +121,28 @@ One option to obtain these in a local development environment is via the umbrell
 
 # Build the Corda Docker images
 
-1. If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
+1. Clone the [corda/corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host) repository:
+
+    ```sh
+    git clone https://github.com/corda/corda-cli-plugin-host.git
+    git -C corda-cli-plugin-host checkout release/version-5.0.0-DevPreview2
+    ```
+
+2. Clone the [corda/corda-api](https://github.com/corda/corda-api) repository:
+
+    ```sh
+    git clone https://github.com/corda/corda-api.git
+    git -C corda-api checkout release/os/5.0-DevPreview2
+    ```
+
+3. Clone the [corda/corda-runtime-os](https://github.com/corda/corda-runtime-os) repository:
+
+    ```sh
+    git clone https://github.com/corda/corda-runtime-os.git
+    git -C corda-runtime-os checkout release/os/5.0-DevPreview2
+    ```
+
+4. If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:
 
     Bash:
 
@@ -135,28 +156,9 @@ One option to obtain these in a local development environment is via the umbrell
     minikube docker-env --shell=powershell | Invoke-Expression
     ```
 
-2. Clone the [corda/corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host) repository:
+    The next step must be run in the shell where this command is executed.
 
-    ```sh
-    git clone https://github.com/corda/corda-cli-plugin-host.git
-    git -C corda-cli-plugin-host checkout release/version-5.0.0-DevPreview2
-    ```
-
-3. Clone the [corda/corda-api](https://github.com/corda/corda-api) repository:
-
-    ```sh
-    git clone https://github.com/corda/corda-api.git
-    git -C corda-api checkout release/os/5.0-DevPreview2
-    ```
-
-4. Clone the [corda/corda-runtime-os](https://github.com/corda/corda-runtime-os) repository:
-
-    ```sh
-    git clone https://github.com/corda/corda-runtime-os.git
-    git -C corda-runtime-os checkout release/os/5.0-DevPreview2
-    ```
-
-5. Build all of the Corda Docker images with Gradle in the `corda-runtime-os` repository:
+5. Using Java 11, build all of the Corda Docker images with Gradle in the `corda-runtime-os` repository:
 
     ```sh
     cd corda-runtime-os

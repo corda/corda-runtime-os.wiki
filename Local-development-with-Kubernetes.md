@@ -42,12 +42,20 @@ See [Do I need to pay to use Docker Desktop?](https://docs.docker.com/desktop/fa
 ## Install Helm
 
 1. [Install the Helm CLI](https://helm.sh/docs/intro/install/).
-2. Activate CLI completion
+2. Activate CLI completion using the appropriate command for your shell.
 
+    Bash:
     ```bash
     # helm completion --help
     source <(helm completion bash)
     ```
+
+    Zsh:
+    ```zsh
+    # helm completion --help
+    source <(helm completion zsh)
+    ```
+
 
 ## Create a Kubernetes namespace
 

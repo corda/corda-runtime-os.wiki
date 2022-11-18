@@ -518,7 +518,7 @@ For example, this command would look something like this:
 ``` shell
 curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": {
   "corda.session.key.id": "D2FAF709052F",
-  "corda.ecdh.key.id": "D2FAF709052F",
+  "corda.ecdh.key.id": "A9FDF319654B",
   "corda.group.protocol.registration": "net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService",
   "corda.group.protocol.synchronisation": "net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl",
   "corda.group.protocol.p2p.mode": "Authenticated_Encryption",

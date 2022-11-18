@@ -537,7 +537,7 @@ Alternatively, using jq:
 curl --insecure -u admin:admin -d $(
 jq -n '.memberRegistrationRequest.action="requestJoin"' | \
   jq --arg session_key_id $SESSION_KEY_ID '.memberRegistrationRequest.context."corda.session.key.id"=$session_key_id' | \
-  jq --arg session_key_id $SESSION_KEY_ID '.memberRegistrationRequest.context."corda.ecdh.key.id"=$session_key_id' | \
+  jq --arg ecdh_key_id $ECDH_KEY_ID '.memberRegistrationRequest.context."corda.ecdh.key.id"=$ecdh_key_id' | \
   jq '.memberRegistrationRequest.context."corda.group.protocol.registration"="net.corda.membership.impl.registration.dynamic.member.DynamicMemberRegistrationService"' | \
   jq '.memberRegistrationRequest.context."corda.group.protocol.synchronisation"="net.corda.membership.impl.synchronisation.MemberSynchronisationServiceImpl"' | \
   jq '.memberRegistrationRequest.context."corda.group.protocol.p2p.mode"="Authenticated_Encryption"' | \
@@ -557,13 +557,13 @@ jq -n '.memberRegistrationRequest.action="requestJoin"' | \
 <summary>PowerShell</summary>
 
 ```PowerShell
-$RESGISTER_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/membership/$MGM_HOLDING_ID" -Body (ConvertTo-Json -Depth 4 @{
+$REGISTER_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/membership/$MGM_HOLDING_ID" -Body (ConvertTo-Json -Depth 4 @{
     memberRegistrationRequest = @{
         action = "requestJoin"
         context = $REGISTRATION_CONTEXT
     }
 })
-$RESGISTER_RESPONSE.registrationStatus
+$REGISTER_RESPONSE.registrationStatus
 ```
 </details>
 
@@ -581,7 +581,7 @@ curl --insecure -u admin:admin -X GET $API_URL/membership/$MGM_HOLDING_ID/$REGIS
 <summary>PowerShell</summary>
 
 ```PowerShell
-Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/membership/$MGM_HOLDING_ID/${RESGISTER_RESPONSE.registrationId}"
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/membership/$MGM_HOLDING_ID/${REGISTER_RESPONSE.registrationId}"
 ```
 </details>
 Within here you should see registration status as `APPROVED` if all went ok.
@@ -595,6 +595,7 @@ At this point, the MGM virtual node must be configured with properties required 
 curl -k -u admin:admin -X PUT -d '{"p2pTlsCertificateChainAlias": "p2p-tls-cert", "useClusterLevelTlsCertificateAndKey": true, "sessionKeyId": "'$SESSION_KEY_ID'"}' $API_URL/network/setup/$MGM_HOLDING_ID
 ```
 </details>
+<details>
 <summary>PowerShell</summary>
 
 ```PowerShell

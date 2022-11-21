@@ -259,7 +259,7 @@ minikube dashboard --url
    ```
    Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
    ```
-2. A custom password may be assigned to the initial `admin` user. It can be retrieved as follows:
+2. If you did not specify a password for the initial `admin` user, the generated value can be retrieved as follows:
 
    Bash:
    ```

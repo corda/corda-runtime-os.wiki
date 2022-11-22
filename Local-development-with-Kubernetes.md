@@ -286,7 +286,7 @@ To make a change to a single worker image, you can redeploy the worker without r
 1. Run this command:
 
    ```
-   ./gradlew :applications:workers:release:rpc-worker:publishOSGiImage
+   ./gradlew :applications:workers:release:rpc-worker:publishOSGiImage -PcompositeBuild=true
    ```
 
 2. List the pods (as described in [View worker logs](#view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:

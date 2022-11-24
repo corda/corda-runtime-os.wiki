@@ -80,3 +80,10 @@ Perform a lookup to ensure all members have registered successfully and are visi
 curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<holding identity ID short hash>
 ```
 > Note: Only the members who has `ACTIVE` membership status should be visible.
+
+### Registering a member as a notary service representative
+To register a member that is acting as a notary service representative, follow the same steps as registering a normal member. However, you should additionally provide the following as part of the `context` when registering:
+
+"context": { "corda.key.scheme": "CORDA.ECDSA.SECP256R1", __"corda.roles.0" : "notary", "corda.notary.service.name" : \<An X500 name for the notary service\>, "corda.notary.service.plugin" : "corda.notary.type.nonvalidating"__ }
+
+>__NOTE__: The plugin name for the non-validating has not yet been finalised, and is subject to change

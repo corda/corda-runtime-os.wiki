@@ -86,4 +86,4 @@ To register a member that is acting as a notary service representative, follow t
 
 "context": { "corda.key.scheme": "CORDA.ECDSA.SECP256R1", __"corda.roles.0" : "notary", "corda.notary.service.name" : \<An X500 name for the notary service\>, "corda.notary.service.plugin" : "corda.notary.type.nonvalidating"__ }
 
->__NOTE__: The plugin name for the non-validating has not yet been finalised, and is subject to change
+>__NOTE__: The name for the non-validating notary plugin has not yet been finalised, and is subject to change

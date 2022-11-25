@@ -36,16 +36,41 @@ This describes how to convert an existing CorDapp project to the new Gradle plug
     // or
     id 'net.corda.plugins.cordapp-cpb2'
     ```
- 
-## Signing key setup (only needed first time)
+
+## Build a CPK
+
+To build a CPK, configure the project with either `cordapp-cpk2` or `cordapp-cpb2` plugin and run the `jar` Gradle task.
+
+```shell
+./gradlew jar
+```
+
+## Build a CPB
+
+To build a CPB, configure the project with the `cordapp-cpb2` plugin and run the `cpb` Gradle task.
+
+```shell
+./gradlew cpb
+```
+
+## CPI Build Preparation (only needed first time)
+
+### Signing key setup
 
 We need to generate a code signing key for signing the CPI. This key can be generated once and kept for reuse.
  
-1. Generate a signing key
-    ```shell
-    keytool -genkeypair -alias "signing key 1" -keystore signingkeys.pfx -storepass "keystore password" -dname "cn=CPI Plugin Example - Signing Key 1, o=R3, L=London, c=GB" -keyalg RSA -storetype pkcs12 -validity 4000
-    ```
-1. If we are using the gradle plugin default signing key, we need to import it into our key store. Save the following text into a file named `gradle-plugin-default-key.pem`
+Generate a signing key:
+```shell
+keytool -genkeypair -alias "signing key 1" -keystore signingkeys.pfx -storepass "keystore password" -dname "cn=CPI Plugin Example - Signing Key 1, o=R3, L=London, c=GB" -keyalg RSA -storetype pkcs12 -validity 4000
+```
+
+### Trust the Gradle plugin default signing key
+
+The Gradle plugin can be configured with a cordapp/signing section to define which signing keys the CPK and CPB are signed with. If that section is missing from configuration a default signing key will be used.
+
+If we are using the default signing key, we need to import it into our key store before building a CPI.
+
+1. Save the following text into a file named `gradle-plugin-default-key.pem`
     ```text
     -----BEGIN CERTIFICATE-----
     MIIB7zCCAZOgAwIBAgIEFyV7dzAMBggqhkjOPQQDAgUAMFsxCzAJBgNVBAYTAkdC
@@ -66,7 +91,7 @@ We need to generate a code signing key for signing the CPI. This key can be gene
     keytool -importcert -keystore signingkeys.pfx -storepass "keystore password" -noprompt -alias gradle-plugin-default-key -file gradle-plugin-default-key.pem
     ```
 
-## Prepare a group policy file
+### Prepare a group policy file
 
 Please refer to the group policy wiki page to learn more about the `GroupPolicy.json` file included in CPIs: [Group Policy](../wiki/Group-Policy)
 

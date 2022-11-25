@@ -80,7 +80,7 @@ $RUNTIME_OS = "~/dev/corda-runtime-os"
 </details>
 
 ## Build and upload a CPI
-A running MGM is required to onboard members. You can find the instruction on how to do so in the [MGM Onboarding](../MGM-Onboarding). If you followed those steps and saved the Group Policy file, you can skip the first two steps to export a group policy file.
+A running MGM is required to onboard members. You can find the instruction on how to do so in the [MGM Onboarding](../wiki/MGM-Onboarding). If you followed those steps and saved the Group Policy file, you can skip the first two steps to export a group policy file.
 
 <details>
 <summary>Bash</summary>

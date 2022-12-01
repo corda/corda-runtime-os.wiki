@@ -4,14 +4,14 @@ This page describes the onboarding process for dynamic members. To understand th
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
 ## Set variables to be used in later commands
-Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
+Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports. If you are testing in a single cluster these values aren't important so you can set something like `localhost` and `8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway host and port. For example, `corda-p2p-gateway-worker.corda-cluster-a` and `8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
 <details>
 <summary>Bash</summary>
 
 ```bash
 export RPC_HOST=localhost
 export RPC_PORT=8888
-export P2P_GATEWAY_HOST=localhost
+export P2P_GATEWAY_HOST=corda-p2p-gateway-worker.corda-cluster-a
 export P2P_GATEWAY_PORT=8080
 ```
 </details>
@@ -23,7 +23,7 @@ export P2P_GATEWAY_PORT=8080
 ```PowerShell
 $RPC_HOST = "localhost"
 $RPC_PORT = 8888
-$P2P_GATEWAY_HOST = "localhost"
+$P2P_GATEWAY_HOST = "corda-p2p-gateway-worker.corda-cluster-a"
 $P2P_GATEWAY_PORT = 8080
 $AUTH_INFO = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(("admin:admin" -f $username,$password)))
 ```
@@ -454,9 +454,6 @@ This will set up the locally hosted identity, which is required in order for the
 ## Build registration context
 > The available names for signature-spec are viewable through `KeysRpcOps`. One of them is used as an example below. 
 
-
-Configure the endpoint URL by replacing <Endpoint URL> with the endpoint of the p2p gateway. 
-If you are testing in a single cluster this value isn't important so you can set something like `https://localhost:8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway URL. For example, `https://corda-p2p-gateway-worker.corda-cluster-a:8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
 <details>
 <summary>Bash</summary>
 

@@ -4,14 +4,14 @@ This page describes the MGM onboarding process, through which a membership group
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
 ## Set variables to be used in later commands
-Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports.
+Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports. If you are testing in a single cluster these values aren't important so you can set something like `localhost` and `8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway host and port. For example, `corda-p2p-gateway-worker.corda-cluster-a` and `8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
 <details>
 <summary>Bash</summary>
 
 ```bash
 export RPC_HOST=localhost
 export RPC_PORT=8888
-export P2P_GATEWAY_HOST=localhost
+export P2P_GATEWAY_HOST=corda-p2p-gateway-worker.corda-cluster-a
 export P2P_GATEWAY_PORT=8080
 ```
 </details>
@@ -23,7 +23,7 @@ export P2P_GATEWAY_PORT=8080
 ```PowerShell
 $RPC_HOST = "localhost"
 $RPC_PORT = 8888
-$P2P_GATEWAY_HOST = "localhost"
+$P2P_GATEWAY_HOST = "corda-p2p-gateway-worker.corda-cluster-a"
 $P2P_GATEWAY_PORT = 8080
 $AUTH_INFO = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes(("admin:admin" -f $username,$password)))
 ```
@@ -526,7 +526,7 @@ curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "r
   "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",
   "corda.group.tls.version": "1.3",
-  "corda.endpoints.0.connectionURL": "https://localhost:8080",
+  "corda.endpoints.0.connectionURL": "https://corda-p2p-gateway-worker.corda-cluster-a:8080",
   "corda.endpoints.0.protocolVersion": "1",
   "corda.group.truststore.tls.0" : "-----BEGIN CERTIFICATE-----\nMIIBLjCB1aADAgECAgECMAoGCCqGSM49BAMCMBAxDjAMBgNVBAYTBVVLIENOMB4X\nDTIyMDgyMzA4MDUzN1oXDTIyMDkyMjA4MDUzN1owEDEOMAwGA1UEBhMFVUsgQ04w\nWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASG6ijAvbmaIaIwKpZZqTeKmMKfoOPb\ncCK/BqdtKXVTt5AjJtiP/Uoq+481UEQyaUZYXGf5rC1owjT40U2B71qdoyAwHjAP\nBgNVHRMBAf8EBTADAQH/MAsGA1UdDwQEAwIBrjAKBggqhkjOPQQDAgNIADBFAiEA\n1h6WEfdWUXSjBcenf5ycXPkYQQzI92I54q2WaVVjQHwCIEBk1ov/hYp9RCCDPnJx\nk8WgCZIyhFe0pEmow7MuI/Zk\n-----END CERTIFICATE-----"
 } } }' https://localhost:8888/api/v1/membership/EF19BF67E77C

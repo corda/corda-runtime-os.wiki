@@ -35,7 +35,7 @@ Stores the version number (in the `version` field) from the response
 export CONFIG_VERSION=<configuration version>
 ```
 
-Using that config version, send the following request, which disables revocation checks for the gateway worker.
+Using that config version, send the following request, which disables revocation checks for the link manager worker.
 ```
 curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.linkManager", "version":"'$CONFIG_VERSION'", "config": "{ "revocationCheck": { "mode": "OFF" } }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
 ```

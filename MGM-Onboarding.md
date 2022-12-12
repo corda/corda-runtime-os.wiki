@@ -291,7 +291,7 @@ $ECDH_KEY_ID = $ECDH_KEY_RESPONSE.id
 ```
 </details>
 
-The schemes that can be used for ECDH key derivation are the following: ECDSA_SECP256R1, ECDSA_SECP256K1, X25519 and SM2
+The schemes that can be used for ECDH key derivation are the following: CORDA.ECDSA.SECP256R1, CORDA.ECDSA.SECP256K1, CORDA.X25519 and CORDA.SM2
 
 ## Set up the TLS key pair and certificate
 NOTE: This is only necessary if setting up on a new cluster. When using cluster level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.

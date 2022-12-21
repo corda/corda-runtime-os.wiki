@@ -159,7 +159,8 @@ Previously, the following commands were used to generate a V1 CPI. Corda will pr
 
 ```bash
 cd $WORK_DIR
-zip mgm-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
+mv mgm-5.0.0.0-SNAPSHOT-package.cpb mgm-5.0.0.0-SNAPSHOT-package.cpi
+zip mgm-5.0.0.0-SNAPSHOT-package.cpi -j ./GroupPolicy.json
 ```
 </details>
 <details>
@@ -169,7 +170,7 @@ zip mgm-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
 cd $WORK_DIR
 mv mgm-5.0.0.0-SNAPSHOT-package.cpb mgm-5.0.0.0-SNAPSHOT-package.zip
 Compress-Archive -update GroupPolicy.json mgm-5.0.0.0-SNAPSHOT-package.zip
-mv mgm-5.0.0.0-SNAPSHOT-package.zip mgm-5.0.0.0-SNAPSHOT-package.cpb
+mv mgm-5.0.0.0-SNAPSHOT-package.zip mgm-5.0.0.0-SNAPSHOT-package.cpi
 ```
 </details>
 
@@ -186,7 +187,7 @@ curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 <summary>PowerShell</summary>
 
 ```PowerShell
-$CPI_PATH = "$WORK_DIR\mgm-5.0.0.0-SNAPSHOT-package.cpb"
+$CPI_PATH = "$WORK_DIR\mgm-5.0.0.0-SNAPSHOT-package.cpi"
 $CPI_UPLOAD_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/cpi/" -Method Post -Form @{
     upload = Get-Item -Path $CPI_PATH
 }

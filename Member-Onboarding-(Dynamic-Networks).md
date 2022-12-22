@@ -261,6 +261,31 @@ $LEDGER_KEY_ID = $LEDGER_KEY_RESPONSE.id
 ```
 </details>
 
+### Optional: Notary key
+If you are onboarding a member as a notary, you will need to generate notary keys in a similar way as done for other key types. First create a HSM, then generate the key and store the ID.
+
+<details>
+<summary>Bash</summary>
+
+```bash
+curl --insecure -u admin:admin -X POST $API_URL/hsm/soft/$HOLDING_ID/NOTARY
+curl --insecure -u admin:admin -X POST $API_URL/keys/$HOLDING_ID/alias/$HOLDING_ID-notary/category/NOTARY/scheme/CORDA.ECDSA.SECP256R1
+```
+The result contains `notary key ID` (e.g. `id` for example 3B9A266F96E2); save this for subsequent steps.
+```
+export NOTARY_KEY_ID=<notary key ID>
+```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/hsm/soft/$HOLDING_ID/NOTARY"
+$LEDGER_KEY_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/keys/$HOLDING_ID/alias/$HOLDING_ID-notary/category/NOTARY/scheme/CORDA.ECDSA.SECP256R1"
+$NOTARY_KEY_ID = $NOTARY_KEY_RESPONSE.id
+```
+</details>
+
 ## Set up the TLS key pair and certificate
 NOTE: This is only necessary if setting up a member on a new cluster. If you are using the same cluster as the MGM, then it's likely you've already set up the TLS key/certificate for the cluster, and it is not necessary to do so again. When using cluster-level TLS, it is only necessary to do this once per cluster. The remainder of this section assumes you have not set this up already.
 
@@ -498,6 +523,8 @@ export REGISTRATION_CONTEXT='{
   "corda.roles.0" : "notary",
   "corda.notary.service.name" : <An X500 name for the notary service>,
   "corda.notary.service.plugin" : "net.corda.notary.NonValidatingNotary"
+  "corda.notary.keys.0.id": "'$NOTARY_KEY_ID'",
+  "corda.notary.keys.0.signature.spec": "SHA256withECDSA"
 }'
 ```
 </details>
@@ -515,6 +542,8 @@ $REGISTRATION_CONTEXT = @{
   'corda.roles.0' : "notary",
   'corda.notary.service.name' : <An X500 name for the notary service>,
   'corda.notary.service.plugin' : "net.corda.notary.NonValidatingNotary"
+  'corda.notary.keys.0.id' = $NOTARY_KEY_ID
+  'corda.notary.keys.0.signature.spec' = "SHA256withECDSA"
 }
 ```
 </details>

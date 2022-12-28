@@ -1,6 +1,6 @@
 This page describes the onboarding process for dynamic members. To understand the basic concept behind the dynamic network, see the  [Membership](../wiki/Membership) wiki.
 
-Note that if you are using PowerShell to execute the commands in this guide, you must be running at least Powershell 6.0.0, which introduces the `-SkipCertificateCheck` argument used in some commands in this guide.
+Note that if you are using PowerShell to execute the commands in this guide, you must be running at least Powershell 7.3.0, which supports the `-SkipCertificateCheck` and `-Form` arguments used in some commands in this guide. See installation [here](https://learn.microsoft.com/en-gb/powershell/scripting/install/installing-powershell-on-windows?view=powershell-7.3#msi).
 
 ## Deploy Corda 5 to Kubernetes
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
@@ -19,8 +19,6 @@ export P2P_GATEWAY_PORT=8080
 </details>
 <details>
 <summary>PowerShell</summary>
-
-(Using [PowerShell version 7](https://learn.microsoft.com/en-gb/powershell/scripting/install/installing-powershell-on-windows?view=powershell-7.3#msi))
 
 ```PowerShell
 $RPC_HOST = "localhost"

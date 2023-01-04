@@ -125,21 +125,18 @@ One option to obtain these in a local development environment is via the umbrell
 
     ```sh
     git clone https://github.com/corda/corda-cli-plugin-host.git
-    git -C corda-cli-plugin-host checkout release/version-5.0.0-DevPreview2
     ```
 
 2. Clone the [corda/corda-api](https://github.com/corda/corda-api) repository:
 
     ```sh
     git clone https://github.com/corda/corda-api.git
-    git -C corda-api checkout release/os/5.0-DevPreview2
     ```
 
 3. Clone the [corda/corda-runtime-os](https://github.com/corda/corda-runtime-os) repository:
 
     ```sh
     git clone https://github.com/corda/corda-runtime-os.git
-    git -C corda-runtime-os checkout release/os/5.0-DevPreview2
     ```
 
 4. If you’re using minikube, configure your shell to use the Docker daemon inside minikube so that built images are available directly to the cluster:

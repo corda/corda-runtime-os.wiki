@@ -153,27 +153,6 @@ Add-Content $WORK_DIR/GroupPolicy.json @"
 
 Build the CPI using the `corda-cli` packaging plugin, and pass in the MGM CPB, and group policy. See this [CorDapp Packaging](../wiki/CorDapp-Packaging) for more details. Be sure to use the above group policy and the MGM CPB when following that wiki instructions.
 
-Previously, the following commands were used to generate a V1 CPI. Corda will prevent V1 CPIs from being uploaded soon so these steps are no longer advised and are only here while we are still transitioning to V2 only CPIs. These instructions will be removed from this wiki page in the coming days.
-<details>
-<summary>Bash</summary>
-
-```bash
-cd $WORK_DIR
-mv mgm-5.0.0.0-SNAPSHOT-package.cpb mgm-5.0.0.0-SNAPSHOT-package.cpi
-zip mgm-5.0.0.0-SNAPSHOT-package.cpi -j ./GroupPolicy.json
-```
-</details>
-<details>
-<summary>PowerShell</summary>
-
-```PowerShell
-cd $WORK_DIR
-mv mgm-5.0.0.0-SNAPSHOT-package.cpb mgm-5.0.0.0-SNAPSHOT-package.zip
-Compress-Archive -update GroupPolicy.json mgm-5.0.0.0-SNAPSHOT-package.zip
-mv mgm-5.0.0.0-SNAPSHOT-package.zip mgm-5.0.0.0-SNAPSHOT-package.cpi
-```
-</details>
-
 Upload the CPI.
 <details>
 <summary>Bash</summary>

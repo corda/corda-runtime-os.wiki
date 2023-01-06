@@ -112,38 +112,6 @@ Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -
 
 Build the CPI using the corda-cli packaging plugin, and pass in the Member CPB, and group policy. See this [CorDapp Packaging](https://github.com/corda/corda-runtime-os/wiki/CorDapp-Packaging) for more details. Be sure to use the above group policy and the CPB you require when following that wiki instructions.
 
-Previously, the following commands were used to generate a V1 CPI (like the `calculator`). Corda will prevent V1 CPIs from being uploaded soon so these steps are no longer advised and are only here while we are still transitioning to V2 only CPIs. These instructions will be removed from this wiki page in the coming days. Build the CPB (the calculator in this example) and copy it to the `WORK_DIR`:
-<details>
-<summary>Bash</summary>
-
-```bash
-export CPI_PATH=$WORK_DIR/cpi.cpi
-cd $RUNTIME_OS
-./gradlew testing:cpbs:calculator:cpb
-cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $CPI_PATH
-```
-Add the group policy to the cpi file.
-```
-cd $WORK_DIR
-zip $CPI_PATH -j ./GroupPolicy.json
-```
-</details>
-
-<details>
-<summary>PowerShell</summary>
-
-```PowerShell
-$CPI_PATH = "$WORK_DIR/cpi.cpi"
-cd $RUNTIME_OS
-./gradlew testing:cpbs:calculator:cpb
-cp testing/cpbs/calculator/build/libs/calculator-5.0.0.0-SNAPSHOT-package.cpb $CPI_PATH
-cd $WORK_DIR
-mv $CPI_PATH "$CPI_PATH.zip"
-Compress-Archive -update GroupPolicy.json "$CPI_PATH.zip"
-mv "$CPI_PATH.zip" $CPI_PATH
-```
-</details>
-
 Upload the CPI.
 <details>
 <summary>Bash</summary>

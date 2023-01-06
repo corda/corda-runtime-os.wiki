@@ -38,16 +38,6 @@ For more options to generate `GroupPolicy` file follow [this](https://github.com
 Create a CPI by following the steps outlined here: [CorDapp Packaging](../wiki/CorDapp-Packaging)
 When following these steps, be sure to use the group policy file generated previously.
 
-### CPI V1
-The previously mentioned wiki page creates a V2 CPI. Soon, Corda will validate against V1 CPIs. It is recommended to switch to V2 CPIs at this point, but while we are transitioning fully to V2, the V1 steps previously used are listed here. These steps will be removed from this doc in the coming days.
-
-```
-./gradlew testing:cpbs:flow-worker-dev:build
-cp testing/cpbs/flow-worker-dev/build/libs/flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb ~/Desktop/register-member/
-cd ~/Desktop/register-member/
-zip flow-worker-dev-5.0.0.0-SNAPSHOT-package.cpb -j ./GroupPolicy.json
-```
-
 ## Upload the CPI
 The name of the CPI generate will vary depending on your setup. The doc will now continue under the assumption that the CPI is call `myCpi.cpi`, so please replace this with the name of your CPI.
 ```

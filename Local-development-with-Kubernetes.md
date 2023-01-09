@@ -276,6 +276,31 @@ minikube dashboard --url
    ./gradlew :applications:workers:release:rpc-worker:e2eTest
    ```
 
+# Deploying Corda as per the E2E Test CI
+
+The deployment of Corda in CI for the E2E tests uses multiple Kafka users.
+If you need to replicate this behaviour:
+
+1. Deploy the prerequisites with the overrides in `.ci/e2eTests/prereqs.yaml` in the `corda-runtime-os` repository.
+
+2. Run the following bash commands to copy the comma-separated list of generated passwords into separate fields in a new secret:
+
+    ```bash
+    KAFKA_PASSWORDS=$(kubectl get secret prereqs-kafka-jaas -n "${NAMESPACE}" -o go-template="{{ index .data \\\"client-passwords\\\" | base64decode }}")
+    IFS=',' read -r -a KAFKA_PASSWORDS_ARRAY <<< "$KAFKA_PASSWORDS"
+    kubectl create secret generic kafka-credentials -n "${NAMESPACE}" \
+      --from-literal=bootstrap="${KAFKA_PASSWORDS_ARRAY[0]}" \
+      --from-literal=crypto="${KAFKA_PASSWORDS_ARRAY[1]}" \
+      --from-literal=db="${KAFKA_PASSWORDS_ARRAY[2]}" \
+      --from-literal=flow="${KAFKA_PASSWORDS_ARRAY[3]}" \
+      --from-literal=membership="${KAFKA_PASSWORDS_ARRAY[4]}" \
+      --from-literal=p2pGateway="${KAFKA_PASSWORDS_ARRAY[5]}" \
+      --from-literal=p2pLinkManager="${KAFKA_PASSWORDS_ARRAY[6]}" \
+      --from-literal=rpc="${KAFKA_PASSWORDS_ARRAY[7]}"
+    ```
+
+3. Deploy Corda with the overrides specified in `.ci\e2eTests\corda.yaml` in the `corda-runtime-os` repository.
+
 # Redeploying a single work image
 
 To make a change to a single worker image, you can redeploy the worker without recreating the entire installation. For example, to rebuild the RPC worker image:

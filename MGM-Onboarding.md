@@ -52,7 +52,7 @@ Set the working directory for storing temporary files.
 
 ```bash
 export WORK_DIR=~/Desktop/register-mgm
-mkdir -p $WORK_DIR
+mkdir -p "$WORK_DIR"
 ```
 </details>
 <details>
@@ -95,7 +95,7 @@ To create a fake CA under `/tmp/ca` (note that this will create the CA in a temp
 <summary>Bash</summary>
 
 ```bash
-cd $RUNTIME_OS
+cd "$RUNTIME_OS"
 ./gradlew :applications:tools:p2p-test:fake-ca:clean :applications:tools:p2p-test:fake-ca:appJar
 java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca -a RSA -s 3072 ca
 ```
@@ -118,9 +118,9 @@ If you have created the CA previously, there is no need to repeat this each time
 
 For an MGM, the CPI only needs the `GroupPolicy` file, so only an empty CPB is necessary. For this you can use the MGM test CPB.
 ``` bash
-cd $RUNTIME_OS
+cd "$RUNTIME_OS"
 ./gradlew testing:cpbs:mgm:build
-cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb $WORK_DIR
+cp testing/cpbs/mgm/build/libs/mgm-5.0.0.0-SNAPSHOT-package.cpb "$WORK_DIR"
 ```
 
 Create GroupPolicy.json in this directory. This is the group policy file specifically for the MGM. It's a bootstrapping policy file that tells the virtual node how it syncs and is on board and that it should generate a new group ID when installed.
@@ -133,7 +133,7 @@ echo '{
   "groupId" : "CREATE_ID",
   "registrationProtocol" :"net.corda.membership.impl.registration.dynamic.mgm.MGMRegistrationService",
   "synchronisationProtocol": "net.corda.membership.impl.synchronisation.MgmSynchronisationServiceImpl"
-}' > $WORK_DIR/GroupPolicy.json
+}' > "$WORK_DIR"/GroupPolicy.json
 ```
 </details>
 <details>
@@ -305,7 +305,7 @@ Next, we must create a certificate for the TLS key pair. Regardless of whether y
 <summary>Bash</summary>
 
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > "$WORK_DIR"/request1.csr
 ```
 </details>
 
@@ -354,9 +354,9 @@ At this point, if you are using a real CA, you should take this CSR to the CA in
 <summary>Bash</summary>
 
 ```bash
-cd $RUNTIME_OS
-java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
-cd $WORK_DIR
+cd "$RUNTIME_OS"
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr "$WORK_DIR"/request1.csr
+cd "$WORK_DIR"
 ````
 </details>
 <details>
@@ -445,7 +445,7 @@ Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -
 
 Replace `<TLS CA PEM Certificate>` with the PEM format certificate of the root CA generated earlier or the root certificate of the real CA in use for certificate issuance. When setting the certificate in the curl command, it should all be on one line, so replace new lines with `\n`.
 ```
-export TLS_CA_CERT=<TLS CA PEM Certificate>
+export TLS_CA_CERT=$(cat /tmp/ca/ca/root-certificate.pem | awk '{printf "%s\\n", $0}')
 export REGISTRATION_CONTEXT='{
   "corda.session.key.id": "'$SESSION_KEY_ID'",
   "corda.ecdh.key.id": "'$ECDH_KEY_ID'",
@@ -491,7 +491,8 @@ $REGISTRATION_CONTEXT = @{
 <summary>Bash</summary>
 
 ```bash
-curl --insecure -u admin:admin -d '{"memberRegistrationRequest":{"action": "requestJoin", "context": '$REGISTRATION_CONTEXT'}}' $API_URL/membership/$MGM_HOLDING_ID
+REGISTRATION_REQUEST='{"memberRegistrationRequest":{"action": "requestJoin", "context": '$REGISTRATION_CONTEXT'}}'
+curl --insecure -u admin:admin -d "$REGISTRATION_REQUEST" $API_URL/membership/$MGM_HOLDING_ID
 ```
 
 For example, this command would look something like this:
@@ -600,8 +601,8 @@ Once the MGM is onboarded by following the above steps, the MGM can export a gro
 <summary>Bash</summary>
 
 ```bash
-mkdir -p ~/Desktop/register-member
-curl --insecure -u admin:admin -X GET $API_URL/mgm/$MGM_HOLDING_ID/info > ~/Desktop/register-member/GroupPolicy.json
+mkdir -p "~/Desktop/register-member"
+curl --insecure -u admin:admin -X GET $API_URL/mgm/$MGM_HOLDING_ID/info > "~/Desktop/register-member/GroupPolicy.json"
 ```
 </details>
 

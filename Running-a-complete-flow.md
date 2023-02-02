@@ -101,7 +101,7 @@ curl --insecure -u admin:admin \
   "startFlow": {
     "clientRequestId": "r1",
     "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
-    "requestData": "{ \"a\":10, \"b\":20 }"
+    "requestBody": "{ \"a\":10, \"b\":20 }"
   }
 }'
 ```
@@ -152,7 +152,7 @@ curl --insecure -u admin:admin \
   "startFlow": {
     "clientRequestId": "r1",
     "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
-    "requestData": "{ \"a\":10, \"b\":20 }"
+    "requestBody": "{ \"a\":10, \"b\":20 }"
   }
 }'
 
@@ -179,7 +179,7 @@ curl --insecure -u admin:admin \
   "startFlow": {
     "clientRequestId": "r1",
     "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
-    "requestData": "{ \"a\":10, \"b\":20 }"
+    "requestBody": "{ \"a\":10, \"b\":20 }"
   }
 }'
 

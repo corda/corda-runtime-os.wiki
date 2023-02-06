@@ -93,7 +93,7 @@ Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an
 # Install Corda pre-requisites
 
 Corda requires a PostgreSQL and Kafka instance as pre-requisites.
-One option to obtain these in a local development environment is via the umbrella Helm chart in the [corda/corda-dev-helm](https://github.com/corda/corda-dev-helm) GitHub repository.
+One option to obtain these in a local development environment is via the Helm chart in the [corda/corda-dev-helm](https://github.com/corda/corda-dev-helm) GitHub repository.
 
 1. Clone the GitHub repository:
 
@@ -102,20 +102,13 @@ One option to obtain these in a local development environment is via the umbrell
     cd corda-dev-helm
     ```
 
-2. Pull the child Kafka and PostgreSQL charts provided by Bitnami:
+2. Install the Helm chart:
 
     ```sh
-    helm repo add bitnami https://charts.bitnami.com/bitnami
-    helm dependency build charts/corda-dev
+    helm install prereqs -n corda charts/corda-dev --timeout 10m --wait
     ```
 
-3. Install the Helm chart:
-
-    ```sh
-    helm install prereqs -n corda charts/corda-dev --render-subchart-notes --timeout 10m --wait
-    ```
-
-    The `--wait` option ensures all of the pods are ready before returning. The `--render-subchart-notes` option gives you a brief overview of the connection details.
+    The `--wait` option ensures all of the pods are ready before returning.
     The timeout is set to 10 minutes to allow time to pull the images from Docker Hub.
     The process should take significantly less time than this on subsequent installs.
 
@@ -424,26 +417,26 @@ To connect to the cluster DB from tooling on your local environment, do the foll
    Bash:
 
    ```
-   kubectl port-forward -n corda statefulset/prereqs-postgresql 5434:5432 &
+   kubectl port-forward -n corda svc/prereqs-postgres 5434:5432 &
    ```
 
     PowerShell:
 
    ```
-   Start-Job -ScriptBlock {kubectl port-forward -n corda statefulset/prereqs-postgresql 5434:5432}
+   Start-Job -ScriptBlock {kubectl port-forward -n corda svc/prereqs-postgres 5434:5432}
    ```
 
 2. Fetch the superuser’s password from the Kubernetes secret:
 
    Bash:
    ```
-   kubectl get secret prereqs-postgresql -n corda \
+   kubectl get secret prereqs-postgres -n corda \
      -o go-template='{{ index .data "postgres-password" | base64decode }}'
    ```
 
    PowerShell:
    ```
-   kubectl get secret prereqs-postgresql -n corda `
+   kubectl get secret prereqs-postgres -n corda `
      -o go-template='{{ index .data \"postgres-password\" | base64decode }}'
    ```
 
@@ -454,95 +447,33 @@ To connect to the cluster DB from tooling on your local environment, do the foll
    * User — `postgres`
    * Password — as determined above
 
-If using Telepresence, you do not require the port forwarding; simply connect using the hostname `prereqs-postgresql.corda`. 
+If using Telepresence, you do not require the port forwarding; simply connect using the hostname `prereqs-postgres.corda`. 
 
 # Connect to Kafka (e.g. to run a worker outside of the Kubernetes cluster)
 
 This example connects a Kafka client from outside the cluster, to Kafka running under Kubernetes. 
 
-You cannot simply port forward from the Kafka pods to localhost as the bootstrap servers would advertise the internal cluster addresses. We suggest one of the following options:
-
-* [Use the Telepresence tool to route traffic from your local machine to the Kubernetes cluster using the internal cluster addresses.](using-telepresence)
-* [Reconfigure Kafka to expose an external listener.](expose-an-external-listener-via-a-load-balancer)
-
-## Using Telepresence
-
-1. Install telepresence
-   * [macOS and Linux](https://www.telepresence.io/docs/latest/install/)
-   * [Windows](https://www.getambassador.io/resources/getting-started-with-telepresence-on-windows/)
-
-2. Connect Telepresence and check you are connected to the right cluster:
+1. Retrieve the password for the `admin` user:
    ```
-   telepresence connect
-   telepresence status
+   export KAFKA_PASSWORD=$(kubectl get secret -n {{ .Release.Namespace }} {{ include "corda-dev.kafkaName" . }} -o go-template='{{ `{{` }} index .data "admin-password" | base64decode {{ `}}` }}')
    ```
 
-Kafka can now be accessed using the Kubernetes service name `prereqs-kafka.corda`. For example, to create a test connection from a Kafka producer outside the cluster:
-
-```
-kafka-console-producer --bootstrap-server prereqs-kafka.corda:9092 --topic test
-```
-
-To stop the Telepresence connection:
-```
-telepresence quit
-```
-
-## Expose an external listener via a load balancer
-
-1. Create a `expose.yaml` file containing the necessary configuration for the Kafka sub-chart to expose an external listener:
-
+2. Generate the Kafka client properties file:
    ```
-   kafka:
-     externalAccess:
-       enabled: true
-       service:
-         type: LoadBalancer
-         ports:
-           external: 9094
-       autoDiscovery:
-         enabled: true
-     serviceAccount:
-       create: true
-     rbac:
-       create: true
+   echo "security.protocol=SASL_PLAINTEXT" > client.properties
+   echo "sasl.mechanism=PLAIN" >> client.properties
+   echo "sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username=\"admin\" password=\"$KAFKA_PASSWORD\";" >> client.properties
    ```
 
-2. If using minikube with the Docker driver, run the following command in another terminal to allow resolution of the IP address for the load balancer:
-
+3. Forward the Kafka port:
    ```
-   minikube tunnel
-   ```
-
-3. Install/upgrade the prereqs Helm release with the new overrides, from your `corda/corda-dev-helm` directory:
-
-   Bash:
-
-   ```
-   helm upgrade --install prereqs -n corda \
-        charts/corda-dev \
-        --values expose.yaml \
-        --render-subchart-notes \
-        --timeout 10m \
-        --wait 
+   kubectl port-forward -n {{ .Release.Namespace }} $(kubectl get pods -n {{ .Release.Namespace }} --selector=app.kubernetes.io/component=kafka,app.kubernetes.io/instance={{ .Release.Name }} -o=name) 9094 &
    ```
 
-   PowerShell:
-
+4. Commands can then be run against the the cluster, for example:
    ```
-   helm install prereqs -n corda `
-     charts/corda-dev `
-     --values expose.yaml `
-     --render-subchart-notes `
-     --timeout 10m `
-     --wait
+   kafka-topics --list --bootstrap-server localhost:9094 --command-config client.properties
    ```
-
-For minikube and Kubernetes under Docker Desktop, you should now be able to access Kafka via the bootstrap server `localhost:9094`. For example, to create a test connection from a Kafka producer outside the cluster, run this command:
-
-```
-kafka-console-producer --bootstrap-server localhost:9094 --topic test
-```
 
 # Deploy Kafdrop
 
@@ -551,7 +482,7 @@ kafka-console-producer --bootstrap-server localhost:9094 --topic test
 ```
 git clone https://github.com/obsidiandynamics/kafdrop && cd kafdrop
 kubectl config set-context --current --namespace=corda
-helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties="$(echo -e "security.protocol=SSL\nssl.truststore.type=PEM" | base64)" --set kafka.truststore="$(kubectl get secret prereqs-kafka-0-tls -o go-template='{{ index .data "ca.crt" }}')" -n corda
+helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties="$(echo -e "security.protocol=SSL\nssl.truststore.type=PEM" | base64)" --set kafka.truststore="$(kubectl get secret prereqs-kafka -o go-template='{{ index .data "ca.crt" }}')" -n corda
 ```
 Now port forward that container to be able to connect to Kafdrop on localhost, If using telepresence then you'll not need this step.
 

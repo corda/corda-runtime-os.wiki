@@ -6,6 +6,13 @@ different secrets service backends. This repository provides one implementation 
 that stores encrypted secrets, and external addons may be loaded via OSGi which for instance could read andw
 write to external secrets stores.
 
+`SmartConfig` inherits the basic approach of typesafe config, which is to take data sources (e.g. JSON files) at
+run time, and provide convenient access functions which throw exceptions if the requested configuration is
+missing, or has the wrong type. This makes it concise and convenient to pass around `SmartConfig` instances and
+look up data on them where needed, without needing explicit type conversion or error checking code. This approach
+to configuration is dynamic; neither the IDE nor the compiler can tell if the wrong name or type is used. It
+feels more like Python than Java.
+
 The following diagram shows the end-to-end process for creating or updating the configuration of a Corda cluster.
 
 ![Configuration management process flow diagram](./images/configuration_management_process_flow.png)

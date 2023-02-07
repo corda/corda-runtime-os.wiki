@@ -1,5 +1,11 @@
 # Overview
 
+Corda makes use of the [typesafe config](https://github.com/lightbend/config) configuration library. We extend
+it with a notion of secret configuration values, where secret management can be implemented by a range of
+different secrets service backends. This repository provides one implementation of the secrets service
+that stores encrypted secrets, and external addons may be loaded via OSGi which for instance could read andw
+write to external secrets stores.
+
 The following diagram shows the end-to-end process for creating or updating the configuration of a Corda cluster.
 
 ![Configuration management process flow diagram](./images/configuration_management_process_flow.png)

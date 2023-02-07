@@ -6,7 +6,7 @@ Note that if you are using PowerShell to execute the commands in this guide, you
 To build and deploy Corda 5 to a Kubernetes cluster, follow the instructions for [Local development with Kubernetes](https://github.com/corda/corda-runtime-os/wiki/Local-development-with-Kubernetes).
 
 ## Set variables to be used in later commands
-Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports. If you are testing in a single cluster these values aren't important so you can set something like `localhost` and `8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway host and port. For example, `corda-p2p-gateway-worker.corda-cluster-a` and `8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within.
+Set the P2P gateway host and port and the RPC API host and port. This may also vary depending on where you have deployed your cluster(s) and how you have forwarded the ports. If you are testing in a single cluster these values aren't important so you can set something like `localhost` and `8080`. If you need a multi cluster set up then this will need to be a valid p2p gateway host and port. For example, `corda-p2p-gateway-worker.corda-cluster-a` and `8080` where `corda-p2p-gateway-worker` is the name of the p2p gateway k8s service and `corda-cluster-a` is the namespace the corda cluster is deployed within. It is also possible to use a IP address e.g. 192.168.0.1 instead of a hostname for the gateway.
 <details>
 <summary>Bash</summary>
 

@@ -178,7 +178,7 @@ The `corda-dev-prereqs` Helm chart is available in source form in the [corda/cor
 # Install Corda
 
 There is a `values.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart.
-These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev` Helm chart.
+These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev-prereqs` Helm chart.
 They also set the initial admin user password to `admin`.
 
 1. Install the chart as follows by running from the root of the `corda-runtime-os` repository:

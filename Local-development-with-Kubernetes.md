@@ -90,22 +90,42 @@ kubectl config set-context --current --namespace=corda
 
 Install the [kubectx and kubens](https://github.com/ahmetb/kubectx) tools for an easy way to switch context and namespace from the command line.
 
-# Install Corda pre-requisites
+# Install Corda prerequisites
 
-Corda requires a PostgreSQL and Kafka instance as pre-requisites.
-One option to obtain these in a local development environment is via the Helm chart in the [corda/corda-dev-helm](https://github.com/corda/corda-dev-helm) GitHub repository.
+Corda requires PostgreSQL and Kafka instances as prerequisites.
+One option to obtain these is via the `corda-dev-prereqs` Helm chart.
+**Note:** this Helm chart is not designed for availability or scalability and should only be used for development purposes.
+The packaged Helm chart can be installed directly from Docker Hub or in source form from GitHub.
+
+## Install Corda prerequisites from Docker Hub
+
+The `corda-dev-prereqs` Helm chart is available packaged on [Docker Hub](https://hub.docker.com/r/corda/corda-dev-prereqs).
+
+1. Install the Helm chart:
+
+    ```sh
+    helm install prereqs -n corda oci://registry-1.docker.io/corda/corda-dev-prereqs --timeout 10m --wait
+    ```
+
+    The `--wait` option ensures all of the pods are ready before returning.
+    The timeout is set to 10 minutes to allow time to pull the images from Docker Hub.
+    The process should take significantly less time than this on subsequent installs.
+
+## Install Corda prerequisites from GitHub
+
+The `corda-dev-prereqs` Helm chart is available in source form in the [corda/corda-dev-prereqs](https://github.com/corda/corda-dev-prereqs) GitHub repository.
 
 1. Clone the GitHub repository:
 
     ```sh
-    git clone https://github.com/corda/corda-dev-helm.git
-    cd corda-dev-helm
+    git clone https://github.com/corda/corda-dev-prereqs.git
+    cd corda-dev-prereqs
     ```
 
 2. Install the Helm chart:
 
     ```sh
-    helm install prereqs -n corda charts/corda-dev --timeout 10m --wait
+    helm install prereqs -n corda charts/corda-dev-prereqs --timeout 10m --wait
     ```
 
     The `--wait` option ensures all of the pods are ready before returning.

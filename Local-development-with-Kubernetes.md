@@ -177,14 +177,14 @@ The `corda-dev-prereqs` Helm chart is available in source form in the [corda/cor
 
 # Install Corda
 
-There is a `values.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart.
+There is a `values-prereqs.yaml` file at the root of the `corda-runtime-os` repository that overrides the default values in the Corda Helm chart.
 These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev-prereqs` Helm chart.
 They also set the initial admin user password to `admin`.
 
 1. Install the chart as follows by running from the root of the `corda-runtime-os` repository:
 
    ```sh
-   helm install corda -n corda charts/corda --values values.yaml --wait
+   helm install corda -n corda charts/corda --values values-prereqs.yaml --wait
    ```
 
 When the command completes, the RPC endpoint should be ready to access.
@@ -348,14 +348,14 @@ By default, debug is not enabled for any of the pods. You must also configure Co
          enabled: true
    ```
 
-2. (Re)install the Helm chart specifying both the `values.yaml` and `debug.yaml` as follows:
+2. (Re)install the Helm chart specifying both the `values-prereqs.yaml` and `debug.yaml` as follows:
 
    Bash:
 
    ```
    helm upgrade --install corda -n corda \
      charts/corda \
-     --values values.yaml \
+     --values values-prereqs.yaml \
      --values debug.yaml \
      --wait
    ```
@@ -365,7 +365,7 @@ By default, debug is not enabled for any of the pods. You must also configure Co
    ```
    helm upgrade --install corda -n corda `
      charts/corda `
-     --values values.yaml `
+     --values values-prereqs.yaml `
      --values debug.yaml `
      --wait
    ```
@@ -411,7 +411,7 @@ Bash:
 ```
 helm upgrade --install corda -n corda \
   charts/corda \
-  --values values.yaml \
+  --values values-prereqs.yaml \
   --values debug.yaml \
   --wait
 ```
@@ -421,7 +421,7 @@ PowerShell:
 ```
 helm upgrade --install corda -n corda `
   charts/corda `
-  --values values.yaml `
+  --values values-prereqs.yaml `
   --values debug.yaml `
   --wait
 ```

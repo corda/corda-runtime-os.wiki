@@ -198,7 +198,7 @@ Set the MGM properties.
 ```bash
 export MGM_RPC_HOST=localhost
 export MGM_RPC_PORT=8888
-export MGM_API_URL="https://$MGM_RPC_HOST:MGM_RPC_PORT/api/v1"
+export MGM_API_URL="https://$MGM_RPC_HOST:$MGM_RPC_PORT/api/v1"
 export MGM_HOLDING_ID=<MGM Holding ID>
 ```
 
@@ -492,7 +492,7 @@ Set the MGM properties:
 ```bash
 export MGM_RPC_HOST=localhost
 export MGM_RPC_PORT=8888
-export MGM_API_URL="https://$MGM_RPC_HOST:MGM_RPC_PORT/api/v1"
+export MGM_API_URL="https://$MGM_RPC_HOST:$MGM_RPC_PORT/api/v1"
 export MGM_HOLDING_ID=<MGM Holding ID>
 ```
 And then allow the certificate subject:

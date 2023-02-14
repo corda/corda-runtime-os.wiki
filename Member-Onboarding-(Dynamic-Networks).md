@@ -78,6 +78,115 @@ export RUNTIME_OS=~/dev/corda-runtime-os
 $RUNTIME_OS = "~/dev/corda-runtime-os"
 ```
 </details>
+### Optional: Disable revocation checks
+If the used CA has not been configured with revocation (e.g. via CRL or OCSP), you can disable revocation checks. By default, revocation checks are enabled. Note that the fake CA dev tool does not support revocation, so if you are using that you will need to disable revocation checks. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
+<details>
+<summary>Bash</summary>
+
+```bash
+curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
+```
+Stores the version number (`version`) from the response
+```
+export CONFIG_VERSION=<configuration version>
+```
+
+Using that config version, send the following request, which disables revocation checks for the gateway worker.
+```
+curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"revocationCheck\": { \"mode\": \"OFF\" }  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL/config
+```
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$CONFIG_VERSION = (Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/config/corda.p2p.gateway").version
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/config" -Body (ConvertTo-Json -Depth 4 @{
+    section = "corda.p2p.gateway"
+    version = $CONFIG_VERSION
+    config = @{
+        sslConfig = @{
+            revocationCheck = @{
+                mode = "OFF"
+            }
+        }
+    }
+    schemaVersion = @{
+        major = 1
+        minor = 0
+    }
+})
+
+```
+</details>
+
+### Optional: Enable mutual TLS
+If you want to set the cluster to support mutual TLS you will need to set the gateway SSL configuration to support it.
+_Note: Mutual TLS is set per cluster. It has to apply to all the groups that the cluster will host and all the clusters that those groups will be hosted on. One can not onboard a member unless the TLS type of the MGM cluster is align with the TLS type of the member cluster_
+
+First we need to get the current gateway configuration version.
+<details>
+<summary>Bash</summary>
+
+```
+curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
+```
+Stores the version number (in the `version` field) from the response
+```
+export CONFIG_VERSION=<configuration version>
+```
+
+Using that config version, send the following request, which disables revocation checks for the gateway worker.
+```
+curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"tlsType\": \"MUTUAL\"  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
+```
+_Note: This will overwrite the renovation check setting. to set both of them do:._
+curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"tlsType\": \"MUTUAL\" , \"revocationCheck\": {\"mode\" : \"OFF\"} } }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
+
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$CONFIG_VERSION = (Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/config/corda.p2p.gateway").version
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/config" -Body (ConvertTo-Json -Depth 4 @{
+    section = "corda.p2p.gateway"
+    version = $CONFIG_VERSION
+    config = @{
+        sslConfig = @{
+            tlsType = "MUTUAL"
+        }
+    }
+    schemaVersion = @{
+        major = 1
+        minor = 0
+    }
+})
+
+```
+_Note: This will overwrite the renovation check setting. to set both of them do:._
+```PowerShell
+$CONFIG_VERSION = (Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/config/corda.p2p.gateway").version
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/config" -Body (ConvertTo-Json -Depth 4 @{
+    section = "corda.p2p.gateway"
+    version = $CONFIG_VERSION
+    config = @{
+        sslConfig = @{
+            revocationCheck = @{
+                mode = "OFF"
+            }
+            tlsType = "MUTUAL"
+        }
+    }
+    schemaVersion = @{
+        major = 1
+        minor = 0
+    }
+})
+
+```
+</details>
+
 
 ## Build and upload a CPI
 A running MGM is required to onboard members. You can find the instruction on how to do so in the [MGM Onboarding](../wiki/MGM-Onboarding). If you followed those steps and saved the Group Policy file, you can skip the first two steps to export a group policy file.
@@ -287,7 +396,7 @@ Next, we must create a certificate for the TLS key pair. First, create a CSR. Th
 <summary>Bash</summary>
 
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London, O=Org", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > $WORK_DIR/request2.csr
 ```
 </details>
 
@@ -297,9 +406,9 @@ curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Na
 ```PowerShell
 
 Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/certificates/p2p/$TLS_KEY_ID" -Body (ConvertTo-Json @{
-    x500Name = "CN=CordaOperator, C=GB, L=London"
+    x500Name = "CN=CordaOperator, C=GB, L=London, O=Org"
     subjectAlternativeNames = @($P2P_GATEWAY_HOST)
-}) > $WORK_DIR/request1.csr
+}) > $WORK_DIR/request2.csr
 ```
 </details>
 
@@ -335,7 +444,7 @@ If using the fake CA tool, use that tool to sign the CSR and create a certificat
 
 ```bash
 cd $RUNTIME_OS
-java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request1.csr
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m /tmp/ca csr $WORK_DIR/request2.csr
 cd $WORK_DIR
 ````
 </details>
@@ -344,11 +453,11 @@ cd $WORK_DIR
 
 ```PowerShell
 cd $RUNTIME_OS
-java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m $env:TEMP\tmp\ca csr $WORK_DIR/request1.csr
+java -jar ./applications/tools/p2p-test/fake-ca/build/bin/corda-fake-ca-5.0.0.0-SNAPSHOT.jar -m $env:TEMP\tmp\ca csr $WORK_DIR/request2.csr
 cd $WORK_DIR
 ````
 </details>
-This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request1/certificate.pem`
+This should output the location of the signed certificate. For example, `Wrote certificate to /tmp/ca/request2/certificate.pem`
 
 If using a real CA, take the CSR to the CA so that they can issue a certificate for that CSR.
 
@@ -357,7 +466,7 @@ At this point, you should now have a certificate based on the CSR exported from 
 <summary>Bash</summary>
 
 ```bash
-curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/cluster/p2p-tls
+curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request2/certificate.pem -F alias=p2p-tls-cert $API_URL/certificates/cluster/p2p-tls
 ````
 </details>
 <details>
@@ -365,7 +474,7 @@ curl -k -u admin:admin -X PUT  -F certificate=@/tmp/ca/request1/certificate.pem 
 
 ```PowerShell
 Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/certificates/cluster/p2p-tls"  -Form @{
-    certificate = Get-Item -Path $env:TEMP\tmp\ca\request1\certificate.pem
+    certificate = Get-Item -Path $env:TEMP\tmp\ca\request2\certificate.pem
     alias = "p2p-tls-cert"
 }
 
@@ -374,47 +483,41 @@ Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -
 
 Note: If you upload a certificate chain consisting of more than one certificates, you need to ensure that `-----END CERTIFICATE-----` and `-----BEGIN CERTIFICATE-----` from the next certificate are separated by a new line and no empty spaces in between.
 
-### Optional: Disable revocation checks
-If the used CA has not been configured with revocation (e.g. via CRL or OCSP), you can disable revocation checks. By default, revocation checks are enabled. Note that the fake CA dev tool does not support revocation, so if you are using that you will need to disable revocation checks. Again, this only needs to be done once per cluster. First we need to get the current gateway configuration version.
+## Allow mutual TLS certificate
+If the cluster supports mutual TLS we need to allow the MGM to accept TLS connections with the created certificate. To do that we need to use the MGM mutual TLS allow list APIs.
+
 <details>
 <summary>Bash</summary>
-
+Set the MGM properties:
 ```bash
-curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
+export MGM_RPC_HOST=localhost
+export MGM_RPC_PORT=8888
+export MGM_API_URL="https://$MGM_RPC_HOST:MGM_RPC_PORT/api/v1"
+export MGM_HOLDING_ID=<MGM Holding ID>
 ```
-Stores the version number (`version`) from the response
-```
-export CONFIG_VERSION=<configuration version>
-```
-
-Using that config version, send the following request, which disables revocation checks for the gateway worker.
-```
-curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"revocationCheck\": { \"mode\": \"OFF\" }  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL/config
+And then allow the certificate subject:
+```bash
+curl -k -u admin:admin  -X PUT -s "$MGM_API_URL/mgm/$MGM_HOLDING_ID/mutual-tls/allowed-client-certificate-subjects/CN=CordaOperator,C=GB,L=London,O=Org"
 ```
 </details>
 <details>
 <summary>PowerShell</summary>
 
+Set the MGM properties:
 ```PowerShell
-$CONFIG_VERSION = (Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/config/corda.p2p.gateway").version
-Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/config" -Body (ConvertTo-Json -Depth 4 @{
-    section = "corda.p2p.gateway"
-    version = $CONFIG_VERSION
-    config = @{
-        sslConfig = @{
-            revocationCheck = @{
-                mode = "OFF"
-            }
-        }
-    }
-    schemaVersion = @{
-        major = 1
-        minor = 0
-    }
-})
-
+$MGM_RPC_HOST = "localhost"
+$MGM_RPC_PORT = "8888"
+$MGM_API_URL = "https://$MGM_RPC_HOST`:$MGM_RPC_PORT/api/v1"
+$MGM_HOLDING_ID = <MGM Holding ID>
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$MGM_API_URL/mgm/$MGM_HOLDING_ID/info" | ConvertTo-Json -Depth 4 > $WORK_DIR/GroupPolicy.json
 ```
+And then allow the certificate subject:
+```PowerShell
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$MGM_API_URL/mgm/$MGM_HOLDING_ID/mutual-tls/allowed-client-certificate-subjects/CN=CordaOperator,C=GB,L=London,O=Org" -Method Put
+```
+
 </details>
+
 
 ## Configure virtual node as network participant
 At this point, the member virtual node must be configured with properties required for P2P messaging. The order is slightly different to MGM onboarding in that for members, we must do this before registering and for MGMs, it is the opposite.

@@ -305,7 +305,7 @@ Next, we must create a certificate for the TLS key pair. Regardless of whether y
 <summary>Bash</summary>
 
 ```bash
-curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > "$WORK_DIR"/request1.csr
+curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Name": "CN=CordaOperator, C=GB, L=London, O=Org", "subjectAlternativeNames": ["'$P2P_GATEWAY_HOST'"]}' $API_URL"/certificates/p2p/"$TLS_KEY_ID > "$WORK_DIR"/request1.csr
 ```
 </details>
 
@@ -315,7 +315,7 @@ curl -k -u admin:admin  -X POST -H "Content-Type: application/json" -d '{"x500Na
 ```PowerShell
 
 Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Post -Uri "$API_URL/certificates/p2p/$TLS_KEY_ID" -Body (ConvertTo-Json @{
-    x500Name = "CN=CordaOperator, C=GB, L=London"
+    x500Name = "CN=CordaOperator, C=GB, L=London, O=Org"
     subjectAlternativeNames = @($P2P_GATEWAY_HOST)
 }) > $WORK_DIR/request1.csr
 ```
@@ -437,8 +437,78 @@ Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -
 ```
 </details>
 
+### Optional: Enable mutual TLS
+If you want to set the cluster to support mutual TLS you will need to set the gateway SSL configuration to support it.
+_Note: Mutual TLS is set per cluster. It has to apply to all the groups that the cluster will host and all the clusters that those groups will be hosted on._
+
+First we need to get the current gateway configuration version.
+<details>
+<summary>Bash</summary>
+
+```
+curl --insecure -u admin:admin -X GET $API_URL/config/corda.p2p.gateway
+```
+Stores the version number (in the `version` field) from the response
+```
+export CONFIG_VERSION=<configuration version>
+```
+
+Using that config version, send the following request, which disables revocation checks for the gateway worker.
+```
+curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"tlsType\": \"MUTUAL\"  }  }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
+```
+_Note: This will overwrite the renovation check setting. to set both of them do:._
+curl -k -u admin:admin -X PUT -d '{"section":"corda.p2p.gateway", "version":"'$CONFIG_VERSION'", "config":"{ \"sslConfig\": { \"tlsType\": \"MUTUAL\" , \"revocationCheck\": {\"mode\" : \"OFF\"} } }", "schemaVersion": {"major": 1, "minor": 0}}' $API_URL"/config"
+
+</details>
+<details>
+<summary>PowerShell</summary>
+
+```PowerShell
+$CONFIG_VERSION = (Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/config/corda.p2p.gateway").version
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/config" -Body (ConvertTo-Json -Depth 4 @{
+    section = "corda.p2p.gateway"
+    version = $CONFIG_VERSION
+    config = @{
+        sslConfig = @{
+            tlsType = "MUTUAL"
+        }
+    }
+    schemaVersion = @{
+        major = 1
+        minor = 0
+    }
+})
+
+```
+_Note: This will overwrite the renovation check setting. to set both of them do:._
+```PowerShell
+$CONFIG_VERSION = (Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$API_URL/config/corda.p2p.gateway").version
+Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Method Put -Uri "$API_URL/config" -Body (ConvertTo-Json -Depth 4 @{
+    section = "corda.p2p.gateway"
+    version = $CONFIG_VERSION
+    config = @{
+        sslConfig = @{
+            revocationCheck = @{
+                mode = "OFF"
+            }
+            tlsType = "MUTUAL"
+        }
+    }
+    schemaVersion = @{
+        major = 1
+        minor = 0
+    }
+})
+
+```
+</details>
+
+
 ## Build registration context
 > Note: At the moment, a separate HSM category for ECDH key is not present. Until support is added - for the purpose of completing this process - the same session initiation key may be specified in both places.  
+
+_Note: If the mutual TLS was enabled - make sure to set the field `corda.group.tls.type` to `Mutual`._
 
 <details>
 <summary>Bash</summary>
@@ -455,6 +525,7 @@ export REGISTRATION_CONTEXT='{
   "corda.group.key.session.policy": "Combined",
   "corda.group.pki.session": "NoPKI",
   "corda.group.pki.tls": "Standard",
+  "corda.group.tls.type": "OneWay",
   "corda.group.tls.version": "1.3",
   "corda.endpoints.0.connectionURL": "https://'$P2P_GATEWAY_HOST':'$P2P_GATEWAY_PORT'",
   "corda.endpoints.0.protocolVersion": "1",
@@ -479,6 +550,7 @@ $REGISTRATION_CONTEXT = @{
   'corda.group.pki.session' = "NoPKI"
   'corda.group.pki.tls' = "Standard"
   'corda.group.tls.version' = "1.3"
+  'corda.group.tls.type' = "OneWay"
   'corda.endpoints.0.connectionURL' = "https://$P2P_GATEWAY_HOST`:$P2P_GATEWAY_PORT"
   'corda.endpoints.0.protocolVersion' = "1"
   'corda.group.truststore.tls.0'  =  [IO.File]::ReadAllText($TLS_CA_CERT_PATH)

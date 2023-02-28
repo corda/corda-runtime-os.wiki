@@ -163,6 +163,7 @@ Upload the CPI.
 <summary>Bash</summary>
 
 ```bash
+export CPI_PATH=<CPI PATH>
 curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 ```
 </details>
@@ -203,7 +204,7 @@ Change the X500 name here for your case.
 
 ```bash
 export CPI_CHECKSUM=<CPI checksum>
-export X500_NAME="C=GB, L=London, O=Alice"
+export X500_NAME="C=GB,L=London,O=Alice"
 curl --insecure -u admin:admin -d '{"request": {"cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "'$X500_NAME'"}}' $API_URL/virtualnode
 ```
 The result contains the `holdingIdentity.shortHash` (e.g. 58B6030FABDD), save this for use in subsequent steps.
@@ -488,6 +489,7 @@ If registering a member as a notary service representative:
 <summary>Bash</summary>
 
 ```bash
+export NOTARY_SERVICE_NAME="C=GB,L=London,O=NotaryServiceA"
 export REGISTRATION_CONTEXT='{
   "corda.session.key.id": "'$SESSION_KEY_ID'",
   "corda.session.key.signature.spec": "SHA256withECDSA",
@@ -496,8 +498,8 @@ export REGISTRATION_CONTEXT='{
   "corda.endpoints.0.connectionURL": "https://'$P2P_GATEWAY_HOST':'$P2P_GATEWAY_PORT'",
   "corda.endpoints.0.protocolVersion": "1",
   "corda.roles.0" : "notary",
-  "corda.notary.service.name" : <An X500 name for the notary service>,
-  "corda.notary.service.plugin" : "net.corda.notary.NonValidatingNotary"
+  "corda.notary.service.name" : "'$NOTARY_SERVICE_NAME'",
+  "corda.notary.service.plugin" : "net.corda.notary.NonValidatingNotary",
   "corda.notary.keys.0.id": "'$NOTARY_KEY_ID'",
   "corda.notary.keys.0.signature.spec": "SHA256withECDSA"
 }'
@@ -532,7 +534,8 @@ To register a member, run the following command.
 <summary>Bash</summary>
 
 ```bash
-curl --insecure -u admin:admin -d '{ "memberRegistrationRequest": { "action": "requestJoin", "context": '$REGISTRATION_CONTEXT' } }' $API_URL/membership/$HOLDING_ID
+export REGISTRATION_REQUEST='{"memberRegistrationRequest":{"action": "requestJoin", "context": '$REGISTRATION_CONTEXT'}}'
+curl --insecure -u admin:admin -d "$REGISTRATION_REQUEST" $API_URL/membership/$HOLDING_ID
 ```
 </details>
 <details>

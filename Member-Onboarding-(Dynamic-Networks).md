@@ -163,7 +163,7 @@ Upload the CPI.
 <summary>Bash</summary>
 
 ```bash
-export CPI_PATH=<CPI PATH>
+export CPI_PATH="<CPI PATH>"
 curl --insecure -u admin:admin -F upload=@$CPI_PATH $API_URL/cpi/
 ```
 </details>

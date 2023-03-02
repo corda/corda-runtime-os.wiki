@@ -509,6 +509,7 @@ export REGISTRATION_CONTEXT='{
 <summary>PowerShell</summary>
 
 ```PowerShell
+$NOTARY_SERVICE_NAME = "C=GB,L=London,O=NotaryServiceA"
 $REGISTRATION_CONTEXT = @{
   'corda.session.key.id' =  $SESSION_KEY_ID
   'corda.session.key.signature.spec' = "SHA256withECDSA"
@@ -516,10 +517,10 @@ $REGISTRATION_CONTEXT = @{
   'corda.ledger.keys.0.signature.spec' = "SHA256withECDSA"
   'corda.endpoints.0.connectionURL' = "https://$P2P_GATEWAY_HOST`:$P2P_GATEWAY_PORT"
   'corda.endpoints.0.protocolVersion' = "1"
-  'corda.roles.0' : "notary",
-  'corda.notary.service.name' : <An X500 name for the notary service>,
-  'corda.notary.service.plugin' : "net.corda.notary.NonValidatingNotary"
-  'corda.notary.keys.0.id' = $NOTARY_KEY_ID
+  'corda.roles.0' = "notary",
+  'corda.notary.service.name' = $NOTARY_SERVICE_NAME,
+  'corda.notary.service.plugin' = "net.corda.notary.NonValidatingNotary",
+  'corda.notary.keys.0.id' = $NOTARY_KEY_ID,
   'corda.notary.keys.0.signature.spec' = "SHA256withECDSA"
 }
 ```

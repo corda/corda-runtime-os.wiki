@@ -202,7 +202,7 @@ The result contains the `cpiFileChecksum`. Save this for the next step.
 export CPI_CHECKSUM=<CPI checksum>
 curl --insecure -u admin:admin -d '{ "request": {"cpiFileChecksum": "'$CPI_CHECKSUM'", "x500Name": "C=GB, L=London, O=MGM"}}' $API_URL/virtualnode
 ```
-Replace `<holding identity ID>` with the ID from the previous step (in `holdingIdentity.shortHash` for example: `58B6030FABDD`).
+Replace `<holding identity ID>` with the requestId from the previous step (for example: ```{ 'requestId': '58B6030FABDD' } ```).
 ```
 export MGM_HOLDING_ID=<holding identity ID>
 ```
@@ -218,7 +218,7 @@ $VIRTUAL_NODE_RESPONSE = Invoke-RestMethod -SkipCertificateCheck  -Headers @{Aut
     }
 })
 
-$MGM_HOLDING_ID = $VIRTUAL_NODE_RESPONSE.holdingIdentity.shortHash
+$MGM_HOLDING_ID = $VIRTUAL_NODE_RESPONSE.requestId
 ```
 </details>
 

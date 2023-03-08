@@ -181,17 +181,23 @@ There is a `values-prereqs.yaml` file at the root of the `corda-runtime-os` repo
 These values configure the chart to use the images you just built and specify the location of the Kafka and PostgreSQL instances created by the `corda-dev-prereqs` Helm chart.
 They also set the initial admin user password to `admin`.
 
-1. Install the chart as follows by running from the root of the `corda-runtime-os` repository:
+1. Build the Helm chart dependencies by running the following from the root of the `corda-runtime-os` repository:
+
+   ```sh
+   helm dependency build charts/corda
+   ```
+
+2. Install the chart as follows:
 
    ```sh
    helm install corda -n corda charts/corda --values values-prereqs.yaml --wait
    ```
 
-When the command completes, the RPC endpoint should be ready to access.
+When the command completes, the REST endpoint should be ready to access.
 
 ## Troubleshooting
 
-If the install times out, it indicates that not all of the worker pods reached ready state. Use the following command to list the pods and their current state:
+If the install times out, it indicates that not all of the worker pods reached the ready state. Use the following command to list the pods and their current state:
 
 ```
 kubectl get pods -n corda
@@ -200,13 +206,13 @@ kubectl get pods -n corda
 If a particular pod is failing to start, run the following command to get more details using the name of the pod from the previous output:
 
 ```
-kubectl describe pod -n corda corda-rpc-worker-8f9f5565-wkzgq
+kubectl describe pod -n corda corda-rest-worker-8f9f5565-wkzgq
 ```
 
 If the pod is continually restarting, it is likely that Kubernetes is killing it because it does not reach a healthy state. Check the pod logs, for example:
 
 ```
-kubectl logs -n corda corda-rpc-worker-8f9f5565-wkzgq
+kubectl logs -n corda corda-rest-worker-8f9f5565-wkzgq
 ```
 For more information about these commands, see [View worker logs](#view-worker-logs).
 
@@ -215,7 +221,7 @@ For more information about these commands, see [View worker logs](#view-worker-l
 To follow the logs for a specific worker pod:
 
 ```
-kubectl logs -f -n corda corda-rpc-worker-69f9dbcc97-ndllq
+kubectl logs -f -n corda corda-rest-worker-69f9dbcc97-ndllq
 ```
 
 To retrieve a list of the pods:
@@ -233,7 +239,7 @@ kubectl completion -h
 You can also view the logs for all pods for a deployment. This has the advantage that the name does not change from one release to the next. For example:
 
 ```
-kubectl logs -f -n corda deploy/corda-rpc-worker
+kubectl logs -f -n corda deploy/corda-rest-worker
 ```
 
 To get a list of all deployments:
@@ -258,16 +264,16 @@ minikube dashboard --url
 
 # Access the Corda cluster and run the E2E Tests
 
-1. To access the RPC endpoint, forward the port to `localhost:8888` by running one of these commands:
+1. To access the REST endpoint, forward the port to `localhost:8888` by running one of these commands:
 
    Bash:
    ```
-   kubectl port-forward -n corda deploy/corda-rpc-worker 8888 &
+   kubectl port-forward -n corda deploy/corda-rest-worker 8888 &
    ```
 
    PowerShell:
    ```
-   Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 8888}
+   Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rest-worker 8888}
    ```
 2. Retrieve the password for the initial `admin` user as follows:
 
@@ -286,7 +292,7 @@ minikube dashboard --url
 3. From the root directory of the `corda/corda-runtime-os` repository, run this Gradle task to execute the E2E tests:
 
    ```
-   ./gradlew :applications:workers:release:rpc-worker:e2eTest
+   ./gradlew :applications:workers:release:rest-worker:e2eTest
    ```
 
 # Deploying Corda as per the E2E Test CI
@@ -309,32 +315,32 @@ If you need to replicate this behaviour:
       --from-literal=membership="${KAFKA_PASSWORDS_ARRAY[4]}" \
       --from-literal=p2pGateway="${KAFKA_PASSWORDS_ARRAY[5]}" \
       --from-literal=p2pLinkManager="${KAFKA_PASSWORDS_ARRAY[6]}" \
-      --from-literal=rpc="${KAFKA_PASSWORDS_ARRAY[7]}"
+      --from-literal=rest="${KAFKA_PASSWORDS_ARRAY[7]}"
     ```
 
 3. Deploy Corda with the overrides specified in `.ci\e2eTests\corda.yaml` in the `corda-runtime-os` repository.
 
 # Redeploying a single work image
 
-To make a change to a single worker image, you can redeploy the worker without recreating the entire installation. For example, to rebuild the RPC worker image:
+To make a change to a single worker image, you can redeploy the worker without recreating the entire installation. For example, to rebuild the REST worker image:
 
 1. Run this command:
 
    ```
-   ./gradlew :applications:workers:release:rpc-worker:publishOSGiImage -PcompositeBuild=true
+   ./gradlew :applications:workers:release:rest-worker:publishOSGiImage -PcompositeBuild=true
    ```
 
-2. List the pods (as described in [View worker logs](#view-worker-logs) and then use the name of the current RPC worker pod to kill it. For example:
+2. List the pods (as described in [View worker logs](#view-worker-logs) and then use the name of the current REST worker pod to kill it. For example:
 
    ```
-   kubectl delete pod -n corda corda-rpc-worker-69f9dbcc97-ndllq
+   kubectl delete pod -n corda corda-test-worker-69f9dbcc97-ndllq
    ```
 
 When Kubernetes restarts the pod, it picks up the newly built Docker image.
 
 # Attach a remote Java debugging session to a worker
 
-This example shows how to connect the IntelliJ debugger to the `corda-rpc-worker` pod.
+This example shows how to connect the IntelliJ debugger to the `corda-rest-worker` pod.
 
 By default, debug is not enabled for any of the pods. You must also configure Corda to only create a single replica of the worker to guarantee that work is handled by the pod you are attached to. 
 
@@ -342,7 +348,7 @@ By default, debug is not enabled for any of the pods. You must also configure Co
 
    ```
    workers:
-     rpc:
+     rest:
        replicaCount: 1
        debug:
          enabled: true
@@ -375,16 +381,16 @@ By default, debug is not enabled for any of the pods. You must also configure Co
    Bash:
 
    ```
-   kubectl port-forward -n corda deploy/corda-rpc-worker 5005 &
+   kubectl port-forward -n corda deploy/corda-rest-worker 5005 &
    ```
 
    PowerShell:
 
    ```
-   Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rpc-worker 5005}
+   Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rest-worker 5005}
    ```
 
-   This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issues in this example as we have configured the number of replicas as 1.
+   This command uses the name of the deployment as, unlike the pod name, it stays the same between one Helm release and the next. It does, however, just pick one pod in the deployment at random and attach the debugger to that. That is not an issue in this example as we have configured the number of replicas as 1.
 
 4. To connect IntelliJ to the debug port:
 
@@ -467,7 +473,7 @@ To connect to the cluster DB from tooling on your local environment, do the foll
    * User — `postgres`
    * Password — as determined above
 
-If using Telepresence, you do not require the port forwarding; simply connect using the hostname `prereqs-postgres.corda`. 
+If using Telepresence, you do not require port forwarding; simply connect using the hostname `prereqs-postgres.corda`. 
 
 # Connect to Kafka (e.g. to run a worker outside of the Kubernetes cluster)
 
@@ -490,7 +496,7 @@ This example connects a Kafka client from outside the cluster, to Kafka running 
    kubectl port-forward -n {{ .Release.Namespace }} $(kubectl get pods -n {{ .Release.Namespace }} --selector=app.kubernetes.io/component=kafka,app.kubernetes.io/instance={{ .Release.Name }} -o=name) 9094 &
    ```
 
-4. Commands can then be run against the the cluster, for example:
+4. Commands can then be run against the cluster, for example:
    ```
    kafka-topics --list --bootstrap-server localhost:9094 --command-config client.properties
    ```
@@ -528,7 +534,7 @@ kubectl delete job --all -n corda
 kubectl delete pvc --all -n corda
 ```
 
-Usually the above `delete pvc` command also deletes the persistent volumes, but not always. You can check with:
+Usually, the above `delete pvc` command also deletes the persistent volumes, but not always. You can check with:
 ```
 kubectl get pv
 ```

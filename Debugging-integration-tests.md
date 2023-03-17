@@ -23,7 +23,7 @@ previously, i.e. `5005`
 
    You can now debug into the integration test.
 
-For step 5 you may alternatively use the "Attack debugger" tooltip in IntelliJ
+For step 5 you may alternatively use the "Attach debugger" tooltip in IntelliJ
 
 ![Screen Shot 2022-07-21 at 15 13 42](https://user-images.githubusercontent.com/266672/180235889-d23153ee-52ed-4376-ac18-32265daf6e33.png)
 

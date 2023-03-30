@@ -74,4 +74,14 @@ curl --insecure -u admin:admin -X GET https://localhost:8888/api/v1/members/<hol
 ### Registering a member as a notary service representative
 To register a member that is acting as a notary service representative, follow the same steps as registering a normal member. However, you should additionally provide the following as part of the `context` when registering:
 
-"context": { "corda.key.scheme": "CORDA.ECDSA.SECP256R1", __"corda.roles.0" : "notary", "corda.notary.service.name" : \<An X500 name for the notary service\>, "corda.notary.service.plugin" : "net.corda.notary.NonValidatingNotary"__ }
+```
+"context": {
+    "corda.key.scheme": "CORDA.ECDSA.SECP256R1",
+    "corda.roles.0" : "notary",
+    "corda.notary.service.name" : \<An X500 name for the notary service\>,
+    "corda.notary.service.protocol.name" = "com.r3.corda.notary.plugin.nonvalidating",
+    "corda.notary.service.protocol.version.0" = "1"
+}
+```
+
+> __NOTE:__ The above details are correct from Beta 3 onwards. For pre-Beta 3, replace the corda.notary.service.protocol fields with 'corda.notary.service.plugin' = "net.corda.notary.NonValidatingNotary"

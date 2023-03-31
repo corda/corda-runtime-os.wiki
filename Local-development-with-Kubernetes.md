@@ -520,6 +520,46 @@ kubectl port-forward -n corda svc/kafdrop 9000:9000 &
 ```
 You should now be able to connect to Kafdrop on http://localhost:9000/.
 
+# Deploy AKHQ
+
+An alternative to Kafdrop that appears to be better at displaying consumer groups is [AKHQ](https://akhq.io/).
+
+Retrieve the Kafka password:
+
+```
+export KAFKA_PASSWORD=$(kubectl get secret prereqs-kafka -o go-template='{{ index .data "admin-password" | base64decode }}')
+cat <<EOF > akhq.yaml
+extraVolumes:
+  - name: tls
+    secret:
+      secretName: prereqs-kafka
+extraVolumeMounts:
+  - name: tls
+    mountPath: /certs
+configuration:
+  akhq:
+    connections:
+      kafka-prereqs:
+        properties:
+          bootstrap.servers: "prereqs-kafka:9092"
+          security.protocol: "SASL_SSL"
+          sasl.mechanism: "PLAIN"
+          ssl.truststore.type: "PEM"
+          sasl.jaas.config: "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"admin\" password=\"$KAFKA_PASSWORD\";"
+          ssl.truststore.location: "/certs/ca.crt"
+EOF
+helm repo add akhq https://akhq.io/
+helm upgrade --install akhq akhq/akhq -f akhq.yaml
+```
+
+Forward the AKHQ port to localhost:
+
+```
+kubectl port-forward deploy/akhq 8080 &
+```
+
+You should now be able to connect to AKHQ on http://localhost:8080/.
+
 # Clean up
 
 The quickest route to clean up is to delete the entire Kubernetes namespace:

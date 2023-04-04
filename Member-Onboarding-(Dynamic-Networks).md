@@ -504,8 +504,8 @@ export REGISTRATION_CONTEXT='{
   "corda.endpoints.0.protocolVersion": "1",
   "corda.roles.0" : "notary",
   "corda.notary.service.name" : "'$NOTARY_SERVICE_NAME'",
-  "corda.notary.service.protocol.name" = "com.r3.corda.notary.plugin.nonvalidating",
-  "corda.notary.service.protocol.version.0" = "1",
+  "corda.notary.service.flow.protocol.name" = "com.r3.corda.notary.plugin.nonvalidating",
+  "corda.notary.service.flow.protocol.version.0" = "1",
   "corda.notary.keys.0.id": "'$NOTARY_KEY_ID'",
   "corda.notary.keys.0.signature.spec": "SHA256withECDSA"
 }'
@@ -525,15 +525,15 @@ $REGISTRATION_CONTEXT = @{
   'corda.endpoints.0.protocolVersion' = "1"
   'corda.roles.0' = "notary",
   'corda.notary.service.name' = $NOTARY_SERVICE_NAME,
-  'corda.notary.service.protocol.name' = "com.r3.corda.notary.plugin.nonvalidating",
-  'corda.notary.service.protocol.version.0' = "1",
+  'corda.notary.service.flow.protocol.name' = "com.r3.corda.notary.plugin.nonvalidating",
+  'corda.notary.service.flow.protocol.version.0' = "1",
   'corda.notary.keys.0.id' = $NOTARY_KEY_ID,
   'corda.notary.keys.0.signature.spec' = "SHA256withECDSA"
 }
 ```
 </details>
 
->__NOTE__: The above details are correct from Beta 3 onwards. For pre-Beta 3, replace the `corda.notary.service.protocol` fields with `'corda.notary.service.plugin' = "net.corda.notary.NonValidatingNotary"`
+>__NOTE__: The above details are correct from Beta 3 onwards. For pre-Beta 3, replace the `corda.notary.service.flow.protocol` fields with `'corda.notary.service.plugin' = "net.corda.notary.NonValidatingNotary"`
 
 It is possible to add custom key value pairs to the registration context JSON. Both the key and the value must be a 
 string and the key must be prefixed with `ext.`. The custom key value pairs can be viewed by other members of the group 

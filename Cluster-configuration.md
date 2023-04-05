@@ -3,7 +3,7 @@
 Corda makes use of the [typesafe config](https://github.com/lightbend/config) configuration library. We extend
 it with a notion of secret configuration values, where secret management can be implemented by a range of
 different secrets service backends. This repository provides one implementation of the secrets service
-that stores encrypted secrets, and external addons may be loaded via OSGi which for instance could read andw
+that stores encrypted secrets, and external addons may be loaded via OSGi which for instance could read and
 write to external secrets stores.
 
 `SmartConfig` inherits the basic approach of typesafe config, which is to take data sources (e.g. JSON files) at

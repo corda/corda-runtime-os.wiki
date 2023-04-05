@@ -561,17 +561,8 @@ $RESGISTER_RESPONSE.registrationStatus
 
 ```
 </details>
-This will send a join request to the MGM, the response should be `SUBMITTED`. 
-> Note: If you are using our Swagger UI, the Swagger example for registration context does not match expected. Please use this example:
-```
-{
-  "memberRegistrationRequest":{
-    "context": <registration context>
-  }
-}
-```
 
-This should return a successful response with status SUBMITTED. You can check if your member was onboarded successfully by checking the status of the registration request.
+This will send a join request to the MGM, which should return a successful response with status SUBMITTED. You can check if your member was onboarded successfully by checking the status of the registration request.
 
 <details>
 <summary>Bash</summary>

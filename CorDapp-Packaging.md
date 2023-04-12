@@ -14,7 +14,7 @@ This describes how to convert an existing CorDapp project to the new Gradle plug
  
 1. Add a new version number to `gradle.properties`:
     ```groovy
-    cordaGradlePluginsVersion2=7.0.0-SNAPSHOT
+    cordaGradlePluginsVersion2=7.0.2
     ```
 1. Add this repository to pluginManagement/repositories in `settings.gradle`:
     ```groovy

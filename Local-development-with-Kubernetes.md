@@ -275,6 +275,9 @@ minikube dashboard --url
    ```
    Start-Job -ScriptBlock {kubectl port-forward -n corda deploy/corda-rest-worker 8888}
    ```
+
+> __NOTE:__ Certain tests can be disruptive and cause port forwarding to break. It is recommended to set up the port forwarding in a way that will repeatedly re-establish the port forward. This could be a crude `while(true)` loop, or something more sophisticated - see [this solution](https://github.com/corda/corda-runtime-os/blob/release/os/5.0/.ci/e2eTests/utils/kubectl-port-forward-with-reconnect.sh#L9) for an example. 
+
 2. Retrieve the password for the initial `admin` user as follows:
 
    Bash:

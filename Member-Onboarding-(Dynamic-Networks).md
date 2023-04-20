@@ -128,20 +128,14 @@ If you want to set the cluster to support mutual TLS you will need to [change th
 ## Build and upload a CPI
 A running MGM is required to onboard members. You can find the instruction on how to do so in the [MGM Onboarding](../wiki/MGM-Onboarding). If you followed those steps and saved the Group Policy file, you can skip the first two steps to export a group policy file.
 
+Set the MGM properties.
 <details>
 <summary>Bash</summary>
-
-Set the MGM properties.
 ```bash
 export MGM_RPC_HOST=localhost
 export MGM_RPC_PORT=8888
 export MGM_API_URL="https://$MGM_RPC_HOST:$MGM_RPC_PORT/api/v1"
 export MGM_HOLDING_ID=<MGM Holding ID>
-```
-
-Create a GroupPolicy.json by exporting it using the MGM. Copy this file into the directory created in the previous step.
-```bash
-curl --insecure -u admin:admin -X GET $MGM_API_URL/mgm/$MGM_HOLDING_ID/info > $WORK_DIR/GroupPolicy.json
 ```
 </details>
 <details>
@@ -155,6 +149,11 @@ $MGM_HOLDING_ID = <MGM Holding ID>
 Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -f $AUTH_INFO)} -Uri "$MGM_API_URL/mgm/$MGM_HOLDING_ID/info" | ConvertTo-Json -Depth 4 > $WORK_DIR/GroupPolicy.json
 ```
 </details>
+
+Create a GroupPolicy.json by exporting it using the MGM. Copy this file into the directory created in the previous step.
+```bash
+curl --insecure -u admin:admin -X GET $MGM_API_URL/mgm/$MGM_HOLDING_ID/info > $WORK_DIR/GroupPolicy.json
+```
 
 Build the CPI using the corda-cli packaging plugin, and pass in the Member CPB, and group policy. See this [CorDapp Packaging](https://github.com/corda/corda-runtime-os/wiki/CorDapp-Packaging) for more details. Be sure to use the above group policy and the CPB you require when following that wiki instructions.
 

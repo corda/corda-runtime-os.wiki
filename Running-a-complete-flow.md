@@ -151,7 +151,7 @@ curl --insecure -u admin:admin \
   -d '{
   "startFlow": {
     "clientRequestId": "r1",
-    "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
+    "flowClassName": "com.r3.corda.testing.calculator.CalculatorFlow",
     "requestBody": "{ \"a\":10, \"b\":20 }"
   }
 }'
@@ -178,7 +178,7 @@ curl --insecure -u admin:admin \
   -d '{
   "startFlow": {
     "clientRequestId": "r1",
-    "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
+    "flowClassName": "com.r3.corda.testing.calculator.CalculatorFlow",
     "requestBody": "{ \"a\":10, \"b\":20 }"
   }
 }'
@@ -223,7 +223,7 @@ sleep 5
 
 # Start Flow - TODO needs to be the same as bash
 # $PAYLOAD=@{ requestBody= "`{ `"a`":10, `"b`":20 `}" }
-# $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1/net.cordapp.testing.calculator.CalculatorFlow
+# $JSON = $PAYLOAD | ConvertTo-Json | curl --insecure -u admin:admin -s -X PUT -d '@-' https://localhost:8888/api/v1/flow/$HOLDING_ID_BOB/r1/com.r3.corda.testing.calculator.CalculatorFlow
 #echo $JSON
 #echo ""
 sleep 1

@@ -100,7 +100,7 @@ curl --insecure -u admin:admin \
   -d '{
   "startFlow": {
     "clientRequestId": "r1",
-    "flowClassName": "net.cordapp.testing.calculator.CalculatorFlow",
+    "flowClassName": "com.r3.corda.testing.calculator.CalculatorFlow",
     "requestBody": "{ \"a\":10, \"b\":20 }"
   }
 }'

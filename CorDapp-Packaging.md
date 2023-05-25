@@ -93,7 +93,8 @@ If we are using the default signing key, we need to import it into our key store
 
 ### Trust the beta signing key
 
-The notary CPB was signed with a test signing key for the beta build. To use it import this certificate.
+The notary CPB was signed with a test signing key for the beta builds up to Beta3 (Hawk).
+To use it import this certificate.
 
 1. Save the following text into a file named `beta-ca-root.pem`
     ```text
@@ -139,7 +140,14 @@ The notary CPB was signed with a test signing key for the beta build. To use it 
 
 ### Trust the preview and GA signing keys
 
-The notary CPB is going to be signed with a preview signing key for the preview builds and production signing key for GA releases. To use it import this certificate.
+We use two separate certificates signed by Digicert for the purpose of signing binaries.
+
+The notary CPB is signed with a preview signing key for beta builds
+(from Iguana onwards) and preview builds.
+
+The notary CPB is signed with a production signing key for GA releases.
+
+To use either of them import this certificate.
 
 1. Save the following text into a file named `digicert-root-ca.pem`
     ```text
@@ -216,11 +224,11 @@ Corda will validate that uploaded CPIs are signed with a trusted key. To trust y
     ```shell
     curl --insecure -u admin:admin -X PUT -F alias="gradle-plugin-default-key" -F certificate=@gradle-plugin-default-key.pem https://localhost:8888/api/v1/certificates/cluster/code-signer
     ```
-1. For Betas, import the beta signing key into Corda
+1. For Betas up to Hawk, import the beta signing key into Corda
    ```shell
    curl --insecure -u admin:admin -X PUT -F alias="beta-ca-root" -F certificate=@beta-ca-root.pem https://localhost:8888/api/v1/certificates/cluster/code-signer
    ```
-1. For previews and GA releases, import the Digicert signing key into Corda
+1. For Betas from Iguana onwards, or for previews, or for GA releases, import the Digicert signing key into Corda
    ```shell
    curl --insecure -u admin:admin -X PUT -F alias="digicert-root-ca" -F certificate=@digicert-root-ca.pem https://localhost:8888/api/v1/certificates/cluster/code-signer
    ```

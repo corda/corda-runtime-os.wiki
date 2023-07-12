@@ -1,5 +1,3 @@
-# Membership Re-registration
-
 In certain cases a member may request to update its own member-provided context, for example after key rotation or after changes to its endpoint information. On the other hand, a member that previously tried to register but failed may wish to try again. Membership re-registration can be used in both these scenarios.
 
 > Note: Key rotation and changes to endpoint information are not currently supported.

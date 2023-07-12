@@ -599,4 +599,4 @@ curl --insecure -u admin:admin -X GET $API_URL/members/$HOLDING_ID
 ```
 </details>
 
-In certain cases a member may request to update its own member-provided context after successful registration. On the other hand, a member that previously tried to register but failed may wish to try again. [Member re-registration](https://github.com/corda/corda-runtime-os/blob/c6b6ba3fba58bf869294f0f68138e3f208283b41/wiki/Re-registration.md) can be used in both these scenarios.
+In certain cases a member may request to update its own member-provided context after successful registration. On the other hand, a member that previously tried to register but failed may wish to try again. [Member re-registration](https://github.com/corda/corda-runtime-os/wiki/Member-Re%E2%80%90registration) can be used in both these scenarios.

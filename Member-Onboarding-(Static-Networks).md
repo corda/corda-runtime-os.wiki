@@ -13,7 +13,7 @@ mkdir -p ~/Desktop/register-member/
 
 Build the `mgm` plugin in the [corda-runtime-os](https://github.com/corda/corda-runtime-os) repo using the following command:
 ```
-./gradlew :tools:plugins:mgm:build
+./gradlew :tools:plugins:network:build
 ```
 
 Build the [corda-cli-plugin-host](https://github.com/corda/corda-cli-plugin-host) repo:

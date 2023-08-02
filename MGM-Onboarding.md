@@ -605,6 +605,9 @@ Invoke-RestMethod -SkipCertificateCheck  -Headers @{Authorization=("Basic {0}" -
 ## Optional: Configure group for manual approval
 To configure the group for manual approval of registration requests, see [Manual Approval](https://github.com/corda/corda-runtime-os/wiki/Manual-Approval).
 
+## Optional: Update group parameters
+To make changes to the group parameters, see [Group Parameters Update](https://github.com/corda/corda-runtime-os/wiki/Group-Parameters-Update).
+
 From here, you can continue to the [Member onboarding](https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Dynamic-Networks)) to see how to use that group policy file to set up members in your network.
 
 

@@ -1,12 +1,12 @@
 In certain cases a member may request to update its own member-provided context, for example after key rotation or after changes to its endpoint information. On the other hand, a member that previously tried to register but failed may wish to try again. Membership re-registration can be used in both these scenarios.
 
-> Note: Key rotation and changes to endpoint information are not currently supported.
+> Note: Key rotation is not currently supported.
 
 The instructions on this page assume you have completed the [Dynamic network member registration](https://github.com/corda/corda-runtime-os/wiki/Member-Onboarding-(Dynamic-Networks)) steps.
 
 # Updating Member-provided Context
 
-Currently, updates to the member-provided context are limited to custom properties only. That is, a member may only add/remove/edit properties with the "ext." prefix. Changes to the Corda platform properties (keys with "corda." prefix) are not supported at the moment.
+Currently, updates to the member-provided context are limited to custom properties (keys with "ext." prefix) and endpoint information only. Changes to other Corda platform properties are not supported at the moment.
 
 A member may inspect its current member-provided context either by performing a member lookup, or by looking up its latest registration request.
 For example, to look up Alice:
@@ -109,8 +109,7 @@ $REGISTRATION_CONTEXT = @{
 ```
 </details>
 
-The updated context contains the new custom property with the "ext." prefix. The other Corda platform properties must remain unchanged.
-The member sends a re-registeration request using the common registration/re-registration endpoint:
+The updated context contains the new custom property with the "ext." prefix. The member sends a re-registeration request using the common registration/re-registration endpoint:
 <details>
 <summary>Bash</summary>
 

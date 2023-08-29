@@ -109,7 +109,7 @@ $REGISTRATION_CONTEXT = @{
 ```
 </details>
 
-The updated context contains the new custom property with the "ext." prefix. The member sends a re-registeration request using the common registration/re-registration endpoint:
+The updated context contains the new custom property with the "ext." prefix. The member sends a re-registration request using the common registration/re-registration endpoint:
 <details>
 <summary>Bash</summary>
 

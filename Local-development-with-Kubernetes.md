@@ -518,8 +518,12 @@ kubectl config set-context --current --namespace=corda
 export KAFKA_PASSWORD=$(kubectl get secret -n corda prereqs-kafka -o go-template='{{ index .data "admin-password" | base64decode }}')
 export KAFKA_PROPERTIES=$(echo -e "security.protocol=SASL_SSL\nssl.truststore.type=PEM\nsasl.mechanism=PLAIN\nsasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username=\"admin\" password=\"$KAFKA_PASSWORD\";" | base64)
 export KAFKA_TRUSTSTORE=$(kubectl get secret -n corda prereqs-kafka -o go-template='{{ index .data "ca.crt" }}')
-helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties="$KAFKA_PROPERTIES" --set kafka.truststore="$KAFKA_TRUSTSTORE" -n corda
+helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties="$KAFKA_PROPERTIES" --set kafka.truststore="$KAFKA_TRUSTSTORE" -n corda --set image.tag=3.31.0
 ```
+
+[!NOTE]
+Until [this](https://github.com/obsidiandynamics/kafdrop/issues/579) Kafdrop issue is resolved, we need to pin the image version to `3.31.0`.
+
 Now port forward that container to be able to connect to Kafdrop on localhost, If using telepresence then you'll not need this step.
 
 ```

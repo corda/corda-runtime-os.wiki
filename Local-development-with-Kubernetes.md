@@ -521,8 +521,8 @@ export KAFKA_TRUSTSTORE=$(kubectl get secret -n corda prereqs-kafka -o go-templa
 helm upgrade --install kafdrop chart --set kafka.brokerConnect=prereqs-kafka:9092 --set kafka.properties="$KAFKA_PROPERTIES" --set kafka.truststore="$KAFKA_TRUSTSTORE" -n corda --set image.tag=3.31.0
 ```
 
-[!NOTE]
-Until [this](https://github.com/obsidiandynamics/kafdrop/issues/579) Kafdrop issue is resolved, we need to pin the image version to `3.31.0`.
+> [!NOTE]
+> Until [this](https://github.com/obsidiandynamics/kafdrop/issues/579) Kafdrop issue is resolved, we need to pin the image version to `3.31.0`.
 
 Now port forward that container to be able to connect to Kafdrop on localhost, If using telepresence then you'll not need this step.
 

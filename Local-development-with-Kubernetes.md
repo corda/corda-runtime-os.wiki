@@ -168,7 +168,7 @@ The `corda-dev-prereqs` Helm chart is available in source form in the [corda/cor
 
     The next step must be run in the shell where this command is executed.
 
-5. Using Java 11, build all of the Corda Docker images with Gradle in the `corda-runtime-os` repository:
+5. Using Java 17, build all of the Corda Docker images with Gradle in the `corda-runtime-os` repository:
 
     ```sh
     cd corda-runtime-os

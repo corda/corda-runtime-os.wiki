@@ -49,8 +49,8 @@ Corda 5 should run on and be developed on:
 ### Other Software
 * [Java (Azul Zulu JDK 17)](https://www.azul.com/downloads/?version=java-17-lts&package=jdk#zulu) (**Note:** other versions should work but have not been extensively tested.)
 * [Intellij ~v2023.2.2 community edition](https://www.jetbrains.com/idea/) or IntelliJ IDEA Ultimate Edition
-* git ~v2.24.1
-* docker-engine ~v20.X.Y or docker-desktop ~v3.5.X 
+* git v2.39.3 or later
+* docker-engine ~v20.X.Y or docker-desktop v4.25.1 (or later)
 * Kubernetes (incl. kubectl)
 * [Helm](https://helm.sh/docs/intro/install/)
 
